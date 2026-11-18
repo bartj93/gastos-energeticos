@@ -2,6 +2,7 @@
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-400.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-500.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-500.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-700.woff2") format("woff2"); }
 
 :root {
@@ -36,6 +37,7 @@
   --radio: 12px;
   --radio-control: 8px;
   --fuente: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fuente-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -61,7 +63,7 @@ a { color: var(--primario); }
 .marca { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
 .marca-nombre { font-size: 1.1875rem; font-weight: 700; letter-spacing: -.01em; }
 .marca-ligera { font-weight: 400; color: var(--marca-clara); }
-.marca-sub { font-size: .625rem; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--marca-oscura-2); margin-top: 3px; }
+.marca-sub { font-family: var(--fuente-mono); font-size: .625rem; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--marca-oscura-2); margin-top: 3px; }
 .menu-boton { display: none; margin-left: auto; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: transparent; border: 1px solid #6f7f99; color: #fff; font-size: .9375rem; font-weight: 600; }
 button.menu-boton:hover:not(:disabled) { background: rgba(255,255,255,.08); border-color: #6f7f99; }
 .menu-boton .icono-cerrar { display: none; }
@@ -136,7 +138,13 @@ button.chico { min-height: 32px; padding: 0 10px; font-size: .84375rem; }
 .cargando, .vacio { color: var(--texto-suave); }
 
 /* Tablas */
-.tabla-contenedor { overflow-x: auto; max-width: 100%; border: 1px solid var(--linea); border-radius: var(--radio-control); }
+.tabla-contenedor {
+  overflow-x: auto; max-width: 100%; border: 1px solid var(--linea); border-radius: var(--radio-control);
+  /* Degradado en el borde derecho mientras quedan columnas por ver (sombras de desplazamiento). */
+  background: linear-gradient(to left, #fff 30%, rgba(255,255,255,0)) right / 40px 100% no-repeat local,
+              linear-gradient(to left, rgba(16,24,40,.12), rgba(16,24,40,0)) right / 16px 100% no-repeat scroll,
+              var(--superficie);
+}
 table { border-collapse: collapse; width: 100%; font-size: .90625rem; }
 th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
 th { background: var(--tabla-cabecera); white-space: nowrap; padding: 10px 14px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #344054; }
@@ -189,20 +197,23 @@ tfoot td { font-weight: 700; background: var(--tabla-cabecera); border-top: 1px 
   .isotipo { width: 30px; height: 30px; }
   .marca-nombre { font-size: 1.0625rem; }
   .marca-sub { display: none; }
+  .marca-nombre .marca-ligera { display: block; }
   .menu-boton { display: inline-flex; }
-  #menu { display: none; order: 3; width: 100%; flex-direction: column; margin: 12px 0 0; padding: 0; gap: 2px; overflow: visible; }
+  #menu { display: none; order: 3; width: 100%; flex-direction: column; margin: 12px 0 0; padding: 0; gap: 0; overflow: visible; }
   #menu.abierto { display: flex; }
-  #menu a { min-height: 46px; display: flex; align-items: center; font-size: 1rem; border-radius: 8px; }
-  #menu a[aria-current="page"] { background: rgba(255,255,255,.1); box-shadow: none; }
-  #menu a[aria-current="page"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--acento); margin-right: 10px; }
-  .barra #cerrar-sesion { order: 4; width: 100%; min-height: 44px; margin: 8px 0 0; }
+  #menu a { position: relative; min-height: 46px; display: flex; align-items: center; padding: 0 14px 0 32px; font-size: 1rem; border-radius: 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #menu a[aria-current="page"] { background: rgba(255,255,255,.1); box-shadow: none; border-radius: 8px; border-bottom-color: transparent; }
+  #menu a[aria-current="page"]::before { content: ""; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--acento); }
+  .barra #cerrar-sesion { order: 4; width: 100%; min-height: 44px; margin: 12px 0 0; }
   main { padding: 20px 16px 32px; }
   .cuadricula { grid-template-columns: 1fr; }
   .cuadricula-2 { grid-template-columns: 1fr; }
 }
-@media (max-width: 720px) and (min-width: 400px) {
+@media (max-width: 720px) and (min-width: 340px) {
+  .cuadricula { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .cuadricula > .tarjeta:first-child { grid-column: 1 / -1; }
-  .cuadricula { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+  .cuadricula > .tarjeta:not(:first-child) { padding: 14px 14px; }
+  .cuadricula > .tarjeta:not(:first-child) .valor, .tarjeta .valor .pct { font-size: 1.375rem; }
 }
 
 /* Inicio de sesión (ADR-005) */
@@ -214,26 +225,40 @@ tfoot td { font-weight: 700; background: var(--tabla-cabecera); border-top: 1px 
   color: #fff; padding: 32px 24px 28px;
 }
 .login-marca p { margin: 0; }
-.login-institucion { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--marca-oscura-2); margin-bottom: 20px !important; }
+.login-institucion { font-family: var(--fuente-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--marca-oscura-2); margin-bottom: 20px !important; }
 .login-logo .isotipo { width: 52px; height: 52px; }
 .login-nombre { font-size: 1.625rem; line-height: 1; font-weight: 700; letter-spacing: -.02em; margin-top: 12px !important; }
-.login-sub { font-size: .8125rem; text-transform: uppercase; letter-spacing: .1em; color: var(--acento); margin-top: 8px !important; }
+.login-sub { font-family: var(--fuente-mono); font-size: .8125rem; text-transform: uppercase; letter-spacing: .1em; color: var(--acento); margin-top: 8px !important; }
+.frase-larga { display: none; }
+.login-pie { display: none; font-size: .8125rem; color: var(--marca-oscura-2); }
+.login-institucion { display: none; }
+.login-logo { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.login-logo .isotipo { grid-row: span 2; }
+.login-nombre { margin-top: 0 !important; }
+.login-sub { margin-top: 4px !important; }
 .login-frase { font-size: .9375rem; line-height: 1.55; color: var(--marca-oscura-2); max-width: 440px; margin-top: 16px !important; }
 #login-form { background: transparent; border: none; padding: 24px; max-width: 400px; margin: 0 auto; }
 #login-form h1 { font-size: 2rem; }
+@media (max-width: 899px) { #login-form .descripcion { display: none; } }
 #login-form input { min-height: 46px; }
 #login-form .acciones button { width: 100%; min-height: 48px; }
 .pastilla-prueba { display: inline-flex; align-items: center; gap: 8px; background: var(--aviso-fondo); color: var(--aviso-texto); font-size: .8125rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin: 0 0 16px; }
 .pastilla-prueba::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--aviso-borde); }
 @media (min-width: 900px) {
   .login:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 100vh; max-width: none; margin: 0; padding: 0; }
-  .login-marca { padding: 64px 72px; display: flex; flex-direction: column; justify-content: space-between; }
-  .login-institucion { margin-bottom: 0 !important; }
+  .login-marca { padding: 64px 72px; display: flex; flex-direction: column; }
+  .login-logo { margin-top: auto; }
+  .login-pie { margin-top: auto !important; }
+  .login-institucion { display: block; margin-bottom: 0 !important; }
+  .login-logo { display: block; }
+  .frase-larga { display: inline; }
+  .frase-corta { display: none; }
+  .login-pie { display: block; }
   .login-logo .isotipo { width: 96px; height: 96px; }
   .login-nombre { font-size: 3.75rem; letter-spacing: -.025em; margin-top: 24px !important; }
   .login-nombre .marca-ligera { display: block; }
   .login-sub { font-size: .8125rem; margin-top: 16px !important; }
-  .login-frase { font-size: 1.125rem; margin-top: 0 !important; }
+  .login-frase { font-size: 1.125rem; margin-top: 28px !important; }
   #login-form { align-self: center; justify-self: center; width: 100%; }
 }
 
@@ -242,16 +267,22 @@ tfoot td { font-weight: 700; background: var(--tabla-cabecera); border-top: 1px 
 }
 
 /* Impresión */
-.solo-impresion { display: none; }
+.solo-impresion, .marca-impresion { display: none; }
 @media print {
   .barra, .saltar, .aviso, .no-imprimir, .acciones, .filtros, button { display: none !important; }
-  body { background: #fff; color: #000; font-family: inherit; }
+  body { background: #fff; color: #000; font-family: var(--fuente); }
+  .pantalla:has(.solo-impresion) > h1 { display: none; }
+  .solo-impresion h1 { font-size: 20pt; margin-bottom: 4px; }
   main { max-width: none; padding: 0; }
   .tarjeta, .panel { border: none; padding: 0; background: none; box-shadow: none; }
   .cuadricula > .tarjeta:first-child { background: #fff; border: 1px solid #000; padding: 8px; }
   .cuadricula > .tarjeta:first-child .valor, .cuadricula > .tarjeta:first-child .etiqueta, .cuadricula > .tarjeta:first-child .detalle { color: #000; }
   .solo-impresion { display: block; }
-  .tabla-contenedor { overflow: visible; border: none; }
+  .marca-impresion { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid #000; font-size: 13pt; font-weight: 700; }
+  .marca-impresion .isotipo { width: 26px; height: 26px; }
+  table { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; }
+  th { text-transform: none; letter-spacing: 0; font-size: 10pt; font-weight: 700; }
+  .tabla-contenedor { overflow: visible; border: none; background: none; }
   table { font-size: 10pt; }
   th { background: #eee !important; color: #000; border-bottom: 1px solid #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   td { border-bottom: 1px solid #999; }

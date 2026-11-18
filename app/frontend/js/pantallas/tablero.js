@@ -7,8 +7,19 @@ import {
 
 // Paleta de gráficos de la identidad visual (azul eléctrico, verde azulado, gris).
 const COLORES = ['#1b4fd6', '#0e7c86', '#b45309', '#6941c6', '#157347', '#98a2b3'];
+// Tipografía, texto y cuadrícula de los gráficos según la identidad visual.
+function estiloGraficos() {
+  const C = window.Chart;
+  if (!C) return;
+  C.defaults.font.family = '"IBM Plex Sans", system-ui, sans-serif';
+  C.defaults.color = '#475467';
+  C.defaults.borderColor = '#eef1f5';
+  C.defaults.plugins.legend.labels.boxWidth = 24;
+  C.defaults.plugins.legend.labels.boxHeight = 8;
+}
 
 export async function render(raiz) {
+  estiloGraficos();
   const par = parSelectores({ claveMemoria: 'tablero', onCambio: () => { desde.value = ''; hasta.value = ''; actualizar(); } });
   const desde = entrada('month');
   const hasta = entrada('month');
@@ -69,7 +80,7 @@ export async function render(raiz) {
           }, 'Gráfico de barras del gasto mensual en guaraníes'),
           crearGrafico('Consumo mensual (kWh)', {
             type: 'line',
-            data: { labels: filas.map((f) => fmtPeriodo(f.periodo)), datasets: [{ label: 'Consumo (kWh)', data: filas.map((f) => f.consumo_kwh), borderColor: COLORES[1], backgroundColor: COLORES[1], tension: 0.2, spanGaps: false }] },
+            data: { labels: filas.map((f) => fmtPeriodo(f.periodo)), datasets: [{ label: 'Consumo (kWh)', data: filas.map((f) => f.consumo_kwh), borderColor: COLORES[1], backgroundColor: 'rgba(14, 124, 134, 0.08)', fill: true, pointBackgroundColor: COLORES[1], tension: 0.2, spanGaps: false }] },
             options: opciones('kWh'),
           }, 'Gráfico de líneas del consumo mensual en kWh')),
         h('section', { class: 'panel' },

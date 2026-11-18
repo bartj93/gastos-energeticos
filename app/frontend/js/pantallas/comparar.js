@@ -8,8 +8,19 @@ import {
 
 // Paleta de gráficos de la identidad visual (azul eléctrico, verde azulado, gris).
 const COLORES = ['#1b4fd6', '#0e7c86', '#b45309', '#6941c6', '#157347', '#98a2b3'];
+// Tipografía, texto y cuadrícula de los gráficos según la identidad visual.
+function estiloGraficos() {
+  const C = window.Chart;
+  if (!C) return;
+  C.defaults.font.family = '"IBM Plex Sans", system-ui, sans-serif';
+  C.defaults.color = '#475467';
+  C.defaults.borderColor = '#eef1f5';
+  C.defaults.plugins.legend.labels.boxWidth = 24;
+  C.defaults.plugins.legend.labels.boxHeight = 8;
+}
 
 export async function render(raiz) {
+  estiloGraficos();
   const comercios = await cargarComercios();
   const ests = await cargarEstablecimientos('');
   let modo = 'periodos';
