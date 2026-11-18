@@ -43,7 +43,7 @@ def create_app(config=None):
             return jsonify({"estado": "ok", "bd": "no_verificada"})
         try:
             consultar_una("SELECT 1 AS ok")
-        except pyodbc.Error:
+        except (pyodbc.Error, ApiError):
             app.logger.exception("La base de datos no responde")
             return jsonify({"estado": "error", "bd": "error"}), 503
         return jsonify({"estado": "ok", "bd": "ok"})

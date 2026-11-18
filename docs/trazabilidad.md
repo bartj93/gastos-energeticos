@@ -6,7 +6,7 @@ Relaciona cada requisito funcional (CLAUDE.md §4.1) con los objetos de base de 
 
 Los nombres, parámetros y columnas de vistas, funciones y procedimientos son contrato y están definidos en `docs/decisiones/ADR-003-calculos-y-contratos-bd.md`.
 
-Última actualización: 2026-11-17 (Fase 5: documentación).
+Última actualización: 2026-11-18 (verificación del despliegue).
 
 ---
 
@@ -71,6 +71,7 @@ Los catorce casos obligatorios (CP-01 a CP-14), documentados y ejecutados en `do
 | 2026-11-17 | Casos CP-01 a CP-14 | `pytest tests/casos tests/api` re-ejecutado por el orquestador; esperados de CP-05, CP-08 y CP-13 recalculados a mano (6.780.000 PYG; 15,79 %; −11,54 %) | 47 passed; 14 casos Aprobados (CP-09 sin apertura en Excel) |
 | 2026-11-17 | Documentación de cierre | Revisión del orquestador de `docs/documento_tecnico.md`, `docs/manual_usuario.md` y `docs/formulario_proyecto/`: cifras contra trazabilidad y casos de prueba, mensajes de error del manual contra el código, búsqueda de afirmaciones prohibidas (§10) y de cédulas, matrículas y contraseñas en todo el repositorio | Sin hallazgos tras corregir 2 errores (cantidad de preguntas de la encuesta; nota errónea sobre §9) |
 | 2026-11-17 | Preparación del despliegue (ADR-005) | `pytest tests` re-ejecutado por el orquestador (incluye `tests/api/test_sesion.py`); revisión de `seguridad.py`, `Dockerfile`, `render.yaml`, `.dockerignore`; SHA-256 de Chart.js local; búsqueda de secretos | 63 passed; sin secretos en el repositorio. Imagen Docker y conexión a Azure SQL **no verificadas** (sin Docker ni cuenta de Azure) |
+| 2026-11-18 | Despliegue `https://gastos-energeticos.onrender.com/` | Comprobación sin sesión: salud, 401 en `/api/*`, credenciales erróneas 401, encabezados de seguridad, hash de Chart.js; base de Azure pausada: primera consulta 503 y siguiente 200. Se agregan reintentos de conexión y 503 `bd_no_disponible` (ADR-005); `pytest tests`: 66 pruebas | Correcto; flujo con sesión iniciada no verificado por el orquestador (lo comprueba el equipo) |
 
 ---
 

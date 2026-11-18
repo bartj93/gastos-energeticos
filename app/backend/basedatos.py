@@ -13,6 +13,7 @@ del nombre de la funcion ODBC. Se extrae con una expresion regular.
 import datetime
 import os
 import re
+import time
 from decimal import Decimal
 
 import pyodbc
@@ -54,13 +55,35 @@ def cadena_conexion():
     return ";".join(partes)
 
 
+INTENTOS_AZURE = 4
+PAUSA_REINTENTO_SEG = 5
+
+
+def _conectar():
+    """Abre la conexion. En Azure SQL (DB_USER definido) la base gratuita se pausa por
+    inactividad y rechaza las conexiones (error 40613) durante unos 20 a 60 s mientras
+    se reanuda: se reintenta varias veces; peor caso 4 x 20 s + 3 x 5 s = 95 s, por
+    debajo del timeout de gunicorn (120 s). Si no responde, se devuelve 503 bd_no_disponible en lugar de 500."""
+    azure = bool(os.environ.get("DB_USER"))
+    intentos = INTENTOS_AZURE if azure else 1
+    for i in range(intentos):
+        try:
+            # autocommit: los procedimientos manejan su propia transaccion (ADR-003 5).
+            return pyodbc.connect(cadena_conexion(), autocommit=True, timeout=20 if azure else 10)
+        except pyodbc.Error:
+            if not azure:
+                raise
+            if i + 1 == intentos:
+                break
+            time.sleep(PAUSA_REINTENTO_SEG)
+    raise ApiError(503, "bd_no_disponible",
+                   "La base de datos se está iniciando. Espere un minuto e intente nuevamente.")
+
+
 def conexion():
     """Conexion de la peticion actual (se abre bajo demanda)."""
     if "conexion" not in g:
-        # autocommit: los procedimientos manejan su propia transaccion (ADR-003 5).
-        # En Azure la base gratuita puede estar pausada: la primera conexion tarda mas.
-        espera = 45 if os.environ.get("DB_USER") else 10
-        g.conexion = pyodbc.connect(cadena_conexion(), autocommit=True, timeout=espera)
+        g.conexion = _conectar()
     return g.conexion
 
 

@@ -59,3 +59,9 @@ Cualquier otra ruta `/api/*` sin sesión responde 401 `no_autenticado`. Los inte
 - Imagen base: `python:3.12-slim-bookworm` (Debian 12 soportado por el repositorio de Microsoft para `msodbcsql18`). El entorno local sigue en Python 3.14.
 - Chart.js 4.4.1 local: 205.399 bytes, SHA-256 `d2af8974e95271638772e9e9524db5b9a6f58d6ec2d5d781400447b4a31c681e` (verificado por el orquestador).
 - `USE GastosEnergeticos` en `db/02` a `db/06`: en Azure SQL Database `USE` solo admite la base actual; como `scripts/desplegar_bd.sh` se conecta con `-d GastosEnergeticos`, debería funcionar. Si Azure devuelve el error 40508, se quitarán esas líneas (pendiente de verificar en el primer despliegue).
+
+## Verificación del despliegue (2026-11-18)
+
+- Publicado en `https://gastos-energeticos.onrender.com/` por el equipo. Comprobado por el orquestador sin iniciar sesión: `GET /api/salud` 200; rutas `/api/*` sin sesión 401 `no_autenticado`; inicio de sesión con credenciales erróneas 401 `credenciales_invalidas`; encabezados CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options` y `Referrer-Policy` presentes; Chart.js servido con el SHA-256 esperado. La imagen Docker compiló en Render y los scripts `db/02` a `db/06` cargaron en Azure (no hubo error 40508).
+- Hallazgo: con la base gratuita de Azure en pausa, la primera consulta falló (`?bd=1` 503 a los 17 s) y respondió 200 en el intento siguiente. Antes del cambio, una pantalla mostraba "Ocurrió un error interno".
+- Corrección (cambio menor de contrato, aprobado por el orquestador): con `DB_USER` definido, la conexión se reintenta hasta 4 veces (timeout de 20 s y pausa de 5 s; peor caso 95 s, menor que el timeout de 120 s de gunicorn). Si sigue sin responder: **503 `{ "error": "bd_no_disponible", "mensaje": "La base de datos se está iniciando. Espere un minuto e intente nuevamente." }`**. En local no hay reintentos. Pruebas: `tests/api/test_reconexion.py`.
