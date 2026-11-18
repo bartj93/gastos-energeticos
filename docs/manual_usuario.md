@@ -172,6 +172,8 @@ Desde la aplicación no es posible dar de baja un medidor; si fuera necesario, d
 
 El listado inferior puede filtrarse por establecimiento y por período, y muestra el total del filtro elegido.
 
+**Editar o eliminar una factura:** en el listado, cada factura tiene los botones **Editar** y **Eliminar**. **Editar** carga sus datos en el formulario superior (el establecimiento no se puede cambiar); corrija lo necesario y presione **Guardar cambios**, o **Cancelar edición** para descartar. **Eliminar** pide confirmación y borra la factura de forma definitiva. Las facturas de un establecimiento dado de baja no se pueden editar ni eliminar. Si el mes de la factura (o el mes siguiente) ya tenía alertas calculadas, el sistema las vuelve a calcular con los datos corregidos y lo indica en el aviso.
+
 Una misma factura no puede cargarse dos veces en el mismo establecimiento (el número no puede repetirse). Sí puede haber más de una factura en el mismo mes; el sistema las suma.
 
 | Mensaje | Qué hacer |

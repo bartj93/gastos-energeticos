@@ -319,6 +319,7 @@ El contrato completo (campos de cada objeto, filtros, ejemplos de entrada y resp
 | `GET, POST /api/medidores` | Medidores (filtro `establecimiento_id`). |
 | `GET, POST /api/lecturas` | Lecturas (filtros `medidor_id`, `desde`, `hasta`); el alta usa `sp_registrar_lectura`. |
 | `GET, POST /api/facturas` | Facturas (filtros `establecimiento_id`, `periodo`). |
+| `PUT, DELETE /api/facturas/{id}` | Editar o eliminar una factura; recalcula las alertas ya generadas de los períodos afectados (ADR-004). |
 | `GET, PUT /api/presupuestos` | Presupuestos por período y presupuesto vigente. |
 | `GET /api/analisis/consumo` | Gasto, consumo y costo estimado por período de un establecimiento. |
 | `GET /api/analisis/comparar` | `tipo=periodos` o `tipo=sucursales`. |

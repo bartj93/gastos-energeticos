@@ -105,6 +105,71 @@ def registrar_factura():
     return jsonify(consultar_una(SQL_FACTURA + " WHERE id = ?", (fila["id"],))), 201
 
 
+def _factura_modificable(id_):
+    """404 si no existe; 400 si su establecimiento está inactivo (conserva el historial, RF-01)."""
+    fac = consultar_una(SQL_FACTURA + " WHERE id = ?", (id_,))
+    if fac is None:
+        raise ApiError(404, "no_encontrado", "La factura indicada no existe.")
+    est = consultar_una("SELECT activo FROM dbo.Establecimiento WHERE id = ?", (fac["establecimiento_id"],))
+    if not est["activo"]:
+        raise v.error("La factura pertenece a un establecimiento inactivo y no puede modificarse.")
+    return fac
+
+
+def _periodo_siguiente(periodo):
+    anio, mes = int(periodo[:4]), int(periodo[5:])
+    return "%04d-%02d" % (anio + mes // 12, mes % 12 + 1)
+
+
+def _recalcular_alertas(est_id, periodos):
+    """Tras editar o eliminar una factura, las alertas ya generadas de los períodos afectados
+    (el de la factura y el siguiente, que la usa como mes anterior para el umbral) pueden
+    quedar desactualizadas. Se borran y se vuelven a calcular con sp_calcular_alertas, solo
+    en los períodos que ya tenían alertas. Devuelve la lista de períodos recalculados."""
+    afectados = set()
+    for p in periodos:
+        afectados.update((p, _periodo_siguiente(p)))
+    recalculados = []
+    for p in sorted(afectados):
+        if ejecutar("DELETE FROM dbo.Alerta WHERE establecimiento_id = ? AND periodo = ?", (est_id, p)):
+            llamar("sp_calcular_alertas", p, est_id)
+            recalculados.append(p)
+    return recalculados
+
+
+@bp.put("/facturas/<int:id_>")
+def editar_factura(id_):
+    """Reemplaza los datos de la factura. El establecimiento no cambia."""
+    actual = _factura_modificable(id_)
+    d = v.cuerpo()
+    medidor_id = v.entero(d, "medidor_id", maximo=2147483647)
+    numero = v.texto(d, "numero", obligatorio=True, maximo=30)
+    periodo = v.periodo(d.get("periodo"))
+    emision = v.fecha(d.get("fecha_emision"), "fecha_emision")
+    importe = v.entero(d, "importe", obligatorio=True)
+    kwh = v.decimal(d, "kwh_facturados", minimo=0)
+    if medidor_id is not None and consultar_una(
+            "SELECT id FROM dbo.Medidor WHERE id = ?", (medidor_id,)) is None:
+        raise ApiError(404, "no_encontrado", "El medidor indicado no existe.")
+    ejecutar(
+        "UPDATE dbo.Factura SET medidor_id = ?, numero = ?, periodo = ?, fecha_emision = ?,"
+        " importe = ?, kwh_facturados = ? WHERE id = ?",
+        (medidor_id, numero, periodo, emision, importe, kwh, id_))
+    fac = consultar_una(SQL_FACTURA + " WHERE id = ?", (id_,))
+    fac["alertas_recalculadas"] = _recalcular_alertas(
+        actual["establecimiento_id"], {actual["periodo"], periodo})
+    return jsonify(fac)
+
+
+@bp.delete("/facturas/<int:id_>")
+def eliminar_factura(id_):
+    """Eliminación física: la factura no tiene baja lógica. Devuelve la factura eliminada."""
+    fac = _factura_modificable(id_)
+    ejecutar("DELETE FROM dbo.Factura WHERE id = ?", (id_,))
+    fac["alertas_recalculadas"] = _recalcular_alertas(fac["establecimiento_id"], {fac["periodo"]})
+    return jsonify(fac)
+
+
 # ---------------------------------------------------------------- presupuestos
 @bp.get("/presupuestos")
 def consultar_presupuestos():

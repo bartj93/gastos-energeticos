@@ -89,6 +89,10 @@ Objeto: `{ id, establecimiento_id, medidor_id, numero, periodo, fecha_emision, i
 |---|---|---|
 | `GET /api/facturas` | `?establecimiento_id=&periodo=` | Orden por `periodo`, `fecha_emision` |
 | `POST /api/facturas` | `{ establecimiento_id, medidor_id?, numero, periodo, fecha_emision, importe, kwh_facturados? }` | `importe` entero > 0. Medidor de otro establecimiento → 400 `restriccion` |
+| `PUT /api/facturas/{id}` | `{ medidor_id?, numero, periodo, fecha_emision, importe, kwh_facturados? }` | Reemplaza los datos; el establecimiento no cambia. Mismas validaciones que el alta (409 `duplicado`, 400 `validacion`/`restriccion`); 404 si no existe; 400 `validacion` si el establecimiento está inactivo. 200 con el objeto más `alertas_recalculadas` |
+| `DELETE /api/facturas/{id}` | | Eliminación física (la factura no tiene baja lógica). 404 si no existe; 400 `validacion` si el establecimiento está inactivo. 200 con el objeto eliminado más `alertas_recalculadas` |
+
+Alertas tras editar o eliminar una factura (decisión del orquestador, 2026-11-18): las alertas ya generadas del período de la factura y del siguiente (que la usa como mes anterior para el umbral), antes y después del cambio, pueden quedar desactualizadas. En esos períodos, solo si ya tenían alertas, el backend borra las alertas del establecimiento y vuelve a ejecutar `sp_calcular_alertas`. `alertas_recalculadas` es la lista de períodos recalculados (puede estar vacía).
 
 ### Presupuestos
 | Método y ruta | Entrada | Respuesta |

@@ -296,6 +296,7 @@ Base: `/api`. Respuestas JSON. Errores con `{ "error": "codigo", "mensaje": "tex
 | GET/POST | `/medidores` | Listar (filtro `establecimiento_id`) y crear |
 | GET/POST | `/lecturas` | Listar (filtros `medidor_id`, `desde`, `hasta`) y registrar |
 | GET/POST | `/facturas` | Listar (filtros `establecimiento_id`, `periodo`) y registrar |
+| PUT/DELETE | `/facturas/{id}` | Editar y eliminar (eliminación física; recalcula alertas afectadas) |
 | GET/PUT | `/presupuestos` | Definir y consultar presupuesto por período |
 | GET | `/analisis/consumo` | Consumo por período y medidor |
 | GET | `/analisis/comparar` | Comparación entre períodos o establecimientos |

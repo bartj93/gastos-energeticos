@@ -203,6 +203,63 @@ def test_factura_validaciones(client, establecimiento):
     json_error(client.post("/api/facturas", json=dict(base, fecha_emision="2027-02-30")), 400, "validacion")
 
 
+def _factura(client, est, **extra):
+    cuerpo = dict({"establecimiento_id": est, "numero": unico("F"), "periodo": "2027-03",
+                   "fecha_emision": "2027-03-28", "importe": 1000}, **extra)
+    r = client.post("/api/facturas", json=cuerpo)
+    assert r.status_code == 201, r.get_json()
+    return r.get_json()
+
+
+def test_factura_editar(client, establecimiento):
+    """PUT reemplaza los datos; numero repetido da 409; importe 0 da 400; inexistente da 404."""
+    est = establecimiento["establecimiento"]["id"]
+    f = _factura(client, est)
+    otra = _factura(client, est)
+    r = client.put("/api/facturas/%d" % f["id"], json={
+        "numero": f["numero"], "periodo": "2027-04", "fecha_emision": "2027-04-27",
+        "importe": 2500, "kwh_facturados": 10.5, "medidor_id": establecimiento["medidor"]["id"]})
+    assert r.status_code == 200, r.get_json()
+    e = r.get_json()
+    assert (e["periodo"], e["importe"], e["kwh_facturados"]) == ("2027-04", 2500, 10.5)
+    assert e["establecimiento_id"] == est and e["alertas_recalculadas"] == []
+    base = {"numero": otra["numero"], "periodo": "2027-04", "fecha_emision": "2027-04-27", "importe": 2500}
+    json_error(client.put("/api/facturas/%d" % f["id"], json=base), 409, "duplicado")
+    json_error(client.put("/api/facturas/%d" % f["id"], json=dict(base, numero=f["numero"], importe=0)),
+               400, "validacion")
+    json_error(client.put("/api/facturas/999999", json=dict(base, numero=unico("F"))), 404, "no_encontrado")
+
+
+def test_factura_eliminar(client, establecimiento):
+    """DELETE borra la factura y devuelve sus datos; una segunda vez da 404."""
+    est = establecimiento["establecimiento"]["id"]
+    f = _factura(client, est)
+    r = client.delete("/api/facturas/%d" % f["id"])
+    assert r.status_code == 200 and r.get_json()["id"] == f["id"]
+    assert client.get("/api/facturas?establecimiento_id=%d" % est).get_json() == []
+    json_error(client.delete("/api/facturas/%d" % f["id"]), 404, "no_encontrado")
+
+
+def test_factura_editar_recalcula_alertas(client, establecimiento):
+    """Si la correccion del importe deja el gasto bajo el presupuesto, la alerta se recalcula y desaparece."""
+    est = establecimiento["establecimiento"]["id"]  # presupuesto por defecto 800000
+    f = _factura(client, est, importe=900000)
+    client.post("/api/analisis/alertas/calcular", json={"periodo": "2027-03", "establecimiento_id": est})
+    assert [a["tipo"] for a in client.get("/api/alertas?establecimiento_id=%d" % est).get_json()] == ["PRESUPUESTO"]
+    r = client.put("/api/facturas/%d" % f["id"], json={
+        "numero": f["numero"], "periodo": "2027-03", "fecha_emision": "2027-03-28", "importe": 700000})
+    assert r.get_json()["alertas_recalculadas"] == ["2027-03"]
+    assert client.get("/api/alertas?establecimiento_id=%d" % est).get_json() == []
+
+
+def test_factura_establecimiento_inactivo_no_se_modifica(client, establecimiento):
+    """Una factura de un establecimiento dado de baja conserva su historial: PUT y DELETE dan 400."""
+    est = establecimiento["establecimiento"]["id"]
+    f = _factura(client, est)
+    client.delete("/api/establecimientos/%d" % est)
+    json_error(client.delete("/api/facturas/%d" % f["id"]), 400, "validacion")
+
+
 def test_factura_medidor_de_otro_establecimiento(client, establecimiento):
     """Un medidor de otro establecimiento da 400 restriccion; establecimiento inexistente da 404."""
     # El medidor 1 del seed pertenece al establecimiento 1, no al de la prueba.
