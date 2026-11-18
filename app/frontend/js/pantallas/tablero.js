@@ -2,8 +2,11 @@
 import { api } from '../api.js';
 import {
   h, vaciar, parSelectores, campo, entrada, tabla, cargando, vacio, alertaError, mostrarError,
-  fmtGs, fmtKwh, fmtPeriodo, nodoPct, crearGrafico, COLORES, NULO, nulo,
+  fmtGs, fmtKwh, fmtPeriodo, nodoPct, crearGrafico, NULO, nulo,
 } from '../util.js';
+
+// Paleta de gráficos de la identidad visual (azul eléctrico, verde azulado, gris).
+const COLORES = ['#1b4fd6', '#0e7c86', '#b45309', '#6941c6', '#157347', '#98a2b3'];
 
 export async function render(raiz) {
   const par = parSelectores({ claveMemoria: 'tablero', onCambio: () => { desde.value = ''; hasta.value = ''; actualizar(); } });

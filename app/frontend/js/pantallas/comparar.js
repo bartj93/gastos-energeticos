@@ -3,8 +3,11 @@ import { api } from '../api.js';
 import {
   h, vaciar, campo, entrada, selector, llenarSelect, tabla, alertaError, enviar, validarCampos, cargarComercios,
   cargarEstablecimientos, pref, fmtGs, fmtKwh, fmtPeriodo, nodoPct, nodoVarAbs, crearGrafico, destruirGraficos,
-  COLORES, NULO, mostrarError, vacio,
+  NULO, mostrarError, vacio,
 } from '../util.js';
+
+// Paleta de gráficos de la identidad visual (azul eléctrico, verde azulado, gris).
+const COLORES = ['#1b4fd6', '#0e7c86', '#b45309', '#6941c6', '#157347', '#98a2b3'];
 
 export async function render(raiz) {
   const comercios = await cargarComercios();
