@@ -1,0 +1,21 @@
+# Solo app/ entra en la imagen; todo lo demas se excluye.
+.git
+.gitignore
+.claude
+.vscode
+.idea
+.env
+**/.env
+.venv
+**/.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+tests
+docs
+db
+scripts
+*.md
+Dockerfile
+.dockerignore
+render.yaml

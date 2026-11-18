@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gastos-energeticos",
+      "runtimeExecutable": "app/backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["app/backend/app.py"],
+      "port": 5000
+    }
+  ]
+}

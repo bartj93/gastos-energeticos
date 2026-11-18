@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gastos energéticos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <div class="barra-titulo">Gastos energéticos</div>
+    <button type="button" class="menu-boton" id="menu-boton" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav id="menu" aria-label="Principal">
+      <a href="#/tablero" data-ruta="tablero">Tablero</a>
+      <a href="#/comercios" data-ruta="comercios">Comercios</a>
+      <a href="#/medidores" data-ruta="medidores">Medidores</a>
+      <a href="#/lecturas" data-ruta="lecturas">Lecturas</a>
+      <a href="#/facturas" data-ruta="facturas">Facturas</a>
+      <a href="#/presupuestos" data-ruta="presupuestos">Presupuestos</a>
+      <a href="#/comparar" data-ruta="comparar">Comparar</a>
+      <a href="#/alertas" data-ruta="alertas">Alertas</a>
+      <a href="#/reportes" data-ruta="reportes">Reportes</a>
+    </nav>
+    <button type="button" class="secundario chico" id="cerrar-sesion" hidden>Cerrar sesión</button>
+  </header>
+  <main id="contenido" tabindex="-1"></main>
+  <section id="login" class="login" hidden aria-labelledby="login-titulo">
+    <form id="login-form" class="panel" novalidate>
+      <h1 id="login-titulo">Iniciar sesión</h1>
+      <p class="descripcion">Sistema de gestión y análisis de gastos energéticos. Versión de prueba con datos ficticios.</p>
+      <p id="login-error" class="error-form" role="alert" hidden></p>
+      <div class="campo">
+        <label for="login-usuario">Usuario</label>
+        <input type="text" id="login-usuario" name="usuario" autocomplete="username" required>
+      </div>
+      <div class="campo">
+        <label for="login-clave">Contraseña</label>
+        <input type="password" id="login-clave" name="clave" autocomplete="current-password" required>
+      </div>
+      <div class="acciones"><button type="submit" id="login-enviar">Ingresar</button></div>
+    </form>
+  </section>
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>

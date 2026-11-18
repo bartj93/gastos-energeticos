@@ -1,0 +1,117 @@
+// Enrutador por hash: #/tablero, #/comercios, etc.
+import { api, registrarAlNoAutenticado } from './api.js';
+import { h, vaciar, destruirGraficos, cargando } from './util.js';
+import * as tablero from './pantallas/tablero.js';
+import * as comercios from './pantallas/comercios.js';
+import * as medidores from './pantallas/medidores.js';
+import * as lecturas from './pantallas/lecturas.js';
+import * as facturas from './pantallas/facturas.js';
+import * as presupuestos from './pantallas/presupuestos.js';
+import * as comparar from './pantallas/comparar.js';
+import * as alertas from './pantallas/alertas.js';
+import * as reportes from './pantallas/reportes.js';
+
+const rutas = { tablero, comercios, medidores, lecturas, facturas, presupuestos, comparar, alertas, reportes };
+const principal = document.getElementById('contenido');
+let version = 0;
+
+async function navegar() {
+  const nombre = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'tablero';
+  const pantalla = rutas[nombre] || tablero;
+  const actual = rutas[nombre] ? nombre : 'tablero';
+  const mi = ++version;
+  document.querySelectorAll('#menu a').forEach((a) => {
+    if (a.dataset.ruta === actual) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  document.getElementById('menu').classList.remove('abierto');
+  document.getElementById('menu-boton').setAttribute('aria-expanded', 'false');
+  destruirGraficos();
+  vaciar(principal);
+  principal.append(cargando());
+  try {
+    const contenido = h('div', { class: 'pantalla' });
+    await pantalla.render(contenido);
+    if (mi !== version) return; // otra navegación ocurrió mientras tanto
+    vaciar(principal);
+    principal.append(contenido);
+    document.title = (contenido.querySelector('h1')?.textContent || 'Gastos energéticos') + ' - Gastos energéticos';
+  } catch (e) {
+    if (mi !== version) return;
+    if (e.estado === 401) return; // se muestra el inicio de sesión; luego se recarga esta pantalla
+    vaciar(principal);
+    principal.append(h('div', { class: 'error-form', role: 'alert' }, 'No se pudo cargar la pantalla: ' + (e.message || e)));
+  }
+}
+
+document.getElementById('menu-boton').addEventListener('click', (ev) => {
+  const menu = document.getElementById('menu');
+  const abierto = menu.classList.toggle('abierto');
+  ev.currentTarget.setAttribute('aria-expanded', String(abierto));
+});
+/* ---------- Inicio de sesión (ADR-005) ---------- */
+const elLogin = document.getElementById('login');
+const elBarra = document.querySelector('.barra');
+const elCerrar = document.getElementById('cerrar-sesion');
+const elError = document.getElementById('login-error');
+const formLogin = document.getElementById('login-form');
+
+function mostrarLogin() {
+  if (!elLogin.hidden) return;
+  destruirGraficos();
+  vaciar(principal);
+  principal.hidden = true;
+  elBarra.hidden = true;
+  elLogin.hidden = false;
+  elError.hidden = true;
+  document.getElementById('login-clave').value = '';
+  document.getElementById('login-usuario').focus();
+}
+
+function ocultarLogin(usuario) {
+  elLogin.hidden = true;
+  principal.hidden = false;
+  elBarra.hidden = false;
+  elCerrar.hidden = !usuario;
+}
+
+registrarAlNoAutenticado(mostrarLogin);
+
+formLogin.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const boton = document.getElementById('login-enviar');
+  boton.disabled = true;
+  try {
+    const r = await api.post('/sesion', {
+      usuario: document.getElementById('login-usuario').value.trim(),
+      clave: document.getElementById('login-clave').value,
+    });
+    ocultarLogin(r.usuario);
+    navegar(); // vuelve a la pantalla en la que estaba (el hash no cambió)
+  } catch (e) {
+    elError.textContent = e.mensaje || e.message;
+    elError.hidden = false;
+    document.getElementById('login-clave').value = '';
+    document.getElementById('login-clave').focus();
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+elCerrar.addEventListener('click', async () => {
+  try { await api.del('/sesion'); } catch (e) { /* se muestra el login igualmente */ }
+  elCerrar.hidden = true;
+  mostrarLogin();
+});
+
+window.addEventListener('hashchange', () => { if (elLogin.hidden) navegar(); });
+
+async function iniciar() {
+  try {
+    const s = await api.get('/sesion'); // si hay login y no hay sesión: 401
+    elCerrar.hidden = !s.usuario;
+    navegar();
+  } catch (e) {
+    if (e.estado === 401) mostrarLogin(); else navegar(); // otro error: la pantalla mostrará el mensaje
+  }
+}
+iniciar();

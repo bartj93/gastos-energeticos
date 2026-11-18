@@ -1,0 +1,67 @@
+# Pendientes
+
+Registro de temas abiertos. Cualquier agente puede agregar entradas; solo el orquestador las cierra.
+
+## Cierre de Fase 0 y Fase 1 (2026-11-17)
+
+- [x] Formulario recibido (2026-11-17): tiene secciones I a XVII; transcripción sin cédulas ni matrículas en `docs/formulario_proyecto/formulario_original_texto.md`. El Word original queda fuera del repositorio.
+- [x] Casos CP-11 a CP-14 confirmados como obligatorios (2026-11-17).
+- [x] Rechazo de lectura en medidor inactivo (50001) cubierto por CP-12 (Fase 4).
+- [x] Comandos del backend y pruebas agregados a CLAUDE.md (Fase 2).
+- [x] `pyodbc` 5.5.0 funciona con Python 3.14 (riesgo de ADR-001 descartado).
+- [ ] `scripts/verificar_bd.sql` muestra avisos "Null value is eliminated by an aggregate"; no afectan el resultado.
+
+## Cierre de Fase 2 (2026-11-17)
+
+- [ ] No hay prueba automática del error 500 `error_interno` (el manejador existe).
+- [x] Interfaz creada en `app/frontend/` (Fase 3).
+- [ ] Las pruebas de `tests/api` recargan el seed al inicio y al final: no correrlas sobre una base con datos reales de comercios.
+
+## Cierre de Fase 3 (2026-11-17)
+
+- [x] (Resuelto con ADR-005: copia local en `app/frontend/vendor/`.) **Chart.js se cargaba desde CDN:** sin internet los gráficos muestran un aviso (no se probó sin conexión). Si la defensa puede ser sin internet, guardar una copia local en `app/frontend/vendor/` (decisión del equipo; requiere actualizar ADR-001).
+- [ ] La vista de impresión no se revisó visualmente impresa (las reglas `@media print` existen y ocultan menú y botones).
+- [ ] Modo oscuro no implementado (opcional).
+- [ ] La pantalla Alertas usa el mismo campo de período para filtrar y para calcular.
+
+- [ ] **Validación con comercios (evidencia-agent):** el equipo debe decidir antes de salir a campo: a qué 5 a 10 comercios invitar y cómo contactarlos; si se aplica la encuesta en papel o en un formulario en línea; quién entrevista; si se graba audio (solo con permiso); y cómo se reponen los datos de demostración entre entrevistas. Verificar con el responsable técnico los valores de la factura de ejemplo de la tarea T1 en `docs/evidencias/instrumento/guia_demostracion.md`. Los instrumentos no contienen resultados.
+- [ ] **CP-09 (CSV):** abrir `reporte_*.csv` en Excel o LibreOffice en un equipo que lo tenga; en la prueba solo se verificó con el módulo `csv` de Python (BOM, separador `;`, 9 columnas).
+- [ ] **CP-14:** guardar una captura de pantalla del tablero (gráfico de gasto de Casa Central) en `docs/evidencias/` con fecha; la verificación de los datos del gráfico se hizo leyendo el objeto Chart.js.
+
+## Fase 4: estado (2026-11-17)
+
+- [x] 14 casos de prueba documentados, ejecutados y aprobados (`docs/pruebas/casos_de_prueba.md`).
+- [x] Instrumento de validación revisado por el orquestador (`docs/evidencias/`).
+- [ ] **Validación en campo con 5 a 10 comercios:** la realiza el equipo con el instrumento; los resultados se registran en `docs/evidencias/registros/` y se consolidan en `plantillas/resumen_resultados.md`.
+- [ ] **Desactivar medidores:** el contrato (ADR-004) no tiene ruta para dar de baja un medidor; hoy solo se puede desde la base. RF-02 no lo exige explícitamente. Decidir si se agrega `PUT /api/medidores/{id}` o se deja documentado como limitación.
+
+## Formulario actualizado (doc-agent, 2026-11-17)
+
+- [ ] **Decisiones del equipo sobre el formulario:** entregable final (Aplicación / Software o también Prototipo), líder, tutor, beneficiarios indirectos ("No estimada" propuesta) y casilla de continuidad de XV. Lista completa en `docs/formulario_proyecto/cambios_respecto_original.md`.
+- [ ] **Validación con comercios vencida:** la meta del 13/11/2026 pasó sin realizarse; el equipo define nueva fecha o documenta el motivo (`CLAUDE.md` §8.2).
+- [ ] Completar C.I. y matrículas directamente en el Word oficial; incorporar el logo de UNIDA en la portada de la presentación.
+- [ ] Guardar capturas de pantalla con fecha en `docs/evidencias/` para los anexos y la presentación.
+- [ ] Confirmar que `docs/documento_tecnico.md` y `docs/manual_usuario.md` existen antes de entregar el formulario (XVII los lista como "en elaboración").
+
+## Documentación técnica y manual (doc-agent, 2026-11-17)
+
+- [ ] Agregar capturas de pantalla al manual (`docs/manual_usuario.md`) en los marcadores `[Captura sugerida: ...]`; guardarlas con fecha en `docs/evidencias/`.
+- [ ] Revisar con el equipo el manual de usuario con una persona no técnica antes de entregarlo; el texto no fue probado con usuarios reales.
+- [ ] `docs/documento_tecnico.md` cita resultados de pruebas solo según `docs/trazabilidad.md` §3 y `docs/pruebas/casos_de_prueba.md`; actualizar ambos documentos si se vuelven a ejecutar las pruebas o cambia el contrato.
+
+## Cierre de Fase 5 (2026-11-17): lo que queda en manos del equipo
+
+- [ ] **Validación con 5 a 10 comercios** (bloquea el último punto de CLAUDE.md §13). La fecha prevista (13/11/2026) venció; definir nueva fecha o documentar el motivo.
+- [ ] **Decisiones del formulario** (detalle en `docs/formulario_proyecto/cambios_respecto_original.md`): marcar o no "Prototipo"; confirmar líder y tutor; beneficiarios indirectos; casilla de continuidad de la sección XV.
+- [ ] **Pasar al Word** el contenido de `formulario_actualizado.md` y completar ahí C.I. y matrículas (nunca en el repositorio).
+- [ ] **Capturas de pantalla**: 10 marcadores en `docs/manual_usuario.md`; guardar las imágenes con fecha en `docs/evidencias/`.
+- [ ] **Diapositivas**: armar la presentación a partir de `docs/formulario_proyecto/guion_presentacion.md`.
+
+## Despliegue (deploy-agent, 2026-11-17)
+
+- [ ] **Dockerfile sin construir:** no hay Docker en la máquina de desarrollo; la primera construcción real es la de Render. Revisar los registros de compilación (docs/despliegue.md, sección 6).
+- [ ] **Azure SQL no verificado:** los scripts `db/02` a `db/06` no se ejecutaron contra Azure SQL Database. `USE GastosEnergeticos` debería aceptarse porque la conexión ya está en esa base; si falla con el error 40508, hay que quitar los `USE` (decisión del orquestador, `db/` no se modificó).
+- [x] **Chart.js local:** `app/frontend/vendor/chart.umd.min.js` (v4.4.1); ADR-001 actualizado.
+- [ ] **Limitador de intentos en memoria:** se reinicia con el proceso y cuenta por worker de gunicorn (docs/despliegue.md, sección 4.4).
+- [ ] **Sondeo de salud:** en Render `SALUD_VERIFICA_BD=0` para no mantener despierta la base gratuita de Azure; `/api/salud?bd=1` verifica la base.
+- [x] (Registrada en ADR-005, precisiones.) Precisión de contrato (ADR-005): `GET/POST /api/sesion` agrega el campo `login_requerido`; con login desactivado responde 200 `{usuario: null, login_requerido: false}`. `/api/salud` puede responder `bd: "no_verificada"`.

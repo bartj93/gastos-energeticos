@@ -1,0 +1,31 @@
+# Blueprint de Render (ADR-005). Sin valores secretos: los marcados sync:false se
+# cargan a mano en el panel de Render la primera vez.
+services:
+  - type: web
+    name: gastos-energeticos
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/salud
+    envVars:
+      # Render define RENDER=true: activa cookie Secure, HSTS y exige el inicio de sesion.
+      - key: DB_NAME
+        value: GastosEnergeticos
+      - key: DB_DRIVER
+        value: ODBC Driver 18 for SQL Server
+      # /api/salud no consulta la base: evita que el sondeo mantenga despierta Azure SQL.
+      - key: SALUD_VERIFICA_BD
+        value: "0"
+      - key: DB_SERVER
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: APP_USUARIO
+        sync: false
+      - key: APP_CLAVE_HASH
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true

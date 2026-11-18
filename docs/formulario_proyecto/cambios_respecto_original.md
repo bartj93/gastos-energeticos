@@ -1,0 +1,63 @@
+# Cambios del formulario actualizado respecto del original
+
+Versión actualizada al 2026-11-17. Compara `formulario_actualizado.md` con `formulario_original_texto.md` (transcripción de la versión presentada antes del desarrollo). Las secciones no mencionadas se conservan sin cambios de fondo (VI, 7.1, 8.1, 8.2, 8.4, XIII salvo notas).
+
+| Sección | Texto original (resumido) | Texto actualizado (resumido) | Motivo / respaldo | ¿Requiere decisión del equipo? |
+|---|---|---|---|---|
+| Nota inicial | No existía. | Nota de versión actualizada al 2026-11-17 y referencia a este archivo. | Trazabilidad entre versiones. | No |
+| I. Entregable final | Marcado solo "Aplicación / Software". | Se mantiene igual; se anota que `CLAUDE.md` §2 dice "Prototipo y Aplicación / Software". | `CLAUDE.md` §2; `docs/formulario_proyecto/datos_generales.md`. | **Sí** |
+| I. Líder del equipo | Gabriel López (confirmar con el equipo). | Se mantiene, marcado como decisión pendiente. | Original. | **Sí** |
+| II.2 Estudiantes | C.I. y matrícula completas en el Word. | Nombres, carrera, semestre y rol iguales; C.I. y matrícula como `[completar en el Word]`. | `CLAUDE.md` §2: datos personales fuera del repositorio. | **Sí** (completar en el Word) |
+| II.2 Tutor | Docente responsable (confirmar si también será tutor). | Se mantiene, marcado como decisión pendiente. | Original. | **Sí** |
+| III.1 / III.2 / XVI.3 Evidencias | Se recopilará evidencia mediante entrevistas a 5 a 10 comercios. | Se indica que el instrumento está preparado y que la consulta aún no se realizó; la necesidad es una hipótesis en validación. | `docs/evidencias/README.md`, `docs/evidencias/instrumento/`, `docs/pendientes.md` (Fase 4). | No |
+| 4.2 Beneficiarios indirectos, cantidad | Vacío. | "No estimada" (propuesta). | No existe respaldo para una cifra. | **Sí** |
+| 5.1 / 5.2 Solución | Describe lo que se desarrollaría ("permita..."). | Describe lo construido (consumo con reinicio, gráficos, alertas sin duplicados, CSV e impresión). | `docs/trazabilidad.md`; `db/04_views.sql`, `db/05_procedures.sql`; ADR-003. | No |
+| 5.3 Elemento innovador | Diferenciación por validar. | Igual; se aclara que la revisión de soluciones existentes aún no se realizó. | `CLAUDE.md` §3 y §10. | No |
+| 5.4 Viabilidad | "SQL Server y una interfaz web con tecnologías conocidas por el equipo". | Stack real: SQL Server 2022, Python, Flask, pyodbc, HTML/CSS/JavaScript, Chart.js, pytest; limitaciones (CDN, sin usuarios). | `docs/decisiones/ADR-001-stack.md`; `docs/pendientes.md`. | No |
+| 7.2 Objetivos específicos | Lista de tres objetivos. | Texto igual; se agrega el estado de cada uno (el 1 pendiente por depender de la consulta). | `docs/trazabilidad.md`; `docs/pendientes.md`. | No |
+| 7.3 Metas | Cuatro metas con plazos. | Se agrega columna de situación: aplicación y base de datos cumplidas; 14 casos aprobados (supera 10); validación con comercios pendiente y su plazo (13/11/2026) vencido. | `docs/trazabilidad.md` §3; `docs/pruebas/casos_de_prueba.md`. | **Sí** (plazo de validación) |
+| 8.3 Impacto tecnológico | "Aplicar diseño de bases de datos..." (futuro). | Se redacta en términos de lo aplicado (vistas, procedimientos, pruebas automatizadas). | `db/`, `app/`, `tests/`. | No |
+| IX Métricas | Situación inicial y meta. | Nueva columna "Situación al 2026-11-17": 11 de 11 RF probados; 14 de 14 casos aprobados; 46 comprobaciones de BD; 47 pruebas automatizadas. Usuarios y satisfacción: "por medir". | `docs/trazabilidad.md` §3; `docs/pruebas/casos_de_prueba.md`. | No |
+| X Resultados | Resultados esperados y medios. | Nueva columna de situación; documentación en elaboración; validación pendiente. | Repositorio; `docs/pendientes.md`. | No |
+| XI.1 Metodología | Enfoque incremental en 7 etapas; "herramientas previstas: SQL Server, editor, navegador, diagramación". | Etapas ajustadas al enfoque efectivamente seguido (ADR, scripts versionados, pruebas automatizadas, trazabilidad); herramientas utilizadas. | `docs/decisiones/`, `docs/trazabilidad.md`, ADR-001. | No |
+| XI.2 Actividades | Seis actividades con fechas. | Se agrega columna de situación; la actividad 1 y la validación de la 5 siguen pendientes. Fechas no modificadas. | Repositorio. | **Sí** (fechas efectivas, si desean ajustarlas) |
+| XII Recursos | Herramientas previstas, conexión a internet. | Herramientas efectivamente usadas; se señala que los gráficos requieren internet (CDN). | ADR-001; `docs/pendientes.md` (Fase 3). | No |
+| XIII Presupuesto | Cuadro con costos a estimar. | Mantenido; se aclara que no hubo compras. | ADR-001 (herramientas gratuitas). | No |
+| XIV Riesgos | Cuatro riesgos. | Columna de situación; "poco acceso a comercios" sigue vigente; tres riesgos nuevos observados (Chart.js por CDN, pruebas que recargan datos, sin usuarios ni inicio de sesión). | `docs/pendientes.md` (Fases 2 y 3). | No |
+| XV Sostenibilidad: casilla | Sin marcar. | Sin marcar. | Original. | **Sí** |
+| XV Segunda etapa | Exportación de reportes, múltiples sucursales, tarifas, seguridad. | Exportación y sucursales ya implementadas; trabajo futuro real: usuarios e inicio de sesión, desactivar medidores, uso sin conexión, control de tarifas, modo oscuro. Se citan los puntos fuera de alcance. | `docs/trazabilidad.md` (RF-07, RF-11); `docs/pendientes.md`; `CLAUDE.md` §4.3. | No |
+| XV Suscripción | Posible evolución a servicio de suscripción. | Se mantiene como posibilidad sujeta a evaluación, sin compromiso. | Original; `CLAUDE.md` §4.3 (fuera de alcance: multiempresa con planes o pagos). | No |
+| XVI Preguntas 1 a 10 | Redactadas en futuro. | Actualizadas: pregunta 3 y 7 con la validación pendiente; 4, 5, 9 y 10 con lo construido y las pruebas. | Formulario actualizado; trazabilidad. | No |
+| XVII Anexos | Lista genérica. | Lista de anexos disponibles con ruta y de los que faltan (capturas, resultados de validación, CSV en hoja de cálculo). | Repositorio. | No |
+
+## Los 10 cambios más importantes
+
+1. Evidencias del problema: de "se recopilará" a "instrumento preparado, consulta pendiente" (III.2, XVI.3).
+2. Stack real en lugar de "tecnologías conocidas por el equipo" (5.4).
+3. Metas con situación real; validación vencida el 13/11/2026 sin realizarse (7.3).
+4. Métricas con valores verificables: 14 casos, 46 comprobaciones, 47 pruebas (IX).
+5. Metodología según el enfoque efectivamente seguido (11.1).
+6. Segunda etapa reemplazada: lo ya implementado se quita y se agrega trabajo futuro real (XV).
+7. Riesgos nuevos observados con su medida (XIV).
+8. Solución descrita como construida (5.1, 5.2).
+9. Anexos con rutas y faltantes (XVII).
+10. Actividades con situación al 2026-11-17 (11.2).
+
+## Decisiones pendientes del equipo
+
+1. **Entregable final (I):** el Word marca solo "Aplicación / Software"; `CLAUDE.md` §2 indica "Prototipo y Aplicación / Software". Decidir qué se marca.
+2. **Líder del equipo (I):** confirmar a Gabriel López u otra persona.
+3. **Tutor (II.2):** confirmar si el docente responsable también es tutor.
+4. **Beneficiarios indirectos, cantidad (4.2):** aceptar "No estimada" o definir otra redacción.
+5. **Casilla de continuidad (XV):** Sí / No / Requiere una segunda etapa.
+6. **Validación con comercios vencida:** la fecha del 13/11/2026 pasó sin realizarse; definir nueva fecha, cuántos comercios y quién entrevista, o documentar el motivo si no se logra (`docs/pendientes.md`, Fase 4).
+7. **Fechas efectivas de las actividades (11.2):** si se ajustan o se mantienen las originales.
+8. **Chart.js sin conexión:** guardar copia local en `app/frontend/vendor/` o asegurar internet durante la defensa (actualizaría ADR-001).
+9. **Desactivar medidores:** agregar la función o documentarla como limitación (`docs/pendientes.md`).
+10. **Verificación del CSV (CP-09)** en una hoja de cálculo y capturas de pantalla para `docs/evidencias/`.
+
+## Datos que el equipo completa directamente en el Word
+
+- Cédula de identidad (C.I.) de los cinco estudiantes.
+- Número de matrícula de los cinco estudiantes.
+- Logo de UNIDA / Facultad de Ingeniería para la portada de la presentación.
