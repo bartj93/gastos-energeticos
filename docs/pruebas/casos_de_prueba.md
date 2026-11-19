@@ -14,7 +14,7 @@ Los resultados esperados se obtuvieron con cuentas a mano a partir de los datos 
 | Base de datos | Microsoft SQL Server 2022 (RTM-CU26) 16.0.4265.3, instancia `localhost`, autenticación de Windows, base `GastosEnergeticos` |
 | Aplicación | Python 3.14.6, Flask 3.1.3, pyodbc 5.5.0 (`app/backend/`) |
 | Pruebas automatizadas | pytest 9.2.0 (`tests/casos/`) |
-| Navegador (CP-14) | Panel de navegador integrado de la herramienta de desarrollo (motor Chromium); Chart.js cargado desde CDN por la aplicación |
+| Navegador (CP-14) | Panel de navegador integrado de la herramienta de desarrollo (motor Chromium); Chart.js cargado desde CDN por la aplicación en la fecha de ejecución (desde ADR-005 se sirve desde copia local) |
 | Hoja de cálculo | Microsoft Excel no disponible en el equipo de pruebas (ver CP-09) |
 
 ## 3. Datos usados
@@ -295,7 +295,7 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
 
 - **ID:** CP-14
 - **Requisito:** RF-10 (gráficos renderizados con datos reales de la base).
-- **Precondición:** seed recargado; servidor levantado; navegador con acceso a internet (Chart.js se carga desde CDN).
+- **Precondición:** seed recargado; servidor levantado; navegador con acceso a internet (en la ejecución del 2026-11-17 Chart.js se cargaba desde CDN; hoy es copia local).
 - **Pasos:**
   1. Abrir `http://localhost:5000/#/tablero`.
   2. Seleccionar el comercio "Comercio Demo A" y el establecimiento "Demo A - Casa Central" (selección por defecto de la pantalla).

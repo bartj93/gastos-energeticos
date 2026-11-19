@@ -385,7 +385,7 @@ El proyecto está terminado cuando:
 - [x] Los requisitos RF-01 a RF-11 están implementados o marcados como pendientes con motivo en `docs/pendientes.md`.
 - [x] `docs/trazabilidad.md` relaciona cada requisito con su archivo y su prueba.
 - [x] Hay al menos 10 casos de prueba documentados, con resultado registrado.
-- [ ] Hay evidencia de validación con 5 a 10 comercios, o motivo documentado de por qué no se alcanzó.
-- [ ] Están completos: documento técnico, manual básico, diagrama ER, script SQL y formulario de proyecto (secciones I a XVII).
+- [x] Hay evidencia de validación con 5 a 10 comercios, o motivo documentado de por qué no se alcanzó (`docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`).
+- [x] Están completos (el pase del formulario al Word oficial lo hace el equipo, ver `docs/entrega_y_defensa.md`): documento técnico, manual básico, diagrama ER, script SQL y formulario de proyecto (secciones I a XVII).
 - [x] Opus revisó que ninguna afirmación del documento supere lo que el sistema y las evidencias respaldan (§10).
 - [x] No hay credenciales ni datos personales de los estudiantes en el repositorio.

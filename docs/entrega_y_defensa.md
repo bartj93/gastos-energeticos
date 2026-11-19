@@ -1,0 +1,79 @@
+# Entrega y defensa: lista de control
+
+Versión del 2026-11-18. Complementa `docs/formulario_proyecto/guion_presentacion.md` (contenido de las diapositivas) con lo práctico: qué verificar antes de entregar, cómo hacer la demostración y qué hacer si algo falla.
+
+## 1. Estado verificado el 2026-11-18
+
+| Verificación | Resultado |
+|---|---|
+| Scripts `db/01` a `db/06` desde cero, dos veces seguidas | Sin errores |
+| `scripts/verificar_bd.sql` | 46 comprobaciones, 0 fallas |
+| `pytest tests -q` | 70 pruebas aprobadas |
+| Las mismas pruebas en un entorno Python nuevo (instalado desde `requirements.txt`) | 70 aprobadas |
+| Recorrido completo: registrar → calcular → alerta → CSV | Correcto (lectura decreciente y factura repetida rechazadas; alerta no duplicada al recalcular) |
+| Credenciales o datos personales en el repositorio | No se encontraron |
+
+## 2. Antes de entregar (lo hace el equipo)
+
+- [ ] Pasar `docs/formulario_proyecto/formulario_actualizado.md` al Word oficial y completar ahí C.I. y matrículas (nunca en el repositorio).
+- [ ] Resolver las decisiones del formulario listadas en `docs/formulario_proyecto/cambios_respecto_original.md` (entregable, líder, tutor, beneficiarios indirectos, casilla de continuidad).
+- [ ] Tomar las capturas de pantalla del manual (`docs/manual_usuario.md`, marcadores `[Captura sugerida: ...]`) y guardarlas con fecha en `docs/evidencias/`.
+- [ ] Abrir un CSV exportado en Excel o LibreOffice (pendiente de CP-09) y guardar la captura.
+- [ ] Armar las diapositivas a partir de `docs/formulario_proyecto/guion_presentacion.md` e incorporar el logo de UNIDA.
+- [ ] Decidir si la carpeta `docs/design_handoff_identidad_visual/` (referencia del diseño visual) forma parte de la entrega.
+- [ ] Leer el manual de usuario con una persona no técnica y corregir lo que no se entienda.
+
+## 3. Preparar la máquina de la demostración (el día anterior)
+
+1. Recrear la base con los datos de demostración:
+   ```bash
+   for f in db/0*.sql; do sqlcmd -S localhost -E -b -f 65001 -i "$f" || break; done
+   ```
+2. Levantar la aplicación y abrir http://localhost:5000:
+   ```bash
+   app/backend/.venv/Scripts/python app/backend/app.py
+   ```
+3. Comprobar http://localhost:5000/api/salud.
+4. Los gráficos no necesitan internet (Chart.js está copiado en `app/frontend/vendor/`). Aun así, probar la demostración con el wifi apagado.
+5. **No correr las pruebas automatizadas después de preparar la demo**: recargan los datos de demostración y borran lo que se haya cargado a mano.
+
+## 4. Recorrido sugerido para la demostración (5 a 8 minutos)
+
+Todos los datos son **ficticios** (`db/06_seed_demo.sql`); decirlo al empezar.
+
+1. **Inicio:** resumen general y alertas recientes.
+2. **Comercios y establecimientos:** Comercio Demo A con Casa Central y Sucursal Norte (comparación entre sucursales).
+3. **Registrar una lectura** menor que la anterior → el sistema la rechaza y explica cómo marcar un reinicio (RF-03).
+4. **Registrar una factura** con un número ya usado → rechazo con mensaje claro (RF-04).
+5. **Tablero:** gráfico de barras de gasto por mes y de líneas de consumo (RF-10).
+6. **Comparar:** variación entre períodos y entre sucursales (RF-07). Ejemplo de los datos: Sucursal Norte pasa de 640.000 a 800.000 Gs., un 25 %, por encima del umbral de 20 %.
+7. **Alertas:** mostrar la alerta de presupuesto de Casa Central 2026-08 (1.300.000 > 1.200.000, ya cargada en los datos de demostración) y la de umbral de Sucursal Norte 2026-08; calcular de nuevo el período 2026-08 para mostrar que no se duplican (RF-09). Para mostrar una alerta nueva, registrar antes una factura que supere el presupuesto en un período sin alerta.
+8. **Reportes:** vista imprimible y exportación CSV (RF-11).
+
+Al final, recargar los datos de demostración (`db/06_seed_demo.sql`) si se va a repetir.
+
+## 5. Plan de respaldo
+
+- Capturas de cada paso del recorrido en las diapositivas, por si la demostración falla.
+- Si la base no responde: volver a ejecutar los scripts del paso 3.1 (tardan menos de un minuto).
+- Llevar el proyecto también en una memoria USB o en otra computadora del equipo ya preparada.
+
+## 6. Preguntas probables y quién responde
+
+| Tema | Preguntas probables | Responde |
+|---|---|---|
+| Modelo de datos | ¿Por qué el consumo no se guarda? ¿Cómo se evita una lectura decreciente si un `CHECK` no compara filas? ¿Por qué `DECIMAL(14,0)` para importes? | William Ortola |
+| Procedimientos y vistas | ¿Cómo se calcula el consumo con reinicio? ¿Cómo se evita duplicar alertas? ¿Qué presupuesto se usa si no hay uno para el mes? | William Ortola |
+| Interfaz y reportes | ¿Cómo se generan los gráficos? ¿Funciona en el celular? ¿Cómo se exporta el CSV? | Víctor Rodas |
+| Backend y pruebas | ¿Cómo se conecta la aplicación con SQL Server? ¿Qué cubren las 70 pruebas? ¿Cómo se manejan los errores de la base? | Facundo Mármol |
+| Validación | ¿Hablaron con comercios? | Isaías Rojas |
+| Alcance y gestión | ¿Qué quedó fuera y por qué? ¿Cómo se organizó el trabajo? | Gabriel López |
+
+Respuesta sobre la validación (no esquivarla): la consulta a 5 a 10 comercios no se realizó por falta de tiempo dentro del plazo; el instrumento está preparado y el motivo está documentado en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`. Por eso el problema se presenta como hipótesis y no se afirma que los comercios lo tengan ni que la herramienta les sea útil.
+
+## 7. Lo que no se debe decir en la defensa
+
+- Que el sistema ahorra dinero o reduce el consumo.
+- Que es la primera herramienta de su tipo.
+- Que fue validado con comercios o usuarios reales.
+- Cifras sobre comercios o sobre el mercado que no estén en los documentos.

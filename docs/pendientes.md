@@ -65,3 +65,17 @@ Registro de temas abiertos. Cualquier agente puede agregar entradas; solo el orq
 - [ ] **Limitador de intentos en memoria:** se reinicia con el proceso y cuenta por worker de gunicorn (docs/despliegue.md, sección 4.4).
 - [ ] **Sondeo de salud:** en Render `SALUD_VERIFICA_BD=0` para no mantener despierta la base gratuita de Azure; `/api/salud?bd=1` verifica la base.
 - [x] (Registrada en ADR-005, precisiones.) Precisión de contrato (ADR-005): `GET/POST /api/sesion` agrega el campo `login_requerido`; con login desactivado responde 200 `{usuario: null, login_requerido: false}`. `/api/salud` puede responder `bd: "no_verificada"`.
+
+## Cierre (doc-agent, 2026-11-18)
+
+Actualizado a los hechos verificados por el orquestador el 2026-11-18 (70 pruebas aprobadas, 46 comprobaciones de base, scripts dos veces seguidas sin error, Chart.js local, inicio de sesión simple, validación no realizada):
+
+- Actualizados: `docs/formulario_proyecto/formulario_actualizado.md` (secciones I, III, 4.2, V, VII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII), `cambios_respecto_original.md` (decisiones 6 y 8 resueltas), `guion_presentacion.md`, `docs/documento_tecnico.md` (arquitectura, pruebas, seguridad, limitaciones), `docs/manual_usuario.md` (internet y sesión), `docs/evidencias/README.md`, `docs/trazabilidad.md` (fila de verificación del 2026-11-18), `docs/pruebas/casos_de_prueba.md` (notas sobre CDN) y `db/diagrama_er.md` (se agregaron índices y clave única compuesta de Medidor; tablas, columnas y relaciones ya coincidían con `db/02` y `db/03`).
+- Sin hallazgos §10 de fondo (ahorros, "primera herramienta", estadísticas, datos personales, emojis). No existe `README.md` en la raíz aunque CLAUDE.md §11 lo prevé.
+- Sigue abierto para el equipo:
+  - [ ] Pasar el formulario al Word y completar C.I. y matrículas allí.
+  - [ ] Decisiones del formulario: entregable (Prototipo), líder, tutor, beneficiarios indirectos, casilla de continuidad de XV.
+  - [ ] Capturas de pantalla con fecha en `docs/evidencias/` (manual, CP-14, diapositivas) y apertura del CSV en una hoja de cálculo (CP-09).
+  - [ ] Revisar el manual con una persona no técnica; armar las diapositivas.
+  - [ ] Mantener la validación declarada como no realizada; el último punto de CLAUDE.md §13 queda satisfecho solo por el motivo documentado.
+  - [ ] Verificación real de Docker y Azure SQL, y flujo con sesión iniciada en la versión publicada.

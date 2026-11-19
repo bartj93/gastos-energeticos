@@ -1,8 +1,8 @@
 # Formulario del proyecto: versión actualizada
 
-> Versión actualizada al 2026-11-17; los cambios respecto de la versión presentada se detallan en `cambios_respecto_original.md`.
+> Versión actualizada al 2026-11-18; los cambios respecto de la versión presentada se detallan en `cambios_respecto_original.md`.
 >
-> Criterio de redacción: cada afirmación está respaldada por un archivo del repositorio (se indica la ruta). Lo que todavía no ocurrió (validación con comercios, resultados de entrevistas) se redacta como pendiente o en futuro. Los campos de cédula y matrícula se completan directamente en el Word oficial.
+> Criterio de redacción: cada afirmación está respaldada por un archivo del repositorio (se indica la ruta). La validación con comercios no se realizó (decisión del equipo; motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`) y así se declara. Los campos de cédula y matrícula se completan directamente en el Word oficial.
 
 UNIVERSIDAD DE LA INTEGRACIÓN DE LAS AMÉRICAS
 FACULTAD DE INGENIERÍA
@@ -24,8 +24,8 @@ Workshop 2026.2
 - **Fecha estimada de inicio:** 9 de octubre de 2026.
 - **Fecha estimada de finalización:** 20 de noviembre de 2026.
 - **Duración estimada (horas reloj):** 60 horas reloj de trabajo estimado del equipo, distribuidas durante 6 semanas.
-- **Localización o ámbito de aplicación:** pequeños comercios de Paraguay; ámbito inicial de validación por entrevistas y pruebas piloto (la validación está pendiente; ver 3.2 y 7.3).
-- **Organizaciones o instituciones involucradas:** Universidad de la Integración de las Américas (UNIDA). Comercios participantes por identificar durante la validación.
+- **Localización o ámbito de aplicación:** pequeños comercios de Paraguay; ámbito previsto para una eventual validación posterior por entrevistas y pruebas piloto (la validación no se realizó; ver 3.2 y 7.3).
+- **Organizaciones o instituciones involucradas:** Universidad de la Integración de las Américas (UNIDA). No hubo comercios participantes: la validación no se realizó (ver 3.2).
 - **Líder o responsable del equipo:** Gabriel López (propuesta de responsable; confirmar con el equipo). *Decisión pendiente del equipo.*
 - **Entregable final del proyecto:** ☐ Prototipo  ☒ Aplicación / Software  ☐ Modelo  ☐ Proceso mejorado  ☐ Diseño  ☐ Plan de acción  ☐ Investigación aplicada  ☐ Campaña / Material educativo  ☐ Otro: No corresponde. *Se mantiene lo marcado en el original; si el equipo desea marcar también "Prototipo" (como figura en `CLAUDE.md` §2), es decisión del equipo.*
 
@@ -73,17 +73,15 @@ Marcada: **Prestaciones de Servicio** (proyectos y servicios que generen un impa
 
 ### 3.1 Situación identificada
 
-Los pequeños comercios pueden tener dificultades para organizar sus facturas y lecturas eléctricas, comparar el gasto entre meses y detectar aumentos oportunamente. La existencia y magnitud de esta necesidad **todavía no se ha validado**: se plantea como hipótesis que se contrastará mediante entrevistas breves a comercios (ver 3.2).
+Los pequeños comercios pueden tener dificultades para organizar sus facturas y lecturas eléctricas, comparar el gasto entre meses y detectar aumentos oportunamente. La existencia y magnitud de esta necesidad **no se ha validado**: se plantea como hipótesis; la consulta a comercios prevista no se realizó (ver 3.2).
 
 ### 3.2 Evidencias del problema
 
-Indicar qué información permite comprobar que existe la necesidad. Tipos previstos: observaciones, entrevistas, encuestas, registros.
-
-**Situación al 2026-11-17:** el instrumento de consulta está preparado (guion de entrevista de 26 preguntas, encuesta breve de 13 preguntas, guía de demostración con 4 tareas, texto de consentimiento informado y plantillas de registro y resumen; ver `docs/evidencias/README.md` y `docs/evidencias/instrumento/`). **La consulta a comercios todavía no se realizó**; no existen resultados ni registros de participantes. Cuando se realice, se consultará a entre 5 y 10 pequeños comercios y los resultados se documentarán como percepciones de una muestra pequeña, no como datos estadísticos representativos. Hasta entonces, la necesidad es una hipótesis en validación.
+**Situación al 2026-11-18:** el instrumento de consulta está preparado (guion de entrevista de 26 preguntas, encuesta breve de 13 preguntas, guía de demostración con 4 tareas, texto de consentimiento informado y plantillas de registro y resumen; ver `docs/evidencias/README.md` y `docs/evidencias/instrumento/`). **La consulta a comercios no se realizó**: 0 comercios consultados de la meta de 5 a 10; no existen resultados ni registros de participantes. El equipo decidió no realizarla porque el tiempo disponible dentro del plazo de 6 semanas no alcanzaba para contactar a los comercios, aplicar el instrumento y consolidar los resultados (motivo completo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). La necesidad sigue siendo una **hipótesis no validada**. Si la consulta se realiza en una etapa posterior, los resultados se documentarán como percepciones de una muestra pequeña, no como datos estadísticos representativos.
 
 ### 3.3 Causas principales
 
-El registro manual disperso de facturas, la falta de comparaciones periódicas, el uso de planillas no estandarizadas y la ausencia de alertas o reportes consolidados pueden dificultar el seguimiento del gasto energético. Estas causas se plantean como hipótesis de trabajo (`CLAUDE.md` §3), a contrastar en la consulta.
+El registro manual disperso de facturas, la falta de comparaciones periódicas, el uso de planillas no estandarizadas y la ausencia de alertas o reportes consolidados pueden dificultar el seguimiento del gasto energético. Estas causas se plantean como hipótesis de trabajo (`CLAUDE.md` §3), que no se contrastaron con comercios.
 
 ### 3.4 Consecuencias
 
@@ -97,14 +95,14 @@ Los comercios pueden tardar más en identificar aumentos de consumo o de gasto, 
 
 Propietarios y administradores de pequeños comercios que utilicen el software para registrar y analizar sus facturas eléctricas.
 
-- **Cantidad estimada:** 5 a 10 comercios para una primera validación piloto (estimación inicial, sujeta a confirmación; la validación aún no se realizó).
+- **Cantidad estimada:** 5 a 10 comercios para una primera validación piloto (estimación inicial, no confirmada; la validación no se realizó).
 - **Grupo de interés:** ☐ Niños  ☐ Jóvenes  ☐ Estudiantes  ☐ Docentes  ☐ Adultos  ☒ Empresas  ☐ Comunidades  ☐ Instituciones  ☐ Otros.
 
 ### 4.2 Beneficiarios indirectos
 
 Empleados de los comercios y otras personas responsables de apoyar la gestión administrativa y el control de gastos.
 
-- **Cantidad estimada:** No estimada. *El original dejaba este campo vacío; "No estimada" es una propuesta, sujeta a decisión del equipo.* La cifra solo podrá aproximarse después de la consulta con comercios.
+- **Cantidad estimada:** No estimada. *El original dejaba este campo vacío; "No estimada" es una propuesta, sujeta a decisión del equipo.* La cifra solo podría aproximarse si se realiza una consulta con comercios en el futuro.
 
 ---
 
@@ -112,7 +110,7 @@ Empleados de los comercios y otras personas responsables de apoyar la gestión a
 
 ### 5.1 Descripción de la solución
 
-Aplicación web con base de datos relacional que permite registrar comercios, establecimientos o sucursales, medidores, lecturas, facturas y presupuestos; calcular consumos; comparar gastos por período y entre sucursales; controlar presupuestos y generar alertas, gráficos y reportes (impresión y CSV). La aplicación está construida: los 11 requisitos funcionales figuran como "Probado" en `docs/trazabilidad.md`.
+Aplicación web con base de datos relacional que permite registrar comercios, establecimientos o sucursales, medidores, lecturas, facturas y presupuestos; calcular consumos; comparar gastos por período y entre sucursales; controlar presupuestos y generar alertas, gráficos y reportes (impresión y CSV). La aplicación está construida y también cuenta con una versión publicada de prueba con inicio de sesión simple (`docs/decisiones/ADR-005-despliegue.md`): los 11 requisitos funcionales figuran como "Probado" en `docs/trazabilidad.md`.
 
 ### 5.2 ¿Cómo funciona?
 
@@ -120,11 +118,11 @@ El usuario registra un comercio, sus establecimientos, el medidor y las lecturas
 
 ### 5.3 Elemento innovador
 
-La propuesta se enfoca específicamente en el control de gastos energéticos de pequeños comercios y, cuando corresponde, en la comparación entre sucursales y presupuestos. La diferenciación debe validarse con usuarios y con una revisión de soluciones existentes, que **todavía no se ha realizado**; no se afirma que sea la primera herramienta de este tipo.
+La propuesta se enfoca específicamente en el control de gastos energéticos de pequeños comercios y, cuando corresponde, en la comparación entre sucursales y presupuestos. La diferenciación debe validarse con usuarios y con una revisión de soluciones existentes, que **no se realizaron**; no se afirma que sea la primera herramienta de este tipo.
 
 ### 5.4 Viabilidad
 
-La solución se implementó como versión académica con tecnologías gratuitas y datos ingresados manualmente, sin comprar sensores ni integrar sistemas externos. Stack efectivamente utilizado (`docs/decisiones/ADR-001-stack.md`): SQL Server 2022 (Developer Edition) para la base de datos; Python 3 con Flask para la API; pyodbc con ODBC Driver 18 para el acceso a datos; HTML, CSS y JavaScript sin framework para la interfaz; Chart.js para los gráficos; pytest para las pruebas. Todo corre en local sobre equipos del equipo. La aplicación se desarrolló dentro del período de seis semanas priorizando las funciones esenciales. Limitaciones conocidas: los gráficos cargan Chart.js desde internet (CDN) y la aplicación no cuenta todavía con usuarios ni inicio de sesión (`docs/pendientes.md`; ver XIV y XV).
+La solución se implementó como versión académica con tecnologías gratuitas y datos ingresados manualmente, sin comprar sensores ni integrar sistemas externos. Stack efectivamente utilizado (`docs/decisiones/ADR-001-stack.md`): SQL Server 2022 (Developer Edition) para la base de datos; Python 3 con Flask para la API; pyodbc con ODBC Driver 18 para el acceso a datos; HTML, CSS y JavaScript sin framework para la interfaz; Chart.js (copia local en `app/frontend/vendor/`, sin depender de internet) para los gráficos; pytest para las pruebas. Todo corre en local sobre equipos del equipo; además existe una versión publicada de prueba (Render y Azure SQL Database, `docs/decisiones/ADR-005-despliegue.md` y `docs/despliegue.md`) con un usuario de prueba compartido. La aplicación se desarrolló dentro del período de seis semanas priorizando las funciones esenciales. Limitaciones conocidas: el inicio de sesión es simple (un usuario de prueba compartido, sin usuarios por comercio ni recuperación de contraseña), la versión publicada no es un sistema de producción y la imagen Docker y la conexión a Azure SQL dependen de la verificación del equipo (`docs/pendientes.md`; ver XIV y XV).
 
 ---
 
@@ -144,18 +142,18 @@ Diseñar e implementar un software con base de datos relacional que permita regi
 
 ### 7.2 Objetivos específicos
 
-1. Identificar necesidades de pequeños comercios respecto al registro y análisis de sus gastos energéticos. *(Pendiente: depende de la consulta a comercios.)*
+1. Identificar necesidades de pequeños comercios respecto al registro y análisis de sus gastos energéticos. *(No cumplido: la consulta a comercios no se realizó; motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`.)*
 2. Diseñar e implementar una base de datos relacional para administrar establecimientos, medidores, lecturas, facturas y presupuestos. *(Cumplido: scripts `db/01` a `db/06`.)*
-3. Desarrollar y probar funciones de comparación, alertas y reportes para verificar la utilidad del software. *(Desarrollo y pruebas técnicas cumplidos; la verificación de utilidad con usuarios está pendiente.)*
+3. Desarrollar y probar funciones de comparación, alertas y reportes para verificar la utilidad del software. *(Desarrollo y pruebas técnicas cumplidos; la verificación de utilidad con usuarios no se realizó.)*
 
 ### 7.3 Metas
 
-| Meta | Unidad de medida | Resultado esperado | Plazo | Situación al 2026-11-17 |
+| Meta | Unidad de medida | Resultado esperado | Plazo | Situación al 2026-11-18 |
 |---|---|---|---|---|
 | Desarrollar una aplicación funcional | Aplicación | Versión funcional con registro y consultas principales | 20/11/2026 | **Cumplida.** Aplicación en `app/backend/` y `app/frontend/`; los 11 requisitos (RF-01 a RF-11) figuran como "Probado" en `docs/trazabilidad.md`. |
 | Diseñar la base de datos | Modelo y base de datos | Modelo relacional implementado en SQL Server | 30/10/2026 | **Cumplida.** Scripts `db/01` a `db/06` ejecutados dos veces seguidas desde cero sin errores; 46 comprobaciones de base de datos aprobadas (`scripts/verificar_bd.sql`, `docs/trazabilidad.md` §3). Diagrama en `db/diagrama_er.md`. |
-| Probar las funciones principales | Casos de prueba | Al menos 10 pruebas documentadas | 13/11/2026 | **Cumplida y superada.** 14 casos documentados y aprobados (`docs/pruebas/casos_de_prueba.md`); 47 pruebas automatizadas aprobadas. Observación: CP-09 (CSV) se verificó con Python; falta abrir el archivo en una hoja de cálculo. El registro del cumplimiento es de 2026-11-17, posterior al plazo previsto (13/11/2026). |
-| Validar la utilidad inicial | Comercios consultados | 5 a 10 comercios entrevistados o encuestados | 13/11/2026 | **Pendiente.** Instrumento preparado; consulta no realizada. **La fecha prevista (13/11/2026) ya pasó sin que se realizara la validación**; el equipo debe resolver cómo y cuándo hacerla, o documentar el motivo de no alcanzarla (`CLAUDE.md` §8.2). |
+| Probar las funciones principales | Casos de prueba | Al menos 10 pruebas documentadas | 13/11/2026 | **Cumplida y superada.** 14 casos documentados y aprobados (`docs/pruebas/casos_de_prueba.md`); 70 pruebas automatizadas aprobadas (`pytest tests -q`, 2026-11-18). Observación: CP-09 (CSV) se verificó con Python; falta abrir el archivo en una hoja de cálculo. El registro del cumplimiento es de 2026-11-17 y 2026-11-18, posterior al plazo previsto (13/11/2026). |
+| Validar la utilidad inicial | Comercios consultados | 5 a 10 comercios entrevistados o encuestados | 13/11/2026 | **No cumplida.** Instrumento preparado; 0 comercios consultados. El equipo decidió no realizar la consulta por tiempo insuficiente dentro del plazo de 6 semanas (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
 
 ---
 
@@ -183,26 +181,26 @@ Mejorar la organización de facturas y lecturas y facilitar la identificación d
 
 ## IX. MÉTRICAS E INDICADORES
 
-| Dimensión | Indicador | Situación inicial | Meta | Medio de verificación | Situación al 2026-11-17 |
+| Dimensión | Indicador | Situación inicial | Meta | Medio de verificación | Situación al 2026-11-18 |
 |---|---|---|---|---|---|
 | Tecnológico | Funciones principales operativas | Sin sistema desarrollado | Registro, comparación y reportes operativos | Demostración y lista de pruebas | 11 de 11 requisitos funcionales en estado "Probado" (`docs/trazabilidad.md`). |
-| Calidad | Pruebas aprobadas | Por medir | Al menos 10 casos ejecutados y documentados | Registro de pruebas | 14 de 14 casos aprobados; 46 comprobaciones de base de datos aprobadas; 47 pruebas automatizadas aprobadas (`docs/pruebas/casos_de_prueba.md`, `docs/trazabilidad.md`). |
-| Usuarios | Comercios consultados | 0 al inicio del proyecto | 5 a 10 comercios consultados | Encuestas o notas de entrevistas | Por medir: 0 comercios consultados a la fecha; instrumento preparado. |
-| Organizacional | Tiempo para comparar períodos | Se medirá durante la validación | Comparación generada desde el sistema | Demostración con datos de prueba | Por medir con usuarios. La comparación entre períodos y sucursales está operativa con datos de demostración ficticios (CP-13). |
+| Calidad | Pruebas aprobadas | Por medir | Al menos 10 casos ejecutados y documentados | Registro de pruebas | 14 de 14 casos aprobados; 46 comprobaciones de base de datos aprobadas; 70 pruebas automatizadas aprobadas (`docs/pruebas/casos_de_prueba.md`, `docs/trazabilidad.md`). |
+| Usuarios | Comercios consultados | 0 al inicio del proyecto | 5 a 10 comercios consultados | Encuestas o notas de entrevistas | No medido: 0 comercios consultados; la consulta no se realizó (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
+| Organizacional | Tiempo para comparar períodos | Se medirá durante la validación | Comparación generada desde el sistema | Demostración con datos de prueba | No medido con usuarios. La comparación entre períodos y sucursales está operativa con datos de demostración ficticios (CP-13). |
 | ODS 7 | Reportes de consumo generados | 0 en el sistema nuevo | Reportes mensuales disponibles | Capturas de pantalla y base de datos | Reporte consolidado imprimible y CSV disponibles (RF-11, CP-09). Capturas de pantalla: pendientes de guardar en `docs/evidencias/`. |
-| Satisfacción | Opinión de usuarios piloto | Por medir | Recoger observaciones de los participantes | Formulario de evaluación | Por medir: aún no hay usuarios piloto. |
+| Satisfacción | Opinión de usuarios piloto | Por medir | Recoger observaciones de los participantes | Formulario de evaluación | No medido: no hubo usuarios piloto. |
 
 ---
 
 ## X. RESULTADOS ESPERADOS Y MEDIOS DE VERIFICACIÓN
 
-| Resultado esperado | Indicador | Meta | Medio de verificación | Situación al 2026-11-17 |
+| Resultado esperado | Indicador | Meta | Medio de verificación | Situación al 2026-11-18 |
 |---|---|---|---|---|
 | Software funcional | Funciones principales disponibles | Registro, comparación y reportes | Demostración del software | Logrado; demostración guiada en `docs/evidencias/instrumento/guia_demostracion.md`. |
 | Base de datos implementada | Tablas y relaciones | Modelo relacional con integridad referencial | Script SQL y diagrama ER | Logrado: `db/01_create_database.sql` a `db/06_seed_demo.sql` y `db/diagrama_er.md`. |
 | Análisis energético | Comparaciones y alertas | Comparación por período y presupuesto | Reportes de prueba | Logrado con datos ficticios: CP-05 a CP-08 y CP-13 aprobados. |
-| Documentación | Documentos elaborados | Documento técnico y manual básico | Archivos entregados | En elaboración: `docs/documento_tecnico.md` y `docs/manual_usuario.md` (confirmar existencia al cierre). |
-| Validación inicial | Comercios consultados | 5 a 10 participantes, si se logra el acceso | Encuestas o entrevistas | Pendiente: no realizada. |
+| Documentación | Documentos elaborados | Documento técnico y manual básico | Archivos entregados | Logrado: existen `docs/documento_tecnico.md` y `docs/manual_usuario.md`; el manual aún no se revisó con una persona no técnica ni tiene capturas. |
+| Validación inicial | Comercios consultados | 5 a 10 participantes, si se logra el acceso | Encuestas o entrevistas | No cumplido: la validación no se realizó (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
 
 ---
 
@@ -210,24 +208,24 @@ Mejorar la organización de facturas y lecturas y facilitar la identificación d
 
 ### 11.1 Metodología
 
-Se siguió un enfoque de desarrollo incremental por fases: (1) arquitectura y decisiones documentadas (ADR-001 a ADR-004 en `docs/decisiones/`); (2) base de datos con scripts SQL numerados y repetibles (`db/01` a `db/06`), ejecutados desde cero dos veces seguidas; (3) backend con API JSON y lógica de cálculo en vistas y procedimientos almacenados; (4) interfaz web, gráficos y reportes; (5) pruebas: 14 casos documentados con resultado esperado calculado a mano, pruebas automatizadas con pytest (`tests/`) y verificación SQL (`scripts/verificar_bd.sql`); (6) matriz de trazabilidad entre requisitos, objetos de base de datos, endpoints, interfaz y pruebas (`docs/trazabilidad.md`); (7) validación con usuarios, documentación y presentación (la validación está pendiente).
+Se siguió un enfoque de desarrollo incremental por fases: (1) arquitectura y decisiones documentadas (ADR-001 a ADR-005 en `docs/decisiones/`); (2) base de datos con scripts SQL numerados y repetibles (`db/01` a `db/06`), ejecutados desde cero dos veces seguidas; (3) backend con API JSON y lógica de cálculo en vistas y procedimientos almacenados; (4) interfaz web, gráficos y reportes; (5) pruebas: 14 casos documentados con resultado esperado calculado a mano, pruebas automatizadas con pytest (`tests/`) y verificación SQL (`scripts/verificar_bd.sql`); (6) matriz de trazabilidad entre requisitos, objetos de base de datos, endpoints, interfaz y pruebas (`docs/trazabilidad.md`); (7) documentación y presentación; la validación con usuarios no se realizó.
 
 Herramientas utilizadas: SQL Server 2022, `sqlcmd`, Python, Flask, pyodbc, HTML/CSS/JavaScript, Chart.js, pytest, editor de código y navegador.
 
-El problema se identificó a partir de la situación descrita en 3.1; la evidencia con comercios se recopilará con el instrumento preparado (entrevista, encuesta y demostración guiada), y los resultados se analizarán como percepciones de una muestra pequeña. Los resultados técnicos se miden con los casos de prueba y las pruebas automatizadas.
+El problema se identificó a partir de la situación descrita en 3.1; no se recopiló evidencia con comercios: el instrumento preparado (entrevista, encuesta y demostración guiada) queda disponible para una etapa posterior. Los resultados técnicos se miden con los casos de prueba y las pruebas automatizadas.
 
 ### 11.2 Actividades
 
-| Nº | Actividad | Fecha de inicio | Fecha de finalización | Responsable | Producto / Evidencia | Situación al 2026-11-17 |
+| Nº | Actividad | Fecha de inicio | Fecha de finalización | Responsable | Producto / Evidencia | Situación al 2026-11-18 |
 |---|---|---|---|---|---|---|
-| 1 | Definición del problema y relevamiento inicial | 09/10/2026 | 14/10/2026 | Todo el equipo | Preguntas de entrevista y necesidades identificadas | Instrumento de consulta preparado; consulta a comercios pendiente. |
+| 1 | Definición del problema y relevamiento inicial | 09/10/2026 | 14/10/2026 | Todo el equipo | Preguntas de entrevista y necesidades identificadas | Instrumento de consulta preparado; consulta a comercios no realizada (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
 | 2 | Requisitos y alcance del software | 15/10/2026 | 19/10/2026 | Gabriel López y Facundo Mármol | Lista de requisitos y alcance | Hecha: requisitos RF-01 a RF-11 y alcance en `CLAUDE.md` §4. |
 | 3 | Diseño de base de datos y modelo entidad-relación | 20/10/2026 | 27/10/2026 | William Ortola y Gabriel López | Diagrama ER y modelo relacional | Hecha: `db/02_tables.sql`, `db/diagrama_er.md`. |
 | 4 | Desarrollo de base de datos e interfaz | 28/10/2026 | 08/11/2026 | Todo el equipo, por módulos | Base de datos y versión funcional | Hecha: `db/`, `app/backend/`, `app/frontend/`. |
-| 5 | Pruebas, reportes y validación | 09/11/2026 | 13/11/2026 | Víctor Rodas y Facundo Mármol | Casos de prueba y reportes | Pruebas hechas (14 casos aprobados); validación con comercios pendiente. |
-| 6 | Documentación y preparación de presentación | 14/11/2026 | 20/11/2026 | Isaías Rojas y todo el equipo | Documento final, manual y demostración | En curso: formulario actualizado y guion de presentación (`docs/formulario_proyecto/`); documento técnico y manual en elaboración. |
+| 5 | Pruebas, reportes y validación | 09/11/2026 | 13/11/2026 | Víctor Rodas y Facundo Mármol | Casos de prueba y reportes | Pruebas hechas (14 casos aprobados); validación con comercios no realizada. |
+| 6 | Documentación y preparación de presentación | 14/11/2026 | 20/11/2026 | Isaías Rojas y todo el equipo | Documento final, manual y demostración | Hecha en lo esencial: formulario actualizado, guion de presentación (`docs/formulario_proyecto/`), documento técnico y manual de usuario; pendientes capturas y armado de diapositivas. |
 
-*Nota: el registro de las actividades 2 a 5 en el repositorio corresponde al 2026-11-17; el equipo puede ajustar las fechas efectivas en el Word.*
+*Nota: el registro de las actividades 2 a 5 en el repositorio corresponde al 2026-11-17 y 2026-11-18; el equipo puede ajustar las fechas efectivas en el Word.*
 
 ---
 
@@ -235,7 +233,7 @@ El problema se identificó a partir de la situación descrita en 3.1; la evidenc
 
 ### 12.1 Recursos humanos, materiales, tecnológicos, financieros
 
-Recursos humanos: cinco estudiantes y orientación del docente. Recursos tecnológicos: computadoras personales, SQL Server 2022 Developer Edition, Python, Flask, pyodbc, Chart.js, pytest, navegador y ofimática; se utilizaron herramientas gratuitas o disponibles para el equipo. Recursos materiales: documentos de relevamiento (instrumento de consulta) y material para la presentación. Conexión a internet: necesaria para cargar Chart.js (gráficos) en la versión actual.
+Recursos humanos: cinco estudiantes y orientación del docente. Recursos tecnológicos: computadoras personales, SQL Server 2022 Developer Edition, Python, Flask, pyodbc, Chart.js, pytest, navegador y ofimática; se utilizaron herramientas gratuitas o disponibles para el equipo. Recursos materiales: documentos de relevamiento (instrumento de consulta, no aplicado) y material para la presentación. Conexión a internet: no es necesaria para los gráficos (Chart.js está en copia local); solo para la versión publicada de prueba (Render y Azure SQL Database, planes gratuitos).
 
 ---
 
@@ -245,13 +243,13 @@ Montos en guaraníes (Gs.). No se realizó ninguna compra; se usaron herramienta
 
 | Rubro | Recursos del Estado | Recursos UNIDA | Donaciones | Autogestión / Otros | Total |
 |---|---|---|---|---|---|
-| Movilidad / transporte | 0 | 0 | 0 | A estimar según visitas a comercios (pendiente de validación) | A estimar |
+| Movilidad / transporte | 0 | 0 | 0 | A estimar (no hubo visitas a comercios) | A estimar |
 | Combustible | 0 | 0 | 0 | 0 | 0 |
 | Materiales fungibles | 0 | 0 | 0 | A estimar | A estimar |
 | Materiales a distribuir | 0 | 0 | 0 | 0 | 0 |
 | Equipos / instrumentos | 0 | 0 | 0 | Computadoras propias | Sin compra |
 | Desarrollo tecnológico / software | 0 | 0 | 0 | Herramientas gratuitas/disponibles | 0 |
-| Impresiones / materiales gráficos | 0 | 0 | 0 | A estimar (instrumentos de consulta y presentación) | A estimar |
+| Impresiones / materiales gráficos | 0 | 0 | 0 | A estimar (presentación) | A estimar |
 | Honorarios / servicios técnicos | 0 | 0 | 0 | 0 | 0 |
 | Comunicación / difusión | 0 | 0 | 0 | 0 | 0 |
 | Otros | 0 | 0 | 0 | 0 | 0 |
@@ -261,15 +259,15 @@ Montos en guaraníes (Gs.). No se realizó ninguna compra; se usaron herramienta
 
 ## XIV. RIESGOS Y MEDIDAS PREVENTIVAS
 
-| Riesgo identificado | Probabilidad | Impacto | Medida preventiva | Situación al 2026-11-17 |
+| Riesgo identificado | Probabilidad | Impacto | Medida preventiva | Situación al 2026-11-18 |
 |---|---|---|---|---|
-| Poco acceso a comercios para entrevistas | Media | Medio | Contactar varios comercios y usar datos simulados si no se consigue participación. | **Vigente.** La validación no se realizó y su fecha prevista venció. Si no se logra el acceso, se documenta cuántos comercios se consultaron y el motivo (`CLAUDE.md` §8.2). |
+| Poco acceso a comercios para entrevistas | Media | Medio | Contactar varios comercios y usar datos simulados si no se consigue participación. | **Materializado.** La validación no se realizó (0 comercios consultados) por tiempo insuficiente; el motivo está documentado conforme a `CLAUDE.md` §8.2 en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`. Se presentan datos de demostración ficticios. |
 | Alcance demasiado amplio para seis semanas | Media | Alto | Priorizar registro, cálculos, comparación y reportes; dejar predicción para una fase futura. | Mitigado: los 11 requisitos se implementaron y probaron; lo no implementado está en `docs/pendientes.md`. |
 | Errores en lecturas o cálculos | Media | Medio | Validar datos de entrada y ejecutar casos de prueba con resultados conocidos. | Mitigado: validaciones en base y aplicación; 14 casos con valores calculados a mano. |
-| Retrasos o distribución desigual de tareas | Media | Medio | Asignar responsables, revisar avances semanalmente y documentar el trabajo. | Parcialmente vigente: la validación con comercios y parte de la documentación quedaron para el cierre. |
-| *(Nuevo)* Los gráficos dependen de internet (Chart.js por CDN) | Media | Medio | Verificar la conexión antes de la presentación o guardar una copia local de Chart.js en `app/frontend/vendor/` (decisión del equipo; requiere actualizar ADR-001). | Vigente; no se probó sin conexión (`docs/pendientes.md`). |
+| Retrasos o distribución desigual de tareas | Media | Medio | Asignar responsables, revisar avances semanalmente y documentar el trabajo. | Parcialmente materializado: la validación con comercios no se realizó; la documentación se cerró. |
+| *(Nuevo)* Los gráficos dependían de internet (Chart.js por CDN) | Media | Medio | Guardar una copia local de Chart.js en `app/frontend/vendor/`. | Resuelto: copia local (v4.4.1), ADR-001 y ADR-005 actualizados. |
 | *(Nuevo)* Las pruebas automáticas recargan los datos de demostración | Baja | Medio | No ejecutar `pytest` sobre una base con datos reales de comercios ni durante las entrevistas; reponer los datos entre participantes. | Documentado en `docs/pendientes.md` y `docs/evidencias/instrumento/guia_demostracion.md`. |
-| *(Nuevo)* Sin usuarios ni inicio de sesión | Media | Medio | Limitar el uso a entorno local y datos de demostración; incluir autenticación como trabajo futuro. | Vigente: fuera de la versión actual. |
+| *(Nuevo)* Acceso a la versión publicada con un único usuario de prueba compartido | Media | Medio | Inicio de sesión simple con contraseña en hash y límite de intentos; usar solo datos de demostración; usuarios por comercio como trabajo futuro. | Parcialmente mitigado (ADR-005): no es un sistema de producción. |
 
 Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
@@ -279,7 +277,7 @@ Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
 ¿El proyecto puede continuar después del Workshop?   ☐ Sí   ☐ No   ☐ Requiere una segunda etapa. *Casilla sin marcar, como en el original: decisión del equipo.*
 
-**¿Cómo podría mantenerse o escalarse?** El proyecto puede continuar si se valida la utilidad con comercios. La exportación de reportes (CSV e impresión) y la comparación entre sucursales ya están implementadas (RF-11 y RF-07). Como trabajo futuro, según la demanda que identifique la validación y lo registrado en `docs/pendientes.md`, se podrían agregar: usuarios e inicio de sesión (mejoras de seguridad); desactivar medidores desde la aplicación (hoy solo posible desde la base de datos); uso sin conexión (copia local de Chart.js); control de tarifas; y modo oscuro (opcional). Quedan fuera de alcance, y no se prevén en esta etapa, la integración con medidores inteligentes o la distribuidora, el reconocimiento automático de facturas (OCR), las predicciones y la aplicación móvil nativa (`CLAUDE.md` §4.3).
+**¿Cómo podría mantenerse o escalarse?** El proyecto podría continuar si se valida la utilidad con comercios, lo que no se hizo en esta etapa. La exportación de reportes (CSV e impresión) y la comparación entre sucursales ya están implementadas (RF-11 y RF-07). Como trabajo futuro, según la demanda que se identifique y lo registrado en `docs/pendientes.md`, se podrían agregar: usuarios por comercio y recuperación de contraseña (el inicio de sesión simple ya existe); desactivar medidores desde la aplicación (hoy solo posible desde la base de datos); control de tarifas; y modo oscuro (opcional). Quedan fuera de alcance, y no se prevén en esta etapa, la integración con medidores inteligentes o la distribuidora, el reconocimiento automático de facturas (OCR), las predicciones y la aplicación móvil nativa (`CLAUDE.md` §4.3).
 
 **¿Puede convertirse en otro proyecto, investigación, emprendimiento o trabajo final de grado?** Eventualmente, si la validación demuestra interés, podría evolucionar a un servicio de suscripción para pequeños comercios o a un proyecto de investigación sobre hábitos de consumo energético. Es una posibilidad sujeta a evaluación comercial y técnica posterior; no existe compromiso ni plan al respecto.
 
@@ -291,7 +289,7 @@ Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
 2. **¿A quién afecta?** Principalmente a propietarios y administradores de pequeños comercios, especialmente quienes desean controlar sus gastos o comparar el consumo entre varios locales. Indirectamente, también puede beneficiar a los empleados que colaboran con la gestión administrativa.
 
-3. **¿Qué evidencia demuestra que el problema existe?** Por ahora, la necesidad es una hipótesis en validación. El instrumento de consulta (entrevista, encuesta y demostración guiada) está preparado; la consulta a entre 5 y 10 pequeños comercios todavía no se realizó. Cuando se realice, los resultados se documentarán como percepciones de una muestra pequeña, no como datos estadísticos representativos.
+3. **¿Qué evidencia demuestra que el problema existe?** La necesidad es una hipótesis no validada. El instrumento de consulta (entrevista, encuesta y demostración guiada) está preparado, pero la consulta a comercios no se realizó (0 comercios consultados): el equipo decidió no hacerla por tiempo insuficiente dentro de las 6 semanas (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). El prototipo se presenta con datos de demostración ficticios.
 
 4. **¿Qué solución proponemos?** Un software web con base de datos relacional (SQL Server) que permite registrar facturas y lecturas eléctricas, comparar períodos y sucursales, controlar presupuestos y generar alertas, gráficos y reportes del consumo y del gasto. La aplicación está construida y probada con datos de demostración ficticios.
 
@@ -299,13 +297,13 @@ Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
 6. **¿Qué ODS aborda?** ODS principal: ODS 7, Energía asequible y no contaminante. ODS complementaria: ODS 9, Industria, innovación e infraestructura. El proyecto promueve el seguimiento del consumo y utiliza tecnología para mejorar la gestión de información.
 
-7. **¿A cuántas personas beneficia?** Todavía no hay una cifra confirmada. Como primera validación se propone consultar a entre 5 y 10 pequeños comercios; la cantidad real de beneficiarios se determinará luego del relevamiento y de las pruebas piloto, que están pendientes.
+7. **¿A cuántas personas beneficia?** No hay una cifra confirmada, porque no se realizó consulta ni prueba piloto con comercios; la cantidad de beneficiarios solo podría determinarse si se realiza esa etapa en el futuro.
 
 8. **¿Qué impacto esperamos generar?** Se espera facilitar el registro de facturas, mejorar la comparación de gastos y ayudar a detectar aumentos significativos del gasto. El sistema promueve decisiones informadas, aunque no garantiza por sí mismo una reducción del consumo ni de las facturas.
 
-9. **¿Cómo mediremos los resultados?** Con el software: 14 casos de prueba documentados y aprobados, 46 comprobaciones de base de datos y 47 pruebas automatizadas aprobadas. Con los usuarios: se recogerán las observaciones de los comercios participantes, si se consigue su colaboración (pendiente).
+9. **¿Cómo mediremos los resultados?** Con el software: 14 casos de prueba documentados y aprobados, 46 comprobaciones de base de datos y 70 pruebas automatizadas aprobadas. Con los usuarios: no se midió, porque la consulta a comercios no se realizó.
 
-10. **¿Es viable y puede continuar después del Workshop?** Como versión inicial ya es viable: se construyó con tecnologías gratuitas (SQL Server, Python, Flask, Chart.js), datos ingresados manualmente y sin sensores ni integraciones externas. Podría continuar según lo que muestre la validación, con trabajo futuro como usuarios e inicio de sesión, desactivación de medidores, uso sin conexión y control de tarifas.
+10. **¿Es viable y puede continuar después del Workshop?** Como versión inicial ya es viable: se construyó con tecnologías gratuitas (SQL Server, Python, Flask, Chart.js), datos ingresados manualmente y sin sensores ni integraciones externas. Podría continuar si se realiza la validación, con trabajo futuro como usuarios por comercio, desactivación de medidores y control de tarifas.
 
 ---
 
@@ -321,14 +319,16 @@ Disponibles en el repositorio:
 | Casos de prueba (14) y resultados | `docs/pruebas/casos_de_prueba.md` | Disponible |
 | Pruebas automatizadas | `tests/api`, `tests/casos` | Disponible |
 | Matriz de trazabilidad | `docs/trazabilidad.md` | Disponible |
-| Decisiones de arquitectura | `docs/decisiones/ADR-001` a `ADR-004` | Disponible |
-| Instrumento de validación (guion, encuesta, consentimiento, guía de demostración, plantillas) | `docs/evidencias/instrumento/`, `docs/evidencias/plantillas/` | Disponible (sin resultados) |
-| Documento técnico | `docs/documento_tecnico.md` | En elaboración (confirmar al cierre) |
-| Manual de usuario básico | `docs/manual_usuario.md` | En elaboración (confirmar al cierre) |
+| Decisiones de arquitectura | `docs/decisiones/ADR-001` a `ADR-005` | Disponible |
+| Instrumento de validación (guion, encuesta, consentimiento, guía de demostración, plantillas) | `docs/evidencias/instrumento/`, `docs/evidencias/plantillas/` | Disponible (sin resultados; la consulta no se realizó) |
+| Documento técnico | `docs/documento_tecnico.md` | Disponible |
+| Manual de usuario básico | `docs/manual_usuario.md` | Disponible (sin capturas ni revisión con una persona no técnica) |
+| Guía de despliegue | `docs/despliegue.md` | Disponible |
+| Motivo por el que no se realizó la validación | `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md` | Disponible |
 
 Faltan:
 
 - Capturas de pantalla del sistema con fecha (por ejemplo, el tablero para CP-14) en `docs/evidencias/`.
-- Registros y resumen de resultados de la validación con comercios (`docs/evidencias/registros/` y `AAAA-MM-DD_resumen_resultados.md`); dependen de realizar la consulta.
+- Registros y resumen de resultados de la validación con comercios: no existen porque la consulta no se realizó (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`).
 - Apertura del CSV en una hoja de cálculo (CP-09), pendiente de verificar.
 - Presupuestos: no aplican (no hubo compras).

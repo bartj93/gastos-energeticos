@@ -1,8 +1,8 @@
 # Guion de la presentación del Workshop
 
-Coherente con `formulario_actualizado.md` (versión al 2026-11-17). Formato exigido por el Workshop: diapositivas 1 a 5 y demostración. Cada diapositiva tiene título, viñetas cortas, nota para el orador y sugerencia de visual. Datos de demostración: ficticios.
+Coherente con `formulario_actualizado.md` (versión al 2026-11-18). Formato exigido por el Workshop: diapositivas 1 a 5 y demostración. Cada diapositiva tiene título, viñetas cortas, nota para el orador y sugerencia de visual. Datos de demostración: ficticios.
 
-Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir que es la primera herramienta de su tipo; la consulta a comercios todavía no se hizo.
+Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir que es la primera herramienta de su tipo; la consulta a comercios no se realizó (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`).
 
 ---
 
@@ -30,11 +30,11 @@ Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir qu
 - Dónde: pequeños comercios de Paraguay.
 - A quién afecta: propietarios y administradores; también empleados que apoyan la gestión.
 - Por qué importa: sin información ordenada, las decisiones se toman sin comparación.
-- Estado de la evidencia: **hipótesis en validación**.
+- Estado de la evidencia: **hipótesis no validada**; la consulta a comercios no se realizó.
 
-**Nota para el orador:** decir con claridad que el problema es una hipótesis. El instrumento de consulta (entrevista, encuesta, demostración guiada) está preparado y la consulta a 5 a 10 comercios todavía no se realizó. Si el equipo la realiza antes de la defensa, completar el recuadro de resultados con datos reales y presentarlos como percepciones de una muestra pequeña, no como estadística.
+**Nota para el orador:** decir con claridad que el problema es una hipótesis no validada. El instrumento de consulta (entrevista, encuesta, demostración guiada) está preparado, pero la consulta a 5 a 10 comercios no se realizó (0 comercios consultados): el equipo decidió no hacerla porque el tiempo dentro de las 6 semanas no alcanzaba para contactar a los comercios, aplicar el instrumento y consolidar resultados. Aclarar que la demostración usa datos de demostración ficticios. Motivo completo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`.
 
-**Visual sugerido:** esquema de causas (registro manual disperso, planillas no estandarizadas, sin comparaciones, sin alertas). Recuadro "Resultados de la consulta a comercios: [completar con datos reales; si no se hizo, dejar 'pendiente']".
+**Visual sugerido:** esquema de causas (registro manual disperso, planillas no estandarizadas, sin comparaciones, sin alertas). Recuadro "Consulta a comercios: no realizada (0 comercios); motivo: tiempo insuficiente en el plazo de 6 semanas".
 
 ---
 
@@ -44,10 +44,10 @@ Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir qu
 
 - Directos: propietarios y administradores de pequeños comercios.
 - Indirectos: empleados y responsables de apoyar la gestión administrativa.
-- Cantidad estimada: directos, 5 a 10 comercios para una primera validación (sin confirmar); indirectos, no estimada.
+- Cantidad estimada: directos, 5 a 10 comercios para una primera validación (sin confirmar, no consultados); indirectos, no estimada.
 - Grupo de interés: empresas.
 
-**Nota para el orador:** no hay cifra confirmada de beneficiarios. La cantidad real se determinará luego del relevamiento y de las pruebas piloto.
+**Nota para el orador:** no hay cifra confirmada de beneficiarios. No se realizó relevamiento ni prueba piloto con comercios, por lo que no se determinó una cantidad real.
 
 **Visual sugerido:** dos círculos concéntricos (directos al centro, indirectos alrededor) con las cantidades.
 
@@ -61,9 +61,9 @@ Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir qu
 - Cómo funciona: consumo como diferencia entre lecturas consecutivas; totales por mes; alertas por presupuesto o aumento sobre el umbral (20 % por defecto).
 - Necesidad que resuelve: orden, comparación y aviso a tiempo del gasto eléctrico.
 - Entregable: Aplicación / Software (decisión pendiente sobre marcar también "Prototipo").
-- Tecnología: SQL Server 2022, Python, Flask, Chart.js.
+- Tecnología: SQL Server 2022, Python, Flask, Chart.js (copia local); versión publicada de prueba con inicio de sesión simple.
 
-**Nota para el orador:** el consumo no se guarda, se calcula. Las reglas críticas (lectura decreciente, reinicio de medidor, alertas sin duplicar) están en la base de datos. Mencionar que la aplicación está construida y probada con datos ficticios.
+**Nota para el orador:** el consumo no se guarda, se calcula. Las reglas críticas (lectura decreciente, reinicio de medidor, alertas sin duplicar) están en la base de datos. Mencionar que la aplicación está construida y probada con datos ficticios, y que no se validó con comercios.
 
 **Visual sugerido:** diagrama de flujo "registrar -> calcular -> comparar -> alertar -> exportar" y captura de pantalla del tablero (pendiente de guardar en `docs/evidencias/`).
 
@@ -77,17 +77,17 @@ Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir qu
 - ODS 7: seguimiento del consumo y uso eficiente de la energía. ODS 9: solución digital basada en datos.
 - Impacto esperado: facilitar el registro, mejorar la comparación y ayudar a detectar aumentos de gasto.
 - Sin garantías: no promete reducir consumo ni facturas.
-- Resultados técnicos: 14 de 14 casos de prueba aprobados; 47 pruebas automatizadas aprobadas.
+- Resultados técnicos: 14 de 14 casos de prueba aprobados; 70 pruebas automatizadas aprobadas; 46 comprobaciones de base de datos.
 
-**Nota para el orador:** no decir que es la primera herramienta. El ahorro depende de las decisiones de cada comercio. La validación con comercios está pendiente y es el próximo paso.
+**Nota para el orador:** no decir que es la primera herramienta. El ahorro depende de las decisiones de cada comercio. La validación con comercios no se realizó (tiempo insuficiente) y queda como etapa posterior.
 
-**Visual sugerido:** iconos de ODS 7 y ODS 9; tabla breve "Verificado / Pendiente" (verificado: base, aplicación, 14 casos; pendiente: validación con comercios, apertura del CSV en hoja de cálculo).
+**Visual sugerido:** iconos de ODS 7 y ODS 9; tabla breve "Verificado / No realizado" (verificado: base, aplicación, 14 casos, 70 pruebas automatizadas; no realizado: validación con comercios, revisión de soluciones existentes; pendiente de verificar: apertura del CSV en hoja de cálculo).
 
 ---
 
 ## Demostración (3 a 5 minutos, datos ficticios)
 
-Preparación: cargar `db/06_seed_demo.sql` y abrir el Tablero. Detalle completo en `docs/evidencias/instrumento/guia_demostracion.md`. Tener internet para los gráficos (Chart.js por CDN). Aclarar a la audiencia que los datos son inventados.
+Preparación: cargar `db/06_seed_demo.sql` y abrir el Tablero. Detalle completo en `docs/evidencias/instrumento/guia_demostracion.md`. Los gráficos no requieren internet (Chart.js en copia local); si se usa la versión publicada, hace falta conexión y el primer acceso puede tardar. Aclarar a la audiencia que los datos son ficticios (datos de demostración, no de comercios reales).
 
 | Paso | Tiempo | Acción | Qué mostrar |
 |---|---|---|---|
@@ -97,7 +97,7 @@ Preparación: cargar `db/06_seed_demo.sql` y abrir el Tablero. Detalle completo 
 | 4 | 0:45 | Comparar sucursales | En Comparar, sucursales del Comercio Demo A, período 2026-08: variaciones de +18,18 % (Casa Central) y +25,00 % (Sucursal Norte). |
 | 5 | 0:30 | Exportar reporte | En Reportes, "Descargar CSV" o "Imprimir". |
 
-**Nota para el orador:** los valores de la factura de ejemplo fueron verificados contra el seed según `guia_demostracion.md`; el responsable técnico debe confirmarlos antes de la defensa. Tras la demostración, reponer los datos con `sqlcmd -S localhost -E -b -f 65001 -i db/06_seed_demo.sql`. Si falla internet, los gráficos mostrarán un aviso: continuar con las tablas.
+**Nota para el orador:** los valores de la factura de ejemplo fueron verificados contra el seed según `guia_demostracion.md`; el responsable técnico debe confirmarlos antes de la defensa. Tras la demostración, reponer los datos con `sqlcmd -S localhost -E -b -f 65001 -i db/06_seed_demo.sql`. Si la versión publicada no responde, usar la aplicación local.
 
 **Visual sugerido:** capturas de pantalla de respaldo de cada paso, por si falla la conexión o la base.
 
@@ -107,19 +107,19 @@ Preparación: cargar `db/06_seed_demo.sql` y abrir el Tablero. Detalle completo 
 
 1. **Problema:** dificultad para organizar facturas y lecturas, comparar meses y detectar aumentos a tiempo.
 2. **A quién afecta:** propietarios y administradores de pequeños comercios; indirectamente, sus empleados.
-3. **Evidencia:** hipótesis en validación; instrumento preparado, consulta a 5 a 10 comercios pendiente. [Completar con resultados reales si se realiza.]
+3. **Evidencia:** hipótesis no validada; instrumento preparado, pero la consulta a comercios no se realizó (0 comercios; tiempo insuficiente en las 6 semanas; ver `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`).
 4. **Solución:** software web con base de datos relacional para registrar, comparar y alertar sobre el gasto eléctrico; construido y probado.
 5. **Cómo funciona:** registro de comercio, medidor, lecturas y facturas; cálculo por mes; gráficos; alertas por presupuesto o umbral.
 6. **ODS:** ODS 7 (principal) y ODS 9 (complementaria).
-7. **A cuántas personas:** sin cifra confirmada; primera validación con 5 a 10 comercios (pendiente).
+7. **A cuántas personas:** sin cifra confirmada; no se realizó la validación con comercios.
 8. **Impacto:** facilitar registro y comparación; no se garantiza reducción de consumo ni de facturas.
-9. **Medición:** 14 casos aprobados, 46 comprobaciones de base de datos, 47 pruebas automatizadas; opiniones de usuarios por medir.
-10. **Viabilidad y continuidad:** viable con herramientas gratuitas; futuro: usuarios e inicio de sesión, desactivar medidores, uso sin conexión, control de tarifas, según lo que muestre la validación.
+9. **Medición:** 14 casos aprobados, 46 comprobaciones de base de datos, 70 pruebas automatizadas; opiniones de usuarios no medidas.
+10. **Viabilidad y continuidad:** viable con herramientas gratuitas; futuro: usuarios por comercio, desactivar medidores, control de tarifas, y la validación con comercios.
 
 ---
 
 ## Cierre sugerido
 
 - Verificado: base de datos, aplicación y 14 casos de prueba.
-- Pendiente: consulta a comercios y revisión de soluciones existentes.
-- Próximo paso: realizar la validación con el instrumento preparado.
+- No realizado: consulta a comercios (motivo: tiempo insuficiente) y revisión de soluciones existentes.
+- Etapa posterior posible: aplicar el instrumento preparado en `docs/evidencias/instrumento/`.

@@ -31,7 +31,7 @@ El sistema no mide la electricidad por sí mismo ni se conecta con la empresa di
 
 Se muestra el menú superior con las pantallas: Inicio, Tablero, Comercios, Medidores, Lecturas, Facturas, Presupuestos, Comparar, Alertas y Reportes. En un celular o pantalla pequeña el menú se abre con el botón "Menú".
 
-Para obtener gráficos, el navegador necesita conexión a internet; sin ella, los gráficos muestran un aviso, pero el resto de la aplicación funciona.
+Los gráficos no requieren conexión a internet: la biblioteca Chart.js se incluye en la aplicación. Solo la versión publicada en internet necesita conexión.
 
 > [Captura sugerida: pantalla Tablero recién abierta, con el menú superior visible]
 
@@ -361,6 +361,6 @@ El archivo usa punto y coma (;) como separador y codificación UTF-8. Si su hoja
 
 ## 6. Notas finales
 
-- Esta versión es un prototipo de uso local: no tiene usuarios ni contraseña, por lo que cualquier persona con acceso a la computadora donde se ejecuta puede ver y modificar los datos.
+- Esta versión es un prototipo. En local el inicio de sesión está desactivado, por lo que cualquier persona con acceso a la computadora donde se ejecuta puede ver y modificar los datos. La versión publicada tiene un inicio de sesión simple con un único usuario de prueba compartido (sin usuarios por comercio ni recuperación de contraseña).
 - Las pantallas están pensadas para adaptarse a un celular, pero no existe una aplicación móvil nativa.
 - Los datos de demostración que acompañan al sistema son ficticios y no representan comercios reales.

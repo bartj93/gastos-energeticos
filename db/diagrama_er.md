@@ -72,6 +72,8 @@ Notas:
 - `Factura.medidor_id` es opcional; la clave foránea compuesta `(medidor_id, establecimiento_id)` exige que el medidor pertenezca al mismo establecimiento de la factura.
 - El consumo no se almacena: se calcula entre lecturas consecutivas (`vw_consumo_lectura`).
 - Las lecturas se insertan solo mediante `sp_registrar_lectura`.
+- Índices no agrupados de apoyo (`db/03_constraints_indexes.sql`): `IX_Establecimiento_comercio_id`, `IX_Medidor_establecimiento_id`, `IX_Factura_establecimiento_periodo`, `IX_Factura_medidor_id` e `IX_Alerta_periodo`. Las demás búsquedas usan los índices de las claves únicas.
+- `Medidor` tiene además la clave única `(id, establecimiento_id)`, que respalda la clave foránea compuesta de `Factura`.
 
 ## Objetos programables
 

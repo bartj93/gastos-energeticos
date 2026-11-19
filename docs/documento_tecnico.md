@@ -38,7 +38,7 @@ El sistema implementa los siguientes requisitos funcionales (CLAUDE.md §4.1; la
 
 Conforme a CLAUDE.md §4.3, no se implementan: sensores, medidores inteligentes ni integración automática con la distribuidora eléctrica; lectura automática de facturas (OCR) ni facturación electrónica; predicciones o modelos de aprendizaje automático; aplicación móvil nativa (la interfaz es web y se adapta a pantallas pequeñas); multiempresa con facturación, planes o pagos.
 
-El sistema no pretende ser la primera herramienta de su tipo. Su diferenciación (comparación entre sucursales y control por presupuesto, orientado a pequeños comercios) debe validarse con usuarios y con una revisión de soluciones existentes; esa validación está pendiente (sección 11).
+El sistema no pretende ser la primera herramienta de su tipo. Su diferenciación (comparación entre sucursales y control por presupuesto, orientado a pequeños comercios) debe validarse con usuarios y con una revisión de soluciones existentes; esa validación no se realizó (sección 11).
 
 ---
 
@@ -48,7 +48,7 @@ El sistema no pretende ser la primera herramienta de su tipo. Su diferenciación
 
 ```mermaid
 flowchart LR
-    N["Navegador<br/>HTML, CSS, JavaScript<br/>Chart.js 4.4.1 (CDN)"]
+    N["Navegador<br/>HTML, CSS, JavaScript<br/>Chart.js 4.4.1 (copia local)"]
     F["Flask (Python)<br/>app/backend<br/>API JSON y archivos estáticos"]
     S[("SQL Server 2022<br/>base GastosEnergeticos<br/>tablas, vistas, funciones y procedimientos")]
     N -- "HTTP: / y /api/*" --> F
@@ -426,7 +426,7 @@ Se aplican tres niveles. Los resultados que se citan son los registrados en `doc
 |---|---|---|---|
 | Base de datos | `scripts/verificar_bd.sql` | 46 comprobaciones con valores esperados calculados a mano (consumo, reinicio, gasto mensual, costo estimado, alertas e idempotencia, códigos 50001 a 50004 y 50010 a 50012, comparaciones, funciones, reporte) | 46 PASA, 0 FALLA |
 | API | `tests/api/test_api.py` | 33 pruebas de integración contra la base real (CRUD, bajas lógicas, errores 400, 404 y 409, lecturas, facturas, presupuestos, análisis, alertas idempotentes, CSV, establecimiento inactivo) | 33 passed |
-| Casos de prueba | `tests/casos/test_casos.py` | 14 casos CP-01 a CP-14, con resultado esperado calculado a mano | 14 passed; 14 casos aprobados. En la re-ejecución del orquestador: `pytest tests/casos tests/api` dio 47 passed |
+| Casos de prueba | `tests/casos/test_casos.py` | 14 casos CP-01 a CP-14, con resultado esperado calculado a mano | 14 passed; 14 casos aprobados. En la verificación del 2026-11-18, `pytest tests -q` dio 70 pruebas aprobadas (también en un entorno Python nuevo instalado desde `requirements.txt`) |
 
 Los catorce casos cubren: lectura duplicada (CP-01), lectura decreciente (CP-02), reinicio de medidor (CP-03), consumo entre lecturas (CP-04), total mensual de facturas (CP-05), presupuesto superado (CP-06), alerta no duplicada (CP-07), umbral de aumento (CP-08), exportación CSV (CP-09), factura con número repetido (CP-10), medidor sin establecimiento o con código duplicado (CP-11), establecimiento desactivado (CP-12), comparación entre sucursales (CP-13) y totales del gráfico (CP-14).
 
@@ -436,7 +436,7 @@ Alcance y límites de lo verificado:
 - CP-09: el CSV se verificó con el módulo `csv` de Python (BOM, separador `;`, 9 columnas, tildes). No se abrió en Excel ni LibreOffice porque el equipo de pruebas no los tenía.
 - CP-14: se verificó leyendo los datos del objeto Chart.js en un solo navegador (el integrado de la herramienta de desarrollo). No se guardó una captura de pantalla en `docs/evidencias/`.
 - No hay prueba automática del error 500 `error_interno` (el manejador existe).
-- La vista de impresión no se revisó visualmente impresa, y no se probó la aplicación sin conexión a internet.
+- La vista de impresión no se revisó visualmente impresa.
 - Las pruebas de la interfaz fueron manuales (revisión del orquestador en el navegador, 9 pantallas sin errores de JavaScript, y ancho de 375 px sin desborde horizontal); no hay pruebas automáticas de interfaz.
 
 ---
@@ -449,7 +449,8 @@ Alcance y límites de lo verificado:
 - **Mensajes de error:** los errores inesperados devuelven un mensaje genérico y el detalle técnico se escribe en el registro del servidor.
 - **Datos de demostración:** `db/06_seed_demo.sql` contiene datos ficticios, rotulados como tales.
 - **Datos personales:** el repositorio no incluye cédulas ni matrículas de los integrantes.
-- **Limitación importante:** el sistema **no tiene usuarios ni inicio de sesión**. Es un prototipo de uso local: el servidor escucha en `127.0.0.1` y cualquier persona con acceso a la aplicación puede ver y modificar todos los datos. No debe exponerse en una red sin agregar autenticación y control de acceso.
+- **Inicio de sesión simple:** existe un único usuario de prueba compartido (`APP_USUARIO` y `APP_CLAVE_HASH`, con la contraseña guardada como hash y la sesión en cookie firmada); las rutas `/api/*` exigen sesión salvo `/api/salud` y las de sesión, y los intentos fallidos se limitan (ADR-005). En local queda desactivado si `.env` no define `APP_USUARIO`; el servidor local escucha en `127.0.0.1`.
+- **Limitación importante:** no hay usuarios por comercio, roles ni recuperación de contraseña; quien inicie sesión con el usuario de prueba puede ver y modificar todos los datos. La versión publicada (Render y Azure SQL Database, ADR-005 y `docs/despliegue.md`) es de prueba y no un sistema de producción.
 
 ---
 
@@ -457,15 +458,15 @@ Alcance y límites de lo verificado:
 
 Tomadas de `docs/pendientes.md`:
 
-- **Sin autenticación ni roles** (sección 10).
-- **Validación con comercios pendiente:** la consulta a 5 a 10 comercios la realiza el equipo con los instrumentos de `docs/evidencias/instrumento/`; aún no hay resultados. Los resultados, cuando existan, serán percepciones de una muestra pequeña, no datos representativos.
+- **Autenticación mínima, sin roles:** un único usuario de prueba compartido (sección 10); usuarios por comercio quedan como trabajo futuro.
+- **Validación con comercios no realizada:** el equipo decidió no realizar la consulta a 5 a 10 comercios por tiempo insuficiente dentro del plazo de 6 semanas (0 comercios consultados; motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). La necesidad de los comercios y la diferenciación de la propuesta siguen siendo hipótesis no validadas, y los datos de demostración son ficticios. Los instrumentos de `docs/evidencias/instrumento/` quedan listos para una etapa posterior; los resultados que se obtengan serían percepciones de una muestra pequeña, no datos representativos.
 - **Medidores sin baja desde la aplicación:** el contrato no tiene ruta para desactivar un medidor; hoy solo puede hacerse desde la base de datos. Falta decidir si se agrega `PUT /api/medidores/{id}` o se mantiene como limitación.
-- **Chart.js desde CDN:** sin conexión a internet los gráficos muestran un aviso. Una copia local requeriría actualizar ADR-001 (decisión del equipo).
+- **Despliegue sin verificar por completo:** la imagen Docker se construye en Render y la conexión a Azure SQL Database depende de la verificación del equipo (`docs/pendientes.md`, ADR-005). Chart.js ya se sirve desde una copia local (`app/frontend/vendor/`).
 - **Vista de impresión** sin revisión visual impresa; **modo oscuro** no implementado (opcional).
 - **Pantalla Alertas:** usa el mismo campo de período para filtrar y para calcular.
 - **CP-09 y CP-14:** falta abrir el CSV en una hoja de cálculo real y guardar una captura del tablero con fecha en `docs/evidencias/`.
 - **Pruebas automáticas** de `tests/api` y `tests/casos` recargan el seed; no ejecutar sobre datos reales.
-- **Umbral del 20 %:** valor por defecto no respaldado estadísticamente (ADR-002); se revisará con la retroalimentación de los comercios.
+- **Umbral del 20 %:** valor por defecto no respaldado estadísticamente (ADR-002); no se contrastó con la retroalimentación de comercios porque la validación no se realizó.
 - **Costo estimado:** es una aproximación basada en el precio medio por kWh de la última factura que informa kWh; el sistema no pretende reemplazar el importe facturado.
 
 ---

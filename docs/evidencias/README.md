@@ -1,10 +1,16 @@
 # Evidencias de validación con comercios
 
-Este directorio contiene los instrumentos y las plantillas para consultar a **5 a 10 pequeños comercios** sobre su práctica actual de control del gasto eléctrico y sobre el prototipo (CLAUDE.md §8.2 y §8.3). Todavía **no contiene resultados**: los instrumentos los aplica el equipo.
+Este directorio contiene los instrumentos y las plantillas para consultar a **5 a 10 pequeños comercios** sobre su práctica actual de control del gasto eléctrico y sobre el prototipo (CLAUDE.md §8.2 y §8.3). **No contiene resultados**: la consulta **no se realizó**. El equipo decidió no realizarla por tiempo insuficiente dentro del plazo de 6 semanas (0 comercios consultados); el motivo y las consecuencias están en `2026-11-18_motivo_validacion_no_realizada.md`. Los instrumentos quedan listos para una etapa posterior.
 
 **Los resultados son percepciones de una muestra pequeña y no representativa.** No se presentan como estudio estadístico ni como prueba de ahorros o de que el sistema sea el primero de su tipo.
 
 ## Contenido
+
+| Archivo | Para qué sirve |
+|---|---|
+| `2026-11-18_motivo_validacion_no_realizada.md` | Motivo por el que no se realizó la validación, qué se presenta en su lugar y consecuencias (CLAUDE.md §8.2). |
+
+Instrumentos y plantillas (disponibles, sin aplicar):
 
 | Archivo | Para qué sirve |
 |---|---|
@@ -16,7 +22,9 @@ Este directorio contiene los instrumentos y las plantillas para consultar a **5 
 | `plantillas/resumen_resultados.md` | Consolidación de todos los comercios. |
 | `registros/` | Registros completados (se crea al aplicar el instrumento). |
 
-## Cómo aplicar el instrumento
+## Cómo aplicar el instrumento (en una etapa posterior)
+
+El procedimiento siguiente se conserva para una eventual aplicación futura; no se aplicó en esta etapa.
 
 ### 1. Preparación
 
