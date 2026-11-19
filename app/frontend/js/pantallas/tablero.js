@@ -94,7 +94,7 @@ export async function render(raiz) {
         sinLectura.length
           ? h('p', { class: 'nota' }, 'Sin consumo medido en ' + sinLectura.map((f) => fmtPeriodo(f.periodo)).join(', ')
             + ': el consumo de un mes se calcula como la diferencia entre una lectura del medidor de ese mes y la lectura anterior. Registre la lectura en la pantalla Lecturas. Mientras tanto, el gráfico muestra los kWh informados en las facturas.')
-          : null,
+          : '', // append() nativo escribiría "null" como texto
         h('section', { class: 'panel' },
           h('h2', null, 'Detalle por período'),
           tabla([
