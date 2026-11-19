@@ -63,6 +63,8 @@ export async function render(raiz) {
       let variacion = null;
       if (anterior && anterior.gasto_total > 0) variacion = Math.round((ultimo.gasto_total - anterior.gasto_total) / anterior.gasto_total * 10000) / 100;
       const alertasUltimo = alertas.filter((a) => a.periodo === ultimo.periodo).length;
+      // Períodos con facturas pero sin consumo calculable (falta una lectura del mes o la anterior).
+      const sinLectura = filas.filter((f) => f.cantidad_facturas > 0 && nulo(f.consumo_kwh));
 
       salida.append(
         h('div', { class: 'cuadricula' },
@@ -80,16 +82,27 @@ export async function render(raiz) {
           }, 'Gráfico de barras del gasto mensual en guaraníes'),
           crearGrafico('Consumo mensual (kWh)', {
             type: 'line',
-            data: { labels: filas.map((f) => fmtPeriodo(f.periodo)), datasets: [{ label: 'Consumo (kWh)', data: filas.map((f) => f.consumo_kwh), borderColor: COLORES[1], backgroundColor: 'rgba(14, 124, 134, 0.08)', fill: true, pointBackgroundColor: COLORES[1], tension: 0.2, spanGaps: false }] },
+            data: {
+              labels: filas.map((f) => fmtPeriodo(f.periodo)),
+              datasets: [
+                { label: 'Consumo medido (lecturas)', data: filas.map((f) => f.consumo_kwh), borderColor: COLORES[1], backgroundColor: 'rgba(14, 124, 134, 0.08)', fill: true, pointBackgroundColor: COLORES[1], tension: 0.2, spanGaps: false },
+                { label: 'kWh facturados', data: filas.map((f) => f.kwh_facturados_total), borderColor: COLORES[3], backgroundColor: COLORES[3], borderDash: [6, 4], pointStyle: 'rectRot', tension: 0.2, spanGaps: false },
+              ],
+            },
             options: opciones('kWh'),
-          }, 'Gráfico de líneas del consumo mensual en kWh')),
+          }, 'Gráfico de líneas del consumo medido por lecturas y de los kWh facturados por mes')),
+        sinLectura.length
+          ? h('p', { class: 'nota' }, 'Sin consumo medido en ' + sinLectura.map((f) => fmtPeriodo(f.periodo)).join(', ')
+            + ': el consumo de un mes se calcula como la diferencia entre una lectura del medidor de ese mes y la lectura anterior. Registre la lectura en la pantalla Lecturas. Mientras tanto, el gráfico muestra los kWh informados en las facturas.')
+          : null,
         h('section', { class: 'panel' },
           h('h2', null, 'Detalle por período'),
           tabla([
             { titulo: 'Período', f: (f) => fmtPeriodo(f.periodo) },
             { titulo: 'Gasto', clase: 'num', f: (f) => fmtGs(f.gasto_total) },
             { titulo: 'Consumo', clase: 'num', f: (f) => fmtKwh(f.consumo_kwh) },
-            { titulo: 'Costo estimado', clase: 'num', f: (f) => nulo(f.costo_estimado) ? NULO + ' (sin factura de referencia)' : fmtGs(f.costo_estimado) },
+            { titulo: 'Costo estimado', clase: 'num', f: (f) => !nulo(f.costo_estimado) ? fmtGs(f.costo_estimado)
+              : nulo(f.consumo_kwh) ? NULO + ' (sin consumo medido)' : NULO + ' (sin factura de referencia)' },
           ], filas, { resumen: 'Gasto, consumo y costo estimado por período' }),
           h('p', { class: 'nota' }, 'El costo estimado se calcula con el precio medio por kWh de la última factura que informa kWh, multiplicado por el consumo medido entre lecturas. Es una aproximación para observar tendencias, no un importe facturado.')));
     } catch (e) {

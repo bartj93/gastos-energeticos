@@ -29,7 +29,7 @@ El sistema no mide la electricidad por sí mismo ni se conecta con la empresa di
 2. Abra un navegador de internet (por ejemplo, Chrome, Edge o Firefox).
 3. Escriba la dirección `http://localhost:5000` y presione Entrar.
 
-Se muestra el menú superior con las pantallas: Tablero, Comercios, Medidores, Lecturas, Facturas, Presupuestos, Comparar, Alertas y Reportes. En un celular o pantalla pequeña el menú se abre con el botón "Menú".
+Se muestra el menú superior con las pantallas: Inicio, Tablero, Comercios, Medidores, Lecturas, Facturas, Presupuestos, Comparar, Alertas y Reportes. En un celular o pantalla pequeña el menú se abre con el botón "Menú".
 
 Para obtener gráficos, el navegador necesita conexión a internet; sin ella, los gráficos muestran un aviso, pero el resto de la aplicación funciona.
 
@@ -54,6 +54,21 @@ La primera línea crea la base de datos (incluye datos de demostración ficticio
 El orden recomendado de uso es: primero registrar el comercio y sus establecimientos, luego los medidores, y después las lecturas y facturas. Los presupuestos, las comparaciones, las alertas y los reportes se usan una vez cargados los datos.
 
 Cuando un dato no es válido, la aplicación muestra un mensaje en rojo sobre el formulario; la información no se guarda hasta corregirlo.
+
+### 3.0 Inicio
+
+**Para qué sirve:** ofrecer un resumen general y accesos directos a las demás pantallas. Es la primera pantalla que se muestra al entrar a la aplicación.
+
+> [Captura sugerida: pantalla Inicio con el panel de bienvenida, las tarjetas de resumen y los accesos rápidos]
+
+**Qué muestra**
+
+- Un panel de bienvenida con dos botones: "Registrar una factura" y "Ver el tablero".
+- Un resumen general: gasto facturado en el último período con facturas (suma de todos los comercios), cantidad de comercios, establecimientos y medidores activos, y alertas del último período con alertas.
+- Las cinco alertas más recientes, con un enlace para ver todas.
+- Accesos rápidos a las pantallas de registro y de análisis, y una guía breve "Cómo empezar".
+
+Un guion ("—") indica que todavía no hay datos para ese valor. También se puede volver a Inicio con la opción "Inicio" del menú o con el nombre de la aplicación en la barra superior.
 
 ### 3.1 Comercios y establecimientos
 
@@ -220,8 +235,10 @@ Una misma factura no puede cargarse dos veces en el mismo establecimiento (el n�
 **Qué muestra**
 
 - Cuatro tarjetas: gasto del último período, variación respecto del mes anterior, presupuesto vigente y cantidad de alertas.
-- Un gráfico de barras con el gasto por mes y un gráfico de líneas con el consumo por mes (kWh).
+- Un gráfico de barras con el gasto por mes y un gráfico de líneas con dos series: el consumo medido por lecturas (línea continua) y los kWh informados en las facturas (línea punteada).
 - Una tabla con el detalle: gasto, consumo y costo estimado de cada mes.
+
+El consumo medido de un mes se calcula como la diferencia entre una lectura del medidor de ese mes y la lectura anterior. Si un mes tiene facturas pero todavía no tiene esa lectura, el gasto aparece y el consumo medido no; la pantalla lo indica con una nota. Para completarlo, registre la lectura del mes en **Lecturas**.
 
 Un guion ("—") indica que no hay dato disponible (por ejemplo, el consumo de un mes sin lecturas).
 

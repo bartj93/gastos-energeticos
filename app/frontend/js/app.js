@@ -1,6 +1,7 @@
 // Enrutador por hash: #/tablero, #/comercios, etc.
 import { api, registrarAlNoAutenticado } from './api.js';
 import { h, vaciar, destruirGraficos, cargando } from './util.js';
+import * as inicio from './pantallas/inicio.js';
 import * as tablero from './pantallas/tablero.js';
 import * as comercios from './pantallas/comercios.js';
 import * as medidores from './pantallas/medidores.js';
@@ -11,14 +12,14 @@ import * as comparar from './pantallas/comparar.js';
 import * as alertas from './pantallas/alertas.js';
 import * as reportes from './pantallas/reportes.js';
 
-const rutas = { tablero, comercios, medidores, lecturas, facturas, presupuestos, comparar, alertas, reportes };
+const rutas = { inicio, tablero, comercios, medidores, lecturas, facturas, presupuestos, comparar, alertas, reportes };
 const principal = document.getElementById('contenido');
 let version = 0;
 
 async function navegar() {
-  const nombre = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'tablero';
-  const pantalla = rutas[nombre] || tablero;
-  const actual = rutas[nombre] ? nombre : 'tablero';
+  const nombre = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'inicio';
+  const pantalla = rutas[nombre] || inicio;
+  const actual = rutas[nombre] ? nombre : 'inicio';
   const mi = ++version;
   document.querySelectorAll('#menu a').forEach((a) => {
     if (a.dataset.ruta === actual) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

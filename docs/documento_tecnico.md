@@ -359,6 +359,7 @@ La interfaz es una aplicación de una sola página (SPA) con enrutamiento por ha
 
 | Pantalla (ruta) | Archivo | Endpoints que usa | RF |
 |---|---|---|---|
+| Inicio (`#/inicio`) | `inicio.js` | `/comercios`, `/establecimientos`, `/medidores`, `/facturas`, `/alertas` | — |
 | Tablero (`#/tablero`) | `js/pantallas/tablero.js` | `/analisis/consumo`, `/presupuestos`, `/alertas` | RF-06, RF-10 |
 | Comercios y establecimientos (`#/comercios`) | `comercios.js` | `/comercios`, `/establecimientos` | RF-01 |
 | Medidores (`#/medidores`) | `medidores.js` | `/establecimientos`, `/medidores` | RF-02 |
