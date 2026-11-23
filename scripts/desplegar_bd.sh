@@ -47,6 +47,7 @@ for f in "${archivos[@]}"; do
   echo "==> $f"
   # Azure exige conexion cifrada y sqlcmd 18 la usa por defecto; no se agrega -C
   # (confiar en el certificado) para que se valide.
-  sqlcmd -S "$servidor" -d GastosEnergeticos -U "$usuario" -b -f 65001 -i "$f"
+  # -l 90: la base gratuita de Azure puede estar pausada y tardar en despertar.
+  sqlcmd -S "$servidor" -d GastosEnergeticos -U "$usuario" -l 90 -b -f 65001 -i "$f"
 done
 echo "Listo: $(date +%F)"
