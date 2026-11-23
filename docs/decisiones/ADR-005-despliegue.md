@@ -65,3 +65,24 @@ Cualquier otra ruta `/api/*` sin sesión responde 401 `no_autenticado`. Los inte
 - Publicado en `https://gastos-energeticos.onrender.com/` por el equipo. Comprobado por el orquestador sin iniciar sesión: `GET /api/salud` 200; rutas `/api/*` sin sesión 401 `no_autenticado`; inicio de sesión con credenciales erróneas 401 `credenciales_invalidas`; encabezados CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options` y `Referrer-Policy` presentes; Chart.js servido con el SHA-256 esperado. La imagen Docker compiló en Render y los scripts `db/02` a `db/06` cargaron en Azure (no hubo error 40508).
 - Hallazgo: con la base gratuita de Azure en pausa, la primera consulta falló (`?bd=1` 503 a los 17 s) y respondió 200 en el intento siguiente. Antes del cambio, una pantalla mostraba "Ocurrió un error interno".
 - Corrección (cambio menor de contrato, aprobado por el orquestador): con `DB_USER` definido, la conexión se reintenta hasta 4 veces (timeout de 20 s y pausa de 5 s; peor caso 95 s, menor que el timeout de 120 s de gunicorn). Si sigue sin responder: **503 `{ "error": "bd_no_disponible", "mensaje": "La base de datos se está iniciando. Espere un minuto e intente nuevamente." }`**. En local no hay reintentos. Pruebas: `tests/api/test_reconexion.py`.
+
+---
+
+## Adenda 2026-11-23: verificación antibot
+
+**Decisión.** El inicio de sesión de la versión publicada exige un código de verificación de 5 dígitos, dibujado por el servidor como una imagen SVG (`app/backend/captcha.py`). El SVG no contiene texto legible: cada dígito se compone de trazos con giro, escala, desplazamiento y deformación aleatorios, más líneas y puntos de ruido. Se agrega además un campo trampa (`sitio_web`) oculto a las personas: un programa que lo complete es rechazado. En la sesión solo se guarda un HMAC-SHA256 del código (clave `SECRET_KEY`) con un nonce y el vencimiento; el código vence a los 5 minutos y sirve una sola vez. Los fallos cuentan para el límite existente de 5 intentos fallidos por minuto por IP. Contrato en ADR-004 (`GET /api/sesion/desafio` y campos nuevos de `POST /api/sesion`).
+
+**Alternativas descartadas.**
+
+- reCAPTCHA y Cloudflare Turnstile: requieren conexión a internet, claves registradas con una cuenta y ampliar la política CSP (`default-src 'self'`), lo que contradice el criterio de ADR-005 de servir todo desde el propio origen y la demostración sin conexión.
+- Librerías de imágenes para generar el desafío: agregan una dependencia que no hace falta para una imagen SVG sencilla.
+
+**Consecuencias.** No requiere configuración adicional ni claves nuevas: usa `SECRET_KEY`, que ya es obligatoria en producción. En local sin inicio de sesión no aparece. Si `SECRET_KEY` cambia, los desafíos pendientes dejan de ser válidos y se pide un código nuevo. Verificación: 13 pruebas nuevas en `tests/api/test_sesion.py` (84 pruebas aprobadas en total el 2026-11-23) y revisión en el navegador, también a 375 px de ancho.
+
+**Límites.**
+
+- Es una barrera contra automatizaciones simples, no contra programas de reconocimiento de imágenes dedicados.
+- No tiene alternativa para personas con baja visión (audio o pregunta de texto).
+- El pedido de desafíos (`GET /api/sesion/desafio`) no tiene límite por IP.
+- El ingreso completo con código correcto en la versión publicada lo debe probar el equipo (cubierto por pruebas automáticas; pendiente de verificación manual).
+

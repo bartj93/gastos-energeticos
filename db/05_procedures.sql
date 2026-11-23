@@ -382,5 +382,118 @@ BEGIN
 END;
 GO
 
-PRINT '05_procedures.sql: 2 funciones y 5 procedimientos creados.';
+/* ---------------------------------------------------------------------------
+   fn_resumen_mensual
+   Propósito: resumen mensual de un establecimiento (gasto, consumo y presupuesto)
+              como función con valor de tabla en línea; se usa como una tabla:
+              SELECT * FROM dbo.fn_resumen_mensual(1, '2026-05', '2026-10').
+   RF: RF-05, RF-06, RF-08.
+   Parámetros: @establecimiento_id INT;
+               @desde, @hasta CHAR(7) = NULL (NULL = sin límite en ese extremo).
+   Resultado: una fila por cada período con facturas o con consumo calculable:
+              periodo, gasto_total (0 si no hay facturas), cantidad_facturas,
+              consumo_kwh (suma de todos los medidores; NULL si no hay consumo),
+              presupuesto_vigente (fn_presupuesto_vigente; NULL si no hay),
+              supera_presupuesto (1 si hay presupuesto y gasto_total lo supera).
+   Orden: se aplica al consultarla (ORDER BY periodo); una función en línea no ordena.
+   --------------------------------------------------------------------------- */
+CREATE OR ALTER FUNCTION dbo.fn_resumen_mensual
+(
+    @establecimiento_id INT,
+    @desde              CHAR(7) = NULL,
+    @hasta              CHAR(7) = NULL
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT
+        p.periodo,
+        CAST(ISNULL(g.gasto_total, 0) AS DECIMAL(18,0))      AS gasto_total,
+        CAST(ISNULL(g.cantidad_facturas, 0) AS INT)          AS cantidad_facturas,
+        CAST(c.consumo_kwh AS DECIMAL(18,2))                 AS consumo_kwh,
+        pv.presupuesto                                       AS presupuesto_vigente,
+        CAST(CASE WHEN pv.presupuesto IS NOT NULL
+                   AND ISNULL(g.gasto_total, 0) > pv.presupuesto
+                  THEN 1 ELSE 0 END AS BIT)                  AS supera_presupuesto
+    FROM (
+        SELECT periodo FROM dbo.vw_gasto_mensual   WHERE establecimiento_id = @establecimiento_id
+        UNION
+        SELECT periodo FROM dbo.vw_consumo_mensual WHERE establecimiento_id = @establecimiento_id
+    ) AS p
+    LEFT JOIN dbo.vw_gasto_mensual AS g
+           ON g.establecimiento_id = @establecimiento_id AND g.periodo = p.periodo
+    LEFT JOIN (
+        SELECT periodo, SUM(consumo_kwh) AS consumo_kwh
+        FROM dbo.vw_consumo_mensual
+        WHERE establecimiento_id = @establecimiento_id
+        GROUP BY periodo
+    ) AS c ON c.periodo = p.periodo
+    CROSS APPLY (
+        SELECT dbo.fn_presupuesto_vigente(@establecimiento_id, p.periodo) AS presupuesto
+    ) AS pv
+    WHERE (@desde IS NULL OR p.periodo >= @desde)
+      AND (@hasta IS NULL OR p.periodo <= @hasta)
+);
+GO
+
+/* ---------------------------------------------------------------------------
+   sp_calcular_alertas_todos
+   Propósito: genera las alertas de un período para todos los establecimientos
+              activos, recorriéndolos con un cursor y delegando en
+              sp_calcular_alertas (idempotente: no duplica alertas).
+   RF: RF-08, RF-09.
+   Parámetros: @periodo CHAR(7).
+   Resultado: las filas insertadas en esta ejecución, con las mismas columnas que
+              sp_calcular_alertas (id, establecimiento_id, periodo, tipo, mensaje,
+              generada_en), ordenadas por id. Si ya existían, no devuelve nada.
+   Errores: 50010 período inválido.
+   Nota: usa INSERT ... EXEC internamente; por eso no puede llamarse a su vez
+         desde otro INSERT ... EXEC (SQL Server no admite anidarlos).
+   --------------------------------------------------------------------------- */
+CREATE OR ALTER PROCEDURE dbo.sp_calcular_alertas_todos
+    @periodo CHAR(7)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @periodo IS NULL OR @periodo NOT LIKE '[12][0-9][0-9][0-9]-[01][0-9]' OR RIGHT(@periodo, 2) NOT BETWEEN '01' AND '12'
+        THROW 50010, N'El período debe tener el formato AAAA-MM (por ejemplo, 2026-06).', 1;
+
+    CREATE TABLE #alertas_nuevas (
+        id INT, establecimiento_id INT, periodo CHAR(7), tipo VARCHAR(20),
+        mensaje NVARCHAR(300), generada_en DATETIME2(0)
+    );
+
+    DECLARE @est INT;
+    DECLARE cur_establecimientos CURSOR LOCAL FAST_FORWARD FOR
+        SELECT id FROM dbo.Establecimiento WHERE activo = 1 ORDER BY id;
+
+    BEGIN TRY
+        OPEN cur_establecimientos;
+        FETCH NEXT FROM cur_establecimientos INTO @est;
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            INSERT INTO #alertas_nuevas
+            EXEC dbo.sp_calcular_alertas @periodo = @periodo, @establecimiento_id = @est;
+
+            FETCH NEXT FROM cur_establecimientos INTO @est;
+        END;
+        CLOSE cur_establecimientos;
+        DEALLOCATE cur_establecimientos;
+    END TRY
+    BEGIN CATCH
+        -- El cursor se libera también ante un error y luego se relanza el mismo error.
+        IF CURSOR_STATUS('local', 'cur_establecimientos') >= 0 CLOSE cur_establecimientos;
+        IF CURSOR_STATUS('local', 'cur_establecimientos') >= -1 DEALLOCATE cur_establecimientos;
+        THROW;
+    END CATCH;
+
+    SELECT id, establecimiento_id, periodo, tipo, mensaje, generada_en
+    FROM #alertas_nuevas
+    ORDER BY id;
+END;
+GO
+
+PRINT '05_procedures.sql: 3 funciones y 6 procedimientos creados.';
 GO

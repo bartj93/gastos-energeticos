@@ -17,6 +17,8 @@ from flask import jsonify, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash
 
+import captcha
+
 MAX_INTENTOS = 5
 VENTANA_SEG = 60
 DURACION_SESION_SEG = 8 * 3600
@@ -24,6 +26,7 @@ DURACION_SESION_SEG = 8 * 3600
 # Rutas /api/* accesibles sin sesion.
 _RUTAS_PUBLICAS_GET = {"/api/salud"}
 _RUTA_SESION = "/api/sesion"
+_RUTA_DESAFIO = "/api/sesion/desafio"
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; "
@@ -116,7 +119,8 @@ def configurar(app, cfg):
         ruta = request.path
         if not cfg.login_requerido or not ruta.startswith("/api/"):
             return None
-        if ruta == _RUTA_SESION or (request.method == "GET" and ruta in _RUTAS_PUBLICAS_GET):
+        if ruta == _RUTA_SESION or (request.method == "GET" and
+                                    (ruta in _RUTAS_PUBLICAS_GET or ruta == _RUTA_DESAFIO)):
             return None
         if session.get("usuario"):
             return None
@@ -134,6 +138,14 @@ def configurar(app, cfg):
             resp.headers["Cache-Control"] = "no-store"
         return resp
 
+    @app.get(_RUTA_DESAFIO)
+    def desafio():
+        if not cfg.login_requerido:
+            return jsonify({"imagen": None, "vence_en_seg": 0})
+        imagen, datos = captcha.crear_desafio(app.config["SECRET_KEY"])
+        session["captcha"] = datos  # reemplaza al anterior; solo HMAC, nonce y vencimiento
+        return jsonify({"imagen": imagen, "vence_en_seg": captcha.VIGENCIA_SEG})
+
     @app.post(_RUTA_SESION)
     def iniciar_sesion():
         if not cfg.login_requerido:
@@ -144,6 +156,18 @@ def configurar(app, cfg):
                           "Demasiados intentos fallidos. Espere un minuto e intente nuevamente.")
         datos = request.get_json(silent=True)
         datos = datos if isinstance(datos, dict) else {}
+        # El desafio sirve una sola vez: se retira de la sesion antes de evaluarlo.
+        desafio_guardado = session.pop("captcha", None)
+        trampa = datos.get("sitio_web")
+        if trampa not in (None, ""):
+            limitador.registrar_fallo(ip)
+            return _error(400, "verificacion_fallida",
+                          "No se pudo verificar el ingreso. Recargue la página e intente nuevamente.")
+        if not captcha.verificar(app.config["SECRET_KEY"], desafio_guardado, datos.get("captcha")):
+            limitador.registrar_fallo(ip)
+            return _error(400, "captcha_invalido",
+                          "El código de verificación es incorrecto o venció. "
+                          "Escriba el código de la nueva imagen.")
         usuario = datos.get("usuario") if isinstance(datos.get("usuario"), str) else ""
         clave = datos.get("clave") if isinstance(datos.get("clave"), str) else ""
         # Se evaluan ambas comprobaciones siempre (sin cortocircuito) para no revelar cual fallo.

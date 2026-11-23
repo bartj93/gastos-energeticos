@@ -49,6 +49,16 @@ La primera línea crea la base de datos (incluye datos de demostración ficticio
 
 ---
 
+### Inicio de sesión con código de verificación (solo versión publicada)
+
+En la versión publicada en internet, la pantalla de ingreso pide usuario, contraseña y un código de verificación. En la ejecución local no se pide nada de esto.
+
+1. Escriba el usuario y la contraseña.
+2. Debajo de la contraseña se muestra una imagen con cinco dígitos. Escriba esos cinco dígitos en el campo "Código de verificación".
+3. Presione para ingresar.
+
+Si no logra leer los dígitos, presione el botón "Otro código" y se mostrará una imagen nueva. El código vence a los 5 minutos y sirve para un solo intento: si venció, o si se equivocó en cualquier dato, el sistema muestra un mensaje, vacía el campo del código y carga una imagen nueva; escriba el código de la nueva imagen. Tras varios intentos fallidos seguidos (5 por minuto) el sistema pide esperar un minuto. Esta verificación no tiene alternativa en audio ni en texto; una persona que no pueda leer la imagen debe pedir ayuda al responsable técnico.
+
 ## 3. Cómo usar cada pantalla
 
 El orden recomendado de uso es: primero registrar el comercio y sus establecimientos, luego los medidores, y después las lecturas y facturas. Los presupuestos, las comparaciones, las alertas y los reportes se usan una vez cargados los datos.
@@ -361,6 +371,7 @@ El archivo usa punto y coma (;) como separador y codificación UTF-8. Si su hoja
 
 ## 6. Notas finales
 
+- La versión publicada pide un código de verificación de 5 dígitos al iniciar sesión (sección 2); es una barrera contra automatizaciones simples y no reemplaza otras medidas de seguridad.
 - Esta versión es un prototipo. En local el inicio de sesión está desactivado, por lo que cualquier persona con acceso a la computadora donde se ejecuta puede ver y modificar los datos. La versión publicada tiene un inicio de sesión simple con un único usuario de prueba compartido (sin usuarios por comercio ni recuperación de contraseña).
 - Las pantallas están pensadas para adaptarse a un celular, pero no existe una aplicación móvil nativa.
 - Los datos de demostración que acompañan al sistema son ficticios y no representan comercios reales.

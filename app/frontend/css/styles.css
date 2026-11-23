@@ -247,6 +247,11 @@ tfoot td { font-weight: 700; background: var(--tabla-cabecera); border-top: 1px 
 #login-form h1 { font-size: 2rem; }
 @media (max-width: 899px) { #login-form .descripcion { display: none; } }
 #login-form input { min-height: 46px; }
+#login-form .etiqueta { font-weight: 600; font-size: .875rem; }
+.captcha-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.captcha-imagen { display: block; width: 200px; max-width: 100%; height: auto; aspect-ratio: 200 / 70; border: 1px solid var(--borde); border-radius: var(--radio-control); background: var(--fondo); }
+.captcha-fila button { min-height: 44px; }
+.campo-trampa { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 #login-form .acciones button { width: 100%; min-height: 48px; }
 .pastilla-prueba { display: inline-flex; align-items: center; gap: 8px; background: var(--aviso-fondo); color: var(--aviso-texto); font-size: .8125rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin: 0 0 16px; }
 .pastilla-prueba::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--aviso-borde); }

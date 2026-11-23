@@ -523,3 +523,36 @@ def test_json_con_tildes_legibles(client):
     """El JSON no escapa tildes ni enes (ensure_ascii desactivado)."""
     crudo = client.get("/api/establecimientos/3").data.decode("utf-8")
     assert "Local Único" in crudo
+
+
+# ------------------------------------------------------- 12. auditoria (trigger)
+def test_auditoria_factura(client, establecimiento):
+    """El trigger tr_Factura_auditoria registra el PUT (UPDATE) y el DELETE de una factura
+    en auditoria.FacturaCambio, con los valores anteriores y nuevos (db/07_auditoria.sql).
+    Esperado calculado a mano: alta 1000 en 2027-03; PUT a 2500 en 2027-04; DELETE de la factura."""
+    import pyodbc
+    from basedatos import cadena_conexion
+
+    est = establecimiento["establecimiento"]["id"]
+    f = _factura(client, est, importe=1000)  # periodo 2027-03
+    r = client.put("/api/facturas/%d" % f["id"], json={
+        "numero": f["numero"], "periodo": "2027-04", "fecha_emision": "2027-04-27", "importe": 2500})
+    assert r.status_code == 200, r.get_json()
+    assert client.delete("/api/facturas/%d" % f["id"]).status_code == 200
+
+    con = pyodbc.connect(cadena_conexion(), autocommit=True)
+    try:
+        filas = con.cursor().execute(
+            "SELECT accion, establecimiento_id, numero, periodo_anterior, periodo_nuevo,"
+            " importe_anterior, importe_nuevo FROM auditoria.FacturaCambio"
+            " WHERE factura_id = ? ORDER BY id", f["id"]).fetchall()
+    finally:
+        con.close()
+
+    assert [x.accion for x in filas] == ["UPDATE", "DELETE"]
+    upd, dele = filas
+    assert (upd.establecimiento_id, upd.numero) == (est, f["numero"])
+    assert (upd.periodo_anterior, upd.periodo_nuevo) == ("2027-03", "2027-04")
+    assert (upd.importe_anterior, upd.importe_nuevo) == (1000, 2500)
+    assert (dele.periodo_anterior, dele.periodo_nuevo) == ("2027-04", None)
+    assert (dele.importe_anterior, dele.importe_nuevo) == (2500, None)

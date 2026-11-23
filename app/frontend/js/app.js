@@ -56,6 +56,20 @@ const elCerrar = document.getElementById('cerrar-sesion');
 const elError = document.getElementById('login-error');
 const formLogin = document.getElementById('login-form');
 
+const elCaptcha = document.getElementById('captcha-imagen');
+const elCodigo = document.getElementById('login-captcha');
+
+// Pide una imagen nueva; el código anterior deja de ser válido. Si el servidor no exige login, no hay imagen.
+async function nuevoDesafio() {
+  elCodigo.value = '';
+  try {
+    const d = await api.get('/sesion/desafio');
+    if (d.imagen) elCaptcha.src = d.imagen; else elCaptcha.removeAttribute('src');
+  } catch (e) {
+    elCaptcha.removeAttribute('src');
+  }
+}
+
 function mostrarLogin() {
   if (!elLogin.hidden) return;
   destruirGraficos();
@@ -65,6 +79,8 @@ function mostrarLogin() {
   elLogin.hidden = false;
   elError.hidden = true;
   document.getElementById('login-clave').value = '';
+  document.getElementById('login-sitio-web').value = '';
+  nuevoDesafio();
   document.getElementById('login-usuario').focus();
 }
 
@@ -85,6 +101,8 @@ formLogin.addEventListener('submit', async (ev) => {
     const r = await api.post('/sesion', {
       usuario: document.getElementById('login-usuario').value.trim(),
       clave: document.getElementById('login-clave').value,
+      captcha: elCodigo.value.trim(),
+      sitio_web: document.getElementById('login-sitio-web').value,
     });
     ocultarLogin(r.usuario);
     navegar(); // vuelve a la pantalla en la que estaba (el hash no cambió)
@@ -92,10 +110,16 @@ formLogin.addEventListener('submit', async (ev) => {
     elError.textContent = e.mensaje || e.message;
     elError.hidden = false;
     document.getElementById('login-clave').value = '';
+    await nuevoDesafio(); // el código usado ya no sirve: cada intento fallido pide uno nuevo
     document.getElementById('login-clave').focus();
   } finally {
     boton.disabled = false;
   }
+});
+
+document.getElementById('captcha-otro').addEventListener('click', () => {
+  nuevoDesafio();
+  elCodigo.focus();
 });
 
 elCerrar.addEventListener('click', async () => {

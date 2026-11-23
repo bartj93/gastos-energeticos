@@ -1,5 +1,5 @@
 /* =============================================================================
-   verificar_bd.sql  -  Autoverificación de la base (ejecutar DESPUÉS de db/01..06)
+   verificar_bd.sql  -  Autoverificación de la base (ejecutar DESPUÉS de db/01..07)
 
    Imprime una fila por comprobación: caso | esperado | obtenido | resultado.
    Si alguna FALLA, termina con THROW 50099 (sqlcmd -b devuelve código distinto de 0).
@@ -243,6 +243,152 @@ DROP TABLE #rc;
 DECLARE @e INT = 0;
 BEGIN TRY EXEC dbo.sp_reporte_consolidado '2026-10', '2026-05'; END TRY BEGIN CATCH SET @e = ERROR_NUMBER(); END CATCH
 INSERT #r (caso, esperado, obtenido) VALUES (N'11c Reporte con @desde > @hasta -> error 50012', N'50012', CAST(@e AS NVARCHAR(60)));
+GO
+
+/* 12. fn_resumen_mensual (función con valor de tabla en línea), valores calculados a mano del seed.
+       a) Casa Central (id 1), 2026-08: única factura DEMO-A1-0008 = 1.300.000; presupuesto vigente = valor por
+          defecto del establecimiento (sin fila en Presupuesto) = 1.200.000; 1.300.000 > 1.200.000 -> supera = 1.
+          Consumo = DEMO-A-001 (13400 - 12500 = 900) + DEMO-A-002 (reinicio = 120) = 1020,00. */
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12a1 fn_resumen_mensual(1) 2026-08: gasto_total', N'1300000', ISNULL(CAST(MAX(gasto_total) AS NVARCHAR(60)), N'NULL')
+FROM dbo.fn_resumen_mensual(1, '2026-08', '2026-08');
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12a2 fn_resumen_mensual(1) 2026-08: presupuesto_vigente', N'1200000', ISNULL(CAST(MAX(presupuesto_vigente) AS NVARCHAR(60)), N'NULL')
+FROM dbo.fn_resumen_mensual(1, '2026-08', '2026-08');
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12a3 fn_resumen_mensual(1) 2026-08: supera_presupuesto', N'1', ISNULL(CAST(MAX(CAST(supera_presupuesto AS INT)) AS NVARCHAR(60)), N'NULL')
+FROM dbo.fn_resumen_mensual(1, '2026-08', '2026-08');
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12a4 fn_resumen_mensual(1) 2026-08: consumo_kwh (900 + 120)', N'1020.00', ISNULL(CAST(MAX(consumo_kwh) AS NVARCHAR(60)), N'NULL')
+FROM dbo.fn_resumen_mensual(1, '2026-08', '2026-08');
+
+/*    b) Cantidad de filas. Casa Central sin límites: períodos con facturas o consumo = 2026-05 a 2026-10 = 6
+          (2026-04 no cuenta: sin facturas y su única lectura no tiene consumo calculable).
+          Sucursal Norte (id 2), 2026-06 a 2026-08 = 3. Rango 2026-04 a 2026-04 = 0. Establecimiento inexistente = 0. */
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12b1 fn_resumen_mensual(1) sin límites: filas (2026-05 a 2026-10)', N'6', CAST(COUNT(*) AS NVARCHAR(60))
+FROM dbo.fn_resumen_mensual(1, NULL, NULL);
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12b2 fn_resumen_mensual(2) 2026-06 a 2026-08: filas', N'3', CAST(COUNT(*) AS NVARCHAR(60))
+FROM dbo.fn_resumen_mensual(2, '2026-06', '2026-08');
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12b3 fn_resumen_mensual(1) 2026-04 a 2026-04: filas (sin datos)', N'0', CAST(COUNT(*) AS NVARCHAR(60))
+FROM dbo.fn_resumen_mensual(1, '2026-04', '2026-04');
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12b4 fn_resumen_mensual(99999): filas (establecimiento inexistente)', N'0', CAST(COUNT(*) AS NVARCHAR(60))
+FROM dbo.fn_resumen_mensual(99999, NULL, NULL);
+
+/*    c) Local Único (id 3), 2026-09: factura DEMO-B1-0010 = 470.000; la fila de Presupuesto (450.000) prevalece
+          sobre el valor por defecto (500.000); 470.000 > 450.000 -> supera = 1.
+          2026-07: dos facturas, 200.000 + 180.000 = 380.000 y cantidad 2; presupuesto por defecto 500.000 -> supera = 0. */
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12c1 fn_resumen_mensual(3) 2026-09: presupuesto 450000 y supera = 1', N'450000 / 1',
+       ISNULL(CAST(MAX(presupuesto_vigente) AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(MAX(CAST(supera_presupuesto AS INT)) AS NVARCHAR(30)), N'NULL')
+FROM dbo.fn_resumen_mensual(3, '2026-09', '2026-09');
+INSERT #r (caso, esperado, obtenido)
+SELECT N'12c2 fn_resumen_mensual(3) 2026-07: gasto 380000, 2 facturas, supera = 0', N'380000 / 2 / 0',
+       ISNULL(CAST(MAX(gasto_total) AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(MAX(cantidad_facturas) AS NVARCHAR(30)), N'NULL')
+       + N' / ' + ISNULL(CAST(MAX(CAST(supera_presupuesto AS INT)) AS NVARCHAR(30)), N'NULL')
+FROM dbo.fn_resumen_mensual(3, '2026-07', '2026-07');
+GO
+
+/* 13. Esquema de auditoría y trigger (db/07_auditoria.sql). */
+INSERT #r (caso, esperado, obtenido)
+VALUES (N'13a Existe el esquema auditoria', N'1', CAST((SELECT COUNT(*) FROM sys.schemas WHERE name = N'auditoria') AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido)
+VALUES (N'13b Existe el trigger tr_Factura_auditoria sobre Factura', N'1',
+        CAST((SELECT COUNT(*) FROM sys.triggers WHERE name = N'tr_Factura_auditoria' AND parent_id = OBJECT_ID(N'dbo.Factura')) AS NVARCHAR(60)));
+GO
+
+/* 14. Trigger tr_Factura_auditoria. Cada caso se ejecuta dentro de una transacción que termina en ROLLBACK
+       (los resultados se guardan en variables antes del ROLLBACK porque #r también se revertiría).
+       a) UPDATE del importe de DEMO-A1-0008 (Casa Central 2026-08): 1.300.000 -> 1.100.000.
+          Esperado: 1 fila 'UPDATE' con importe_anterior = 1300000 e importe_nuevo = 1100000.
+       b) DELETE de DEMO-N1-0010 (Sucursal Norte 2026-10, 760.000 PYG, 420,00 kWh).
+          Esperado: 1 fila 'DELETE' con importe_anterior = 760000, importe_nuevo NULL y kwh_anterior = 420.00.
+       c) UPDATE de 2 facturas en una sola sentencia: DEMO-A1-0005 (1.000.000) y DEMO-A1-0006 (1.050.000), cada
+          una + 500. Esperado: 2 filas 'UPDATE'; suma de importes anteriores = 2.050.000; de nuevos = 2.051.000.
+       d) UPDATE que no afecta filas (WHERE 1 = 0): no agrega filas.
+       e) Tras el ROLLBACK, la tabla de auditoría queda con las mismas filas que antes. */
+DECLARE @antes INT = (SELECT COUNT(*) FROM auditoria.FacturaCambio), @base INT = ISNULL((SELECT MAX(id) FROM auditoria.FacturaCambio), 0);
+DECLARE @a_n INT, @a_acc VARCHAR(6), @a_ant DECIMAL(14,0), @a_nue DECIMAL(14,0), @a_usr NVARCHAR(128);
+DECLARE @b_n INT, @b_acc VARCHAR(6), @b_ant DECIMAL(14,0), @b_nue DECIMAL(14,0), @b_kwh DECIMAL(12,2), @b_hist INT;
+DECLARE @c_n INT, @c_sant DECIMAL(18,0), @c_snue DECIMAL(18,0), @d_n INT, @fid INT;
+
+BEGIN TRANSACTION;
+    UPDATE dbo.Factura SET importe = 1100000 WHERE numero = 'DEMO-A1-0008';
+    SELECT @a_n = COUNT(*), @a_acc = MAX(accion), @a_ant = MAX(importe_anterior), @a_nue = MAX(importe_nuevo), @a_usr = MAX(usuario)
+    FROM auditoria.FacturaCambio WHERE id > @base;
+ROLLBACK TRANSACTION;
+
+SET @base = ISNULL((SELECT MAX(id) FROM auditoria.FacturaCambio), 0);
+BEGIN TRANSACTION;
+    SELECT @fid = id FROM dbo.Factura WHERE numero = 'DEMO-N1-0010';
+    DELETE FROM dbo.Factura WHERE numero = 'DEMO-N1-0010';
+    SELECT @b_n = COUNT(*), @b_acc = MAX(accion), @b_ant = MAX(importe_anterior), @b_nue = MAX(importe_nuevo), @b_kwh = MAX(kwh_anterior)
+    FROM auditoria.FacturaCambio WHERE id > @base;
+    SELECT @b_hist = COUNT(*) FROM auditoria.FacturaCambio
+    WHERE id > @base AND factura_id = @fid AND NOT EXISTS (SELECT 1 FROM dbo.Factura WHERE id = @fid);
+ROLLBACK TRANSACTION;
+
+SET @base = ISNULL((SELECT MAX(id) FROM auditoria.FacturaCambio), 0);
+BEGIN TRANSACTION;
+    UPDATE dbo.Factura SET importe = importe + 500 WHERE numero IN ('DEMO-A1-0005', 'DEMO-A1-0006');
+    SELECT @c_n = COUNT(*), @c_sant = SUM(importe_anterior), @c_snue = SUM(importe_nuevo)
+    FROM auditoria.FacturaCambio WHERE id > @base AND accion = 'UPDATE';
+    SET @base = ISNULL((SELECT MAX(id) FROM auditoria.FacturaCambio), 0);
+    UPDATE dbo.Factura SET importe = importe WHERE 1 = 0;
+    SELECT @d_n = COUNT(*) FROM auditoria.FacturaCambio WHERE id > @base;
+ROLLBACK TRANSACTION;
+
+INSERT #r (caso, esperado, obtenido) VALUES (N'14a1 UPDATE de una factura: filas de auditoría', N'1', CAST(@a_n AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14a2 UPDATE: acción / importe anterior / importe nuevo', N'UPDATE / 1300000 / 1100000',
+    ISNULL(@a_acc, N'NULL') + N' / ' + ISNULL(CAST(@a_ant AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(@a_nue AS NVARCHAR(30)), N'NULL'));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14a3 UPDATE: el usuario queda registrado', N'1', CASE WHEN @a_usr IS NOT NULL AND LEN(@a_usr) > 0 THEN N'1' ELSE N'0' END);
+INSERT #r (caso, esperado, obtenido) VALUES (N'14b1 DELETE de una factura: filas de auditoría', N'1', CAST(@b_n AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14b2 DELETE: acción / importe anterior / importe nuevo / kWh anterior', N'DELETE / 760000 / NULL / 420.00',
+    ISNULL(@b_acc, N'NULL') + N' / ' + ISNULL(CAST(@b_ant AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(@b_nue AS NVARCHAR(30)), N'NULL')
+    + N' / ' + ISNULL(CAST(@b_kwh AS NVARCHAR(30)), N'NULL'));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14b3 DELETE: la auditoría conserva el id de la factura ya borrada', N'1', CAST(@b_hist AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14c1 UPDATE de 2 facturas en una sentencia: filas de auditoría', N'2', CAST(@c_n AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14c2 UPDATE multi-fila: suma de importes anteriores / nuevos', N'2050000 / 2051000',
+    ISNULL(CAST(@c_sant AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(@c_snue AS NVARCHAR(30)), N'NULL'));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14d UPDATE sin filas afectadas no genera auditoría', N'0', CAST(@d_n AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'14e Tras ROLLBACK la auditoría queda sin cambios', CAST(@antes AS NVARCHAR(60)), CAST((SELECT COUNT(*) FROM auditoria.FacturaCambio) AS NVARCHAR(60)));
+GO
+
+/* 15. sp_calcular_alertas_todos (cursor sobre los establecimientos activos), dentro de una transacción con ROLLBACK.
+       Se borran las alertas de 2026-08 y se recalculan. Calculado a mano del seed (ver comprobaciones 05a a 05f):
+       2026-08 tiene 2 alertas: Casa Central PRESUPUESTO (1.300.000 > 1.200.000) y Sucursal Norte UMBRAL (25 % > 20 %).
+       Local Único: 440.000 <= 500.000 y 15,79 % <= 20 %, sin alertas. Esperado: 2 filas devueltas, 2 alertas
+       insertadas, 1 de cada tipo, y una segunda ejecución devuelve 0 filas (idempotente).
+       El procedimiento devuelve su resultado al cliente (no puede ir dentro de INSERT ... EXEC porque usa uno
+       internamente); por eso las filas devueltas se cuentan con @@ROWCOUNT justo después del EXEC. */
+DECLARE @e INT = 0, @filas1 INT, @filas2 INT, @n_ins INT, @n_pres INT, @n_umb INT, @n_total INT;
+PRINT N'-- Filas devueltas por sp_calcular_alertas_todos (comprobación 15):';
+BEGIN TRANSACTION;
+    DELETE FROM dbo.Alerta WHERE periodo = '2026-08';
+    EXEC dbo.sp_calcular_alertas_todos @periodo = '2026-08';
+    SET @filas1 = @@ROWCOUNT;
+    SELECT @n_ins = COUNT(*),
+           @n_pres = SUM(CASE WHEN establecimiento_id = 1 AND tipo = 'PRESUPUESTO' THEN 1 ELSE 0 END),
+           @n_umb  = SUM(CASE WHEN establecimiento_id = 2 AND tipo = 'UMBRAL' THEN 1 ELSE 0 END)
+    FROM dbo.Alerta WHERE periodo = '2026-08';
+    EXEC dbo.sp_calcular_alertas_todos @periodo = '2026-08';
+    SET @filas2 = @@ROWCOUNT;
+ROLLBACK TRANSACTION;
+SET @n_total = (SELECT COUNT(*) FROM dbo.Alerta);
+
+INSERT #r (caso, esperado, obtenido) VALUES (N'15a sp_calcular_alertas_todos 2026-08: filas devueltas', N'2', CAST(@filas1 AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'15b Alertas insertadas en 2026-08', N'2', CAST(@n_ins AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'15c Casa Central PRESUPUESTO y Sucursal Norte UMBRAL (1 + 1)', N'1 / 1', CAST(@n_pres AS NVARCHAR(30)) + N' / ' + CAST(@n_umb AS NVARCHAR(30)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'15d Segunda ejecución: filas devueltas (idempotente)', N'0', CAST(@filas2 AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'15e Tras ROLLBACK el total de alertas vuelve a 4', N'4', CAST(@n_total AS NVARCHAR(60)));
+
+-- 15f. Período inválido -> 50010
+SET @e = 0;
+BEGIN TRY EXEC dbo.sp_calcular_alertas_todos @periodo = '2026-13'; END TRY BEGIN CATCH SET @e = ERROR_NUMBER(); END CATCH
+INSERT #r (caso, esperado, obtenido) VALUES (N'15f sp_calcular_alertas_todos con período inválido -> error 50010', N'50010', CAST(@e AS NVARCHAR(60)));
 GO
 
 /* Resultado */

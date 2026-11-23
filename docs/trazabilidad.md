@@ -6,7 +6,7 @@ Relaciona cada requisito funcional (CLAUDE.md §4.1) con los objetos de base de 
 
 Los nombres, parámetros y columnas de vistas, funciones y procedimientos son contrato y están definidos en `docs/decisiones/ADR-003-calculos-y-contratos-bd.md`.
 
-Última actualización: 2026-11-18 (verificación del despliegue).
+Última actualización: 2026-11-23 (objetos de base de datos adicionales y nuevos conteos).
 
 ---
 
@@ -73,6 +73,31 @@ Los catorce casos obligatorios (CP-01 a CP-14), documentados y ejecutados en `do
 | 2026-11-17 | Preparación del despliegue (ADR-005) | `pytest tests` re-ejecutado por el orquestador (incluye `tests/api/test_sesion.py`); revisión de `seguridad.py`, `Dockerfile`, `render.yaml`, `.dockerignore`; SHA-256 de Chart.js local; búsqueda de secretos | 63 passed; sin secretos en el repositorio. Imagen Docker y conexión a Azure SQL **no verificadas** (sin Docker ni cuenta de Azure) |
 | 2026-11-18 | Despliegue `https://gastos-energeticos.onrender.com/` | Comprobación sin sesión: salud, 401 en `/api/*`, credenciales erróneas 401, encabezados de seguridad, hash de Chart.js; base de Azure pausada: primera consulta 503 y siguiente 200. Se agregan reintentos de conexión y 503 `bd_no_disponible` (ADR-005); `pytest tests`: 66 pruebas | Correcto; flujo con sesión iniciada no verificado por el orquestador (lo comprueba el equipo) |
 | 2026-11-18 | Cierre: `db/01` a `db/06` dos veces seguidas desde cero; `scripts/verificar_bd.sql`; `pytest tests -q` (también en un entorno Python nuevo desde `requirements.txt`); recorrido manual por API e interfaz (registro de comercio, establecimiento, medidor y dos lecturas con consumo de 350 kWh; lectura decreciente 409; factura repetida rechazada; alerta PRESUPUESTO generada y no duplicada; CSV con `;`; 9 pantallas sin errores) | Verificado por el orquestador | Scripts sin error en ambas pasadas; 46 comprobaciones, 0 fallas; 70 pruebas aprobadas; recorrido correcto |
+| 2026-11-23 | `db/01` a `db/07` dos veces seguidas desde cero; `scripts/verificar_bd.sql`; `pytest tests -q` | Verificado por el orquestador | Scripts sin error en ambas pasadas; 74 comprobaciones, 0 fallas (antes 46); 71 pruebas aprobadas (antes 70) |
+| 2026-11-23 | Verificación antibot del inicio de sesión (ADR-005, adenda) | `pytest tests -q` por el orquestador; revisión en el navegador (código incorrecto: mensaje, campo vacío e imagen nueva; también a 375 px) | 84 pruebas aprobadas (antes 71; 13 nuevas en `tests/api/test_sesion.py`); ingreso con código correcto pendiente de verificación manual (CP-15 parcial) |
+| 2026-11-23 | `scripts/backup_bd.sql` y `scripts/restaurar_bd.sql` | Backup, restauración y verificación posterior | Sin fallas |
+
+### 3.0 Verificación antibot del inicio de sesión (2026-11-23)
+
+No corresponde a un RF: protege el acceso de la versión publicada (ADR-005, adenda del 2026-11-23).
+
+| Elemento | Archivo | Prueba |
+|---|---|---|
+| Generación del código y del SVG, HMAC con vencimiento y un solo uso | `app/backend/captcha.py` | `tests/api/test_sesion.py` (13 pruebas nuevas) |
+| `GET /api/sesion/desafio`, campos `captcha` y `sitio_web`, errores `captcha_invalido` y `verificacion_fallida` | `app/backend/seguridad.py`; contrato en `docs/decisiones/ADR-004-contrato-api.md` | `tests/api/test_sesion.py`; CP-15 (manual, parcial) |
+| Imagen, botón "Otro código" y campo del código en la pantalla de ingreso | `app/frontend/` | CP-15 (manual, parcial) |
+
+### 3.1 Objetos de base de datos adicionales (2026-11-23)
+
+No corresponden a un RF nuevo: cubren los contenidos de base de datos exigidos por la cátedra (ver `docs/documento_tecnico.md` §5.5 a §5.7).
+
+| Objeto | Archivo | Prueba |
+|---|---|---|
+| `dbo.fn_resumen_mensual` (función con valor de tabla en línea) | `db/05_procedures.sql` | `scripts/verificar_bd.sql`, caso 12 |
+| Esquema `auditoria` y tabla `auditoria.FacturaCambio` | `db/07_auditoria.sql` | `scripts/verificar_bd.sql`, caso 13 |
+| Trigger `dbo.tr_Factura_auditoria` (`AFTER UPDATE, DELETE`) | `db/07_auditoria.sql` | `scripts/verificar_bd.sql`, caso 14; `tests/api`, `test_auditoria_factura` |
+| `dbo.sp_calcular_alertas_todos` (cursor `LOCAL FAST_FORWARD`) | `db/05_procedures.sql` | `scripts/verificar_bd.sql`, caso 15 |
+| Backup y restauración | `scripts/backup_bd.sql`, `scripts/restaurar_bd.sql` | Ejecución verificada por el orquestador el 2026-11-23 |
 
 ---
 

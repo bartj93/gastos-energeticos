@@ -67,6 +67,21 @@
         <label for="login-clave">Contraseña</label>
         <input type="password" id="login-clave" name="clave" autocomplete="current-password" required>
       </div>
+      <div class="campo campo-captcha">
+        <span id="captcha-etiqueta" class="etiqueta">Verificación</span>
+        <div class="captcha-fila">
+          <img id="captcha-imagen" class="captcha-imagen" width="200" height="70" alt="Código de verificación de 5 dígitos">
+          <button type="button" id="captcha-otro" class="secundario">Otro código</button>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="login-captcha">Código de verificación</label>
+        <input type="text" id="login-captcha" name="captcha" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]*" required>
+      </div>
+      <div class="campo-trampa" aria-hidden="true">
+        <label for="login-sitio-web">Sitio web</label>
+        <input type="text" id="login-sitio-web" name="sitio_web" tabindex="-1" autocomplete="off">
+      </div>
       <div class="acciones"><button type="submit" id="login-enviar">Ingresar</button></div>
     </form>
   </section>

@@ -61,3 +61,5 @@ Versión actualizada al 2026-11-18. Compara `formulario_actualizado.md` con `for
 - Cédula de identidad (C.I.) de los cinco estudiantes.
 - Número de matrícula de los cinco estudiantes.
 - Logo de UNIDA / Facultad de Ingeniería para la portada de la presentación.
+
+Nota del 2026-11-23: las cifras de este registro (46 comprobaciones, 70 pruebas) corresponden al 2026-11-18. Al 2026-11-23 son 74 comprobaciones de base de datos y 84 pruebas automatizadas (71 antes de agregar la verificación antibot del inicio de sesión), con scripts `db/01` a `db/07`; los casos documentados son 15 (14 aprobados y CP-15 parcial) (ver `docs/trazabilidad.md` §3).

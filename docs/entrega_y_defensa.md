@@ -1,15 +1,17 @@
 # Entrega y defensa: lista de control
 
-Versión del 2026-11-18. Complementa `docs/formulario_proyecto/guion_presentacion.md` (contenido de las diapositivas) con lo práctico: qué verificar antes de entregar, cómo hacer la demostración y qué hacer si algo falla.
+Versión del 2026-11-23 (el estado verificado se actualizó ese día; el recorrido de la demostración se verificó el 2026-11-18). Complementa `docs/formulario_proyecto/guion_presentacion.md` (contenido de las diapositivas) con lo práctico: qué verificar antes de entregar, cómo hacer la demostración y qué hacer si algo falla.
 
-## 1. Estado verificado el 2026-11-18
+## 1. Estado verificado el 2026-11-23
 
 | Verificación | Resultado |
 |---|---|
-| Scripts `db/01` a `db/06` desde cero, dos veces seguidas | Sin errores |
-| `scripts/verificar_bd.sql` | 46 comprobaciones, 0 fallas |
-| `pytest tests -q` | 70 pruebas aprobadas |
-| Las mismas pruebas en un entorno Python nuevo (instalado desde `requirements.txt`) | 70 aprobadas |
+| Scripts `db/01` a `db/07` desde cero, dos veces seguidas | Sin errores |
+| `scripts/verificar_bd.sql` | 74 comprobaciones, 0 fallas |
+| `pytest tests -q` | 84 pruebas aprobadas (13 nuevas del antibot) |
+| Verificación antibot del inicio de sesión (código de 5 dígitos) | Código incorrecto: mensaje, campo vacío e imagen nueva, verificado en el navegador, también a 375 px; ingreso con código correcto cubierto por pruebas automáticas, sin verificar a mano |
+| Backup (`scripts/backup_bd.sql`), restauración (`scripts/restaurar_bd.sql`) y verificación posterior | Probados sin fallas |
+| Las mismas pruebas en un entorno Python nuevo (instalado desde `requirements.txt`) | 70 aprobadas (verificación del 2026-11-18, antes de agregar `test_auditoria_factura` y las pruebas del antibot) |
 | Recorrido completo: registrar → calcular → alerta → CSV | Correcto (lectura decreciente y factura repetida rechazadas; alerta no duplicada al recalcular) |
 | Credenciales o datos personales en el repositorio | No se encontraron |
 
@@ -18,6 +20,7 @@ Versión del 2026-11-18. Complementa `docs/formulario_proyecto/guion_presentacio
 - [ ] Pasar `docs/formulario_proyecto/formulario_actualizado.md` al Word oficial y completar ahí C.I. y matrículas (nunca en el repositorio).
 - [ ] Resolver las decisiones del formulario listadas en `docs/formulario_proyecto/cambios_respecto_original.md` (entregable, líder, tutor, beneficiarios indirectos, casilla de continuidad).
 - [ ] Tomar las capturas de pantalla del manual (`docs/manual_usuario.md`, marcadores `[Captura sugerida: ...]`) y guardarlas con fecha en `docs/evidencias/`.
+- [ ] Probar un ingreso completo con código de verificación correcto en la versión publicada (CP-15 queda parcial hasta entonces).
 - [ ] Abrir un CSV exportado en Excel o LibreOffice (pendiente de CP-09) y guardar la captura.
 - [ ] Armar las diapositivas a partir de `docs/formulario_proyecto/guion_presentacion.md` e incorporar el logo de UNIDA.
 - [ ] Decidir si la carpeta `docs/design_handoff_identidad_visual/` (referencia del diseño visual) forma parte de la entrega.
@@ -64,12 +67,24 @@ Al final, recargar los datos de demostración (`db/06_seed_demo.sql`) si se va a
 |---|---|---|
 | Modelo de datos | ¿Por qué el consumo no se guarda? ¿Cómo se evita una lectura decreciente si un `CHECK` no compara filas? ¿Por qué `DECIMAL(14,0)` para importes? | William Ortola |
 | Procedimientos y vistas | ¿Cómo se calcula el consumo con reinicio? ¿Cómo se evita duplicar alertas? ¿Qué presupuesto se usa si no hay uno para el mes? | William Ortola |
+| Objetos avanzados de base de datos | ¿Para qué sirve el trigger? ¿Por qué no incluye `INSERT`? ¿Dónde hay un cursor? ¿Qué devuelve la función de tabla? ¿Para qué el esquema `auditoria`? ¿Cómo se hace backup y restauración? | William Ortola |
 | Interfaz y reportes | ¿Cómo se generan los gráficos? ¿Funciona en el celular? ¿Cómo se exporta el CSV? | Víctor Rodas |
-| Backend y pruebas | ¿Cómo se conecta la aplicación con SQL Server? ¿Qué cubren las 70 pruebas? ¿Cómo se manejan los errores de la base? | Facundo Mármol |
+| Backend y pruebas | ¿Cómo se conecta la aplicación con SQL Server? ¿Qué cubren las 84 pruebas? ¿Cómo funciona el antibot? ¿Cómo se manejan los errores de la base? | Facundo Mármol |
 | Validación | ¿Hablaron con comercios? | Isaías Rojas |
 | Alcance y gestión | ¿Qué quedó fuera y por qué? ¿Cómo se organizó el trabajo? | Gabriel López |
 
 Respuesta sobre la validación (no esquivarla): la consulta a 5 a 10 comercios no se realizó por falta de tiempo dentro del plazo; el instrumento está preparado y el motivo está documentado en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`. Por eso el problema se presenta como hipótesis y no se afirma que los comercios lo tengan ni que la herramienta les sea útil.
+
+Respuesta corta sobre el antibot (Facundo Mármol): al iniciar sesión en la versión publicada se pide un código de 5 dígitos que el servidor dibuja como imagen SVG con trazos deformados y ruido, sin servicios externos. El servidor guarda solo un HMAC del código, que vence a los 5 minutos y sirve una sola vez; además hay un campo trampa oculto y un límite de 5 intentos fallidos por minuto por IP. Límites que se declaran: frena automatizaciones simples, no programas de reconocimiento de imágenes dedicados; no tiene alternativa para personas con baja visión; el pedido de imágenes no tiene límite por IP. Detalle en ADR-004 y en la adenda de ADR-005.
+
+Respuestas cortas sobre los objetos avanzados de base de datos (William Ortola):
+
+- **Trigger:** `tr_Factura_auditoria` se dispara `AFTER UPDATE, DELETE` sobre `Factura` y guarda en `auditoria.FacturaCambio` los valores anteriores y nuevos, el usuario y la fecha. Registra también un `UPDATE` que no cambie valores.
+- **Por qué no `INSERT`:** el backend inserta facturas con `OUTPUT inserted.id` sin `INTO`, y SQL Server no lo admite si existe un trigger de `INSERT` en la tabla.
+- **Cursor:** `sp_calcular_alertas_todos(@periodo)` recorre con un cursor `LOCAL FAST_FORWARD` los establecimientos activos y ejecuta `sp_calcular_alertas` para cada uno; la API no lo usa. También hay un cursor en `db/06_seed_demo.sql`.
+- **Función de tabla:** `fn_resumen_mensual(@establecimiento_id, @desde, @hasta)` devuelve por período el gasto, la cantidad de facturas, el consumo, el presupuesto vigente y si lo supera. Ejemplo con datos ficticios: Casa Central 2026-08, gasto 1.300.000 contra presupuesto 1.200.000.
+- **Esquemas:** `dbo` contiene los datos del sistema y `auditoria` el historial de cambios, separado de los datos de negocio.
+- **Backup:** `scripts/backup_bd.sql` genera un `.bak` con `COPY_ONLY` y `CHECKSUM` y lo verifica; `scripts/restaurar_bd.sql` reemplaza la base desde un `.bak` indicado en la variable `ARCHIVO`. No aplica a Azure SQL Database, que tiene respaldo automático.
 
 ## 7. Lo que no se debe decir en la defensa
 

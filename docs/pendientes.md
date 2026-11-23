@@ -68,7 +68,7 @@ Registro de temas abiertos. Cualquier agente puede agregar entradas; solo el orq
 
 ## Cierre (doc-agent, 2026-11-18)
 
-Actualizado a los hechos verificados por el orquestador el 2026-11-18 (70 pruebas aprobadas, 46 comprobaciones de base, scripts dos veces seguidas sin error, Chart.js local, inicio de sesión simple, validación no realizada):
+Actualizado (cifras al 2026-11-18; las vigentes al 2026-11-23 son 84 pruebas y 74 comprobaciones, ver las notas finales) a los hechos verificados por el orquestador el 2026-11-18 (70 pruebas aprobadas, 46 comprobaciones de base, scripts dos veces seguidas sin error, Chart.js local, inicio de sesión simple, validación no realizada):
 
 - Actualizados: `docs/formulario_proyecto/formulario_actualizado.md` (secciones I, III, 4.2, V, VII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII), `cambios_respecto_original.md` (decisiones 6 y 8 resueltas), `guion_presentacion.md`, `docs/documento_tecnico.md` (arquitectura, pruebas, seguridad, limitaciones), `docs/manual_usuario.md` (internet y sesión), `docs/evidencias/README.md`, `docs/trazabilidad.md` (fila de verificación del 2026-11-18), `docs/pruebas/casos_de_prueba.md` (notas sobre CDN) y `db/diagrama_er.md` (se agregaron índices y clave única compuesta de Medidor; tablas, columnas y relaciones ya coincidían con `db/02` y `db/03`).
 - Sin hallazgos §10 de fondo (ahorros, "primera herramienta", estadísticas, datos personales, emojis). No existe `README.md` en la raíz aunque CLAUDE.md §11 lo prevé.
@@ -79,3 +79,17 @@ Actualizado a los hechos verificados por el orquestador el 2026-11-18 (70 prueba
   - [ ] Revisar el manual con una persona no técnica; armar las diapositivas.
   - [ ] Mantener la validación declarada como no realizada; el último punto de CLAUDE.md §13 queda satisfecho solo por el motivo documentado.
   - [ ] Verificación real de Docker y Azure SQL, y flujo con sesión iniciada en la versión publicada.
+
+## Objetos de base de datos adicionales (doc-agent, 2026-11-23)
+
+- Agregados: función con valor de tabla `fn_resumen_mensual`, procedimiento `sp_calcular_alertas_todos` (cursor), esquema `auditoria` con la tabla `FacturaCambio`, trigger `tr_Factura_auditoria`, y scripts `backup_bd.sql` y `restaurar_bd.sql`. Conteos verificados: `db/01` a `db/07` sin error dos veces seguidas, 74 comprobaciones de base (0 fallas) y 71 pruebas aprobadas en ese momento (84 tras agregar el antibot, ver la nota siguiente).
+- Queda abierto: el trigger registra también un `UPDATE` aunque no cambien los valores y no cubre `INSERT` (por el `OUTPUT` sin `INTO` del backend); `fn_resumen_mensual` y `sp_calcular_alertas_todos` no los usa la API (se ejecutan desde la base); backup y restauración no aplican a Azure SQL Database.
+
+## Verificación antibot del inicio de sesión (doc-agent, 2026-11-23)
+
+- Agregado: código de 5 dígitos dibujado como imagen SVG, campo trampa y límite compartido de intentos (ADR-004 y adenda de ADR-005). Verificado: 84 pruebas aprobadas (13 nuevas) y revisión en el navegador, también a 375 px.
+- Queda abierto (límites, no ocultos):
+  - [ ] Es una barrera contra automatizaciones simples, no contra programas de reconocimiento de imágenes dedicados.
+  - [ ] Sin alternativa para personas con baja visión (audio o pregunta de texto).
+  - [ ] El pedido de desafíos (`GET /api/sesion/desafio`) no tiene límite por IP.
+  - [ ] Probar un ingreso completo con código correcto en la versión publicada (CP-15 queda parcial hasta entonces).

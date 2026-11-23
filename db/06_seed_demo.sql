@@ -42,6 +42,12 @@ DELETE FROM dbo.Medidor;
 DELETE FROM dbo.Establecimiento;
 DELETE FROM dbo.Comercio;
 
+-- Auditoría (db/07_auditoria.sql): el DELETE de Factura dispara el trigger; se vacía la
+-- tabla y se reinicia su identidad para que la demostración parta con la auditoría vacía.
+-- EXEC dinámico: en la primera creación la tabla aún no existe y el script debe compilar.
+IF OBJECT_ID(N'auditoria.FacturaCambio') IS NOT NULL
+    EXEC (N'TRUNCATE TABLE auditoria.FacturaCambio');
+
 -- Reinicio de identidades: en una tabla nunca usada, RESEED 0 haría que el primer
 -- id fuera 0; por eso se usa 1 si la tabla no tiene ningún valor de identidad generado.
 DECLARE @t NVARCHAR(300), @sql NVARCHAR(400), @semilla INT;

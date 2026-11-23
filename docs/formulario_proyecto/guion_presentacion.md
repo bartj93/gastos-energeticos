@@ -77,11 +77,11 @@ Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir qu
 - ODS 7: seguimiento del consumo y uso eficiente de la energía. ODS 9: solución digital basada en datos.
 - Impacto esperado: facilitar el registro, mejorar la comparación y ayudar a detectar aumentos de gasto.
 - Sin garantías: no promete reducir consumo ni facturas.
-- Resultados técnicos: 14 de 14 casos de prueba aprobados; 70 pruebas automatizadas aprobadas; 46 comprobaciones de base de datos.
+- Resultados técnicos: 14 de 15 casos de prueba aprobados (CP-15, de inicio de sesión, parcial); 84 pruebas automatizadas aprobadas; 74 comprobaciones de base de datos.
 
 **Nota para el orador:** no decir que es la primera herramienta. El ahorro depende de las decisiones de cada comercio. La validación con comercios no se realizó (tiempo insuficiente) y queda como etapa posterior.
 
-**Visual sugerido:** iconos de ODS 7 y ODS 9; tabla breve "Verificado / No realizado" (verificado: base, aplicación, 14 casos, 70 pruebas automatizadas; no realizado: validación con comercios, revisión de soluciones existentes; pendiente de verificar: apertura del CSV en hoja de cálculo).
+**Visual sugerido:** iconos de ODS 7 y ODS 9; tabla breve "Verificado / No realizado" (verificado: base, aplicación, 14 casos, 84 pruebas automatizadas; no realizado: validación con comercios, revisión de soluciones existentes; pendiente de verificar: apertura del CSV en hoja de cálculo).
 
 ---
 
@@ -113,13 +113,13 @@ Preparación: cargar `db/06_seed_demo.sql` y abrir el Tablero. Detalle completo 
 6. **ODS:** ODS 7 (principal) y ODS 9 (complementaria).
 7. **A cuántas personas:** sin cifra confirmada; no se realizó la validación con comercios.
 8. **Impacto:** facilitar registro y comparación; no se garantiza reducción de consumo ni de facturas.
-9. **Medición:** 14 casos aprobados, 46 comprobaciones de base de datos, 70 pruebas automatizadas; opiniones de usuarios no medidas.
+9. **Medición:** 14 de 15 casos aprobados (uno parcial), 74 comprobaciones de base de datos, 84 pruebas automatizadas; opiniones de usuarios no medidas.
 10. **Viabilidad y continuidad:** viable con herramientas gratuitas; futuro: usuarios por comercio, desactivar medidores, control de tarifas, y la validación con comercios.
 
 ---
 
 ## Cierre sugerido
 
-- Verificado: base de datos, aplicación y 14 casos de prueba.
+- Verificado: base de datos, aplicación y 14 casos de prueba (el caso 15, de inicio de sesión, está parcial).
 - No realizado: consulta a comercios (motivo: tiempo insuficiente) y revisión de soluciones existentes.
 - Etapa posterior posible: aplicar el instrumento preparado en `docs/evidencias/instrumento/`.

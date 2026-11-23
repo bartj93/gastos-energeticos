@@ -185,6 +185,7 @@ db/03_constraints_indexes.sql
 db/04_views.sql             (vistas de consumo y gasto mensual)
 db/05_procedures.sql        (cálculo de consumo, comparación, alertas)
 db/06_seed_demo.sql         (datos de demostración ficticios, marcados como tales)
+db/07_auditoria.sql         (esquema auditoria, tabla FacturaCambio y trigger tr_Factura_auditoria)
 db/diagrama_er.md           (diagrama Mermaid o imagen exportada)
 ```
 
@@ -225,6 +226,10 @@ app/backend/.venv/Scripts/python -m pytest "tests/api/test_api.py::test_reporte_
 ```
 
 Verificación de la base (después de los scripts `db/0*.sql`): `sqlcmd -S localhost -E -b -f 65001 -i scripts/verificar_bd.sql`.
+
+Respaldo y restauración (solo SQL Server local; los `.bak` quedan en la carpeta de respaldos de la instancia, fuera del repositorio): `sqlcmd -S localhost -E -b -f 65001 -i scripts/backup_bd.sql`. Para restaurar, la ruta del `.bak` va en la variable de entorno `ARCHIVO` y se ejecuta `scripts/restaurar_bd.sql` (reemplaza la base; detalle en la cabecera del script).
+
+Objetos exigidos por la cátedra en la base: estructuras de control, procedimientos, transacciones, funciones escalares y de tabla (`fn_resumen_mensual`), vistas, esquemas (`dbo`, `auditoria`), trigger (`tr_Factura_auditoria`), cursor (`sp_calcular_alertas_todos`) y backup. No quitar ninguno.
 
 Publicación en internet (Render + Azure SQL, inicio de sesión simple): ver `docs/decisiones/ADR-005-despliegue.md` y la guía `docs/despliegue.md`. En local, el inicio de sesión está desactivado si `app/backend/.env` no define `APP_USUARIO`; las pruebas lo desactivan con `create_app({"LOGIN_REQUERIDO": "0"})`, salvo `tests/api/test_sesion.py`. Todas las pruebas: `app/backend/.venv/Scripts/python -m pytest tests -q`.
 

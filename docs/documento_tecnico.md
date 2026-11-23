@@ -100,6 +100,7 @@ erDiagram
     Medidor |o--o{ Factura : "asociada a (opcional)"
     Establecimiento ||--o{ Presupuesto : "define"
     Establecimiento ||--o{ Alerta : "genera"
+    Factura ||..o{ FacturaCambio : "historial (relación lógica, sin FK)"
 
     Comercio {
         int id PK
@@ -154,6 +155,21 @@ erDiagram
         nvarchar mensaje "NULL"
         datetime2 generada_en
     }
+    FacturaCambio {
+        int id PK "esquema auditoria"
+        varchar accion "UPDATE o DELETE"
+        int factura_id "sin FK"
+        int establecimiento_id
+        varchar numero
+        char periodo_anterior
+        char periodo_nuevo
+        decimal importe_anterior
+        decimal importe_nuevo
+        decimal kwh_anterior
+        decimal kwh_nuevo
+        nvarchar usuario "SUSER_SNAME()"
+        datetime2 fecha "SYSDATETIME()"
+    }
 ```
 
 ### 3.2 Tablas
@@ -167,6 +183,7 @@ erDiagram
 | `Factura` | Factura eléctrica de un establecimiento. | `establecimiento_id`, `medidor_id` (opcional), `numero`, `periodo`, `fecha_emision`, `importe` (`DECIMAL(14,0)`), `kwh_facturados` (opcional). |
 | `Presupuesto` | Presupuesto de un establecimiento para un período; prevalece sobre el valor por defecto. | `establecimiento_id`, `periodo`, `monto`. |
 | `Alerta` | Alerta generada por `sp_calcular_alertas`. | `establecimiento_id`, `periodo`, `tipo` (`PRESUPUESTO` o `UMBRAL`), `mensaje`, `generada_en` (por defecto `SYSDATETIME()`). |
+| `auditoria.FacturaCambio` | Historial de modificaciones y eliminaciones de facturas, en el esquema `auditoria`; lo llena el trigger `tr_Factura_auditoria`. Relación lógica con `Factura`, sin clave foránea. | Ver §5.5. |
 
 ### 3.3 Restricciones con nombre (`db/02_tables.sql`)
 
@@ -257,7 +274,7 @@ Se evalúan solo establecimientos activos, con comparación estricta (`>`):
 
 ## 5. Objetos de base de datos
 
-Fuente: `db/04_views.sql`, `db/05_procedures.sql` y ADR-003. Ninguna vista usa `WITH SCHEMABINDING`. Los scripts son repetibles (`CREATE OR ALTER`; `02_tables.sql` y `06_seed_demo.sql` borran y recrean datos).
+Fuente: `db/04_views.sql`, `db/05_procedures.sql`, `db/07_auditoria.sql` y ADR-003. Ninguna vista usa `WITH SCHEMABINDING`. Los scripts son repetibles (`CREATE OR ALTER`; `02_tables.sql` y `06_seed_demo.sql` borran y recrean datos).
 
 ### 5.1 Vistas
 
@@ -300,6 +317,53 @@ Se lanzan con `THROW` desde los procedimientos, con mensaje en español.
 | 50010 | procedimientos que reciben período | Período con formato inválido | El período debe tener el formato AAAA-MM (por ejemplo, 2026-06). |
 | 50011 | `sp_comparar_*`, `sp_calcular_alertas`, `sp_reporte_consolidado` | Establecimiento o comercio inexistente | El establecimiento indicado no existe. / El comercio indicado no existe. |
 | 50012 | `sp_reporte_consolidado` | `@desde` mayor que `@hasta` | El período inicial no puede ser posterior al período final. |
+
+### 5.5 Función con valor de tabla, cursor, esquemas y trigger (actualización del 2026-11-23)
+
+Se agregaron los siguientes objetos para cubrir los contenidos de base de datos exigidos por la cátedra:
+
+| Objeto | Archivo | Descripción |
+|---|---|---|
+| `dbo.fn_resumen_mensual(@establecimiento_id, @desde = NULL, @hasta = NULL)` | `db/05_procedures.sql` | Función con valor de tabla en línea. Devuelve por período: `periodo`, `gasto_total`, `cantidad_facturas`, `consumo_kwh`, `presupuesto_vigente` y `supera_presupuesto`. Ejemplo con datos ficticios: Casa Central 2026-08 tiene gasto 1.300.000, presupuesto 1.200.000 y `supera_presupuesto` 1; 2026-07 tiene 1.100.000 y 0. La API no la usa: se consulta desde la base. |
+| `dbo.sp_calcular_alertas_todos(@periodo)` | `db/05_procedures.sql` | Recorre con un cursor `LOCAL FAST_FORWARD` los establecimientos activos y ejecuta `sp_calcular_alertas` para cada uno. La API no lo usa: es para ejecución desde la base. |
+| Esquema `auditoria` | `db/07_auditoria.sql` | Separa los objetos de auditoría de los datos del sistema, que están en `dbo`. |
+| `auditoria.FacturaCambio` | `db/07_auditoria.sql` | Historial de cambios de facturas: `id`, `accion` (`UPDATE` o `DELETE`), `factura_id`, `establecimiento_id`, `numero`, `periodo_anterior`, `periodo_nuevo`, `importe_anterior`, `importe_nuevo`, `kwh_anterior`, `kwh_nuevo`, `usuario` (por defecto `SUSER_SNAME()`) y `fecha` (por defecto `SYSDATETIME()`). No tiene clave foránea a `Factura`, para conservar el historial de las facturas eliminadas. |
+| `dbo.tr_Factura_auditoria` | `db/07_auditoria.sql` | Trigger `AFTER UPDATE, DELETE` sobre `dbo.Factura`. Se limita a esas acciones porque el backend inserta con `OUTPUT inserted.id` sin `INTO`, que SQL Server no admite cuando existe un trigger de `INSERT`. |
+
+Observaciones: el trigger registra también un `UPDATE` aunque los valores no cambien. `db/02_tables.sql` recrea `Factura` (lo que elimina el trigger), por eso `db/07_auditoria.sql` se ejecuta después y lo vuelve a crear. `db/06_seed_demo.sql` vacía también `auditoria.FacturaCambio`.
+
+### 5.6 Requisitos del docente y objetos que los cubren
+
+| Requisito del docente | Objeto | Archivo |
+|---|---|---|
+| Estructuras de control | `IF/ELSE`, `CASE`, `WHILE` y `TRY/CATCH` | `db/04_views.sql`, `db/05_procedures.sql`, `db/06_seed_demo.sql`, `db/07_auditoria.sql`, `scripts/backup_bd.sql` |
+| Procedimientos almacenados (6) | `sp_registrar_lectura`, `sp_comparar_periodos`, `sp_comparar_sucursales`, `sp_calcular_alertas`, `sp_reporte_consolidado`, `sp_calcular_alertas_todos` | `db/05_procedures.sql` |
+| Transacciones | `BEGIN TRANSACTION`, `COMMIT` y `ROLLBACK` dentro de `TRY/CATCH` en `sp_registrar_lectura` y `sp_calcular_alertas` | `db/05_procedures.sql` |
+| Funciones escalares | `dbo.fn_periodo_anterior`, `dbo.fn_presupuesto_vigente` | `db/05_procedures.sql` |
+| Funciones con valor de tabla | `dbo.fn_resumen_mensual` (en línea) | `db/05_procedures.sql` |
+| Vistas (4) | `vw_consumo_lectura`, `vw_consumo_mensual`, `vw_gasto_mensual`, `vw_costo_estimado_mensual` | `db/04_views.sql` |
+| Esquemas | `dbo` (datos del sistema) y `auditoria` | `db/02_tables.sql`, `db/07_auditoria.sql` |
+| Triggers | `dbo.tr_Factura_auditoria` (`AFTER UPDATE, DELETE` sobre `Factura`) | `db/07_auditoria.sql` |
+| Backup | `BACKUP DATABASE ... COPY_ONLY, INIT, CHECKSUM` y `RESTORE VERIFYONLY`; restauración con `RESTORE ... WITH REPLACE` | `scripts/backup_bd.sql`, `scripts/restaurar_bd.sql` |
+| Cursores | Cursor `LOCAL FAST_FORWARD` en `sp_calcular_alertas_todos`; también hay un cursor en `db/06_seed_demo.sql` que reinicia identidades | `db/05_procedures.sql`, `db/06_seed_demo.sql` |
+
+### 5.7 Copia de seguridad y restauración
+
+Backup (SQL Server local con autenticación de Windows, desde la raíz del repositorio):
+
+```bash
+sqlcmd -S localhost -E -b -f 65001 -i scripts/backup_bd.sql
+```
+
+Genera `GastosEnergeticos_AAAAMMDD_HHMMSS.bak` con `COPY_ONLY` (no altera la cadena de respaldos de la instancia), `INIT` y `CHECKSUM`, y lo valida con `RESTORE VERIFYONLY`. Por defecto el destino es la carpeta de respaldos de la instancia; para otra carpeta se edita la línea `:setvar CARPETA` del script. Los `.bak` quedan fuera del repositorio y no se agregan a git.
+
+Restauración (reemplaza la base actual: lo registrado después del respaldo se pierde). El archivo se indica con la variable de entorno `ARCHIVO`:
+
+```bash
+ARCHIVO='C:\ruta\GastosEnergeticos_AAAAMMDD_HHMMSS.bak' sqlcmd -S localhost -E -b -f 65001 -i scripts/restaurar_bd.sql
+```
+
+En PowerShell: `$env:ARCHIVO = 'C:\ruta\GastosEnergeticos_AAAAMMDD_HHMMSS.bak'` y luego el mismo `sqlcmd`. El archivo debe estar en una ruta que el servicio de SQL Server pueda leer. Backup, restauración y verificación posterior se probaron el 2026-11-23 sin fallas. No aplica a Azure SQL Database, donde el respaldo es automático del servicio.
 
 ---
 
@@ -388,6 +452,8 @@ Desde la raíz del proyecto, ejecutar los scripts en orden (debe correr sin erro
 for f in db/0*.sql; do sqlcmd -S localhost -E -b -f 65001 -i "$f" || break; done
 ```
 
+Los scripts son `db/01` a `db/07` (el 07 crea el esquema `auditoria` y el trigger).
+
 En Git Bash, `sqlcmd` debe recibir rutas relativas (`db/...`); con rutas absolutas del tipo `C:/...` falla con un error engañoso sobre `-E` y `-U/-P`.
 
 ### 8.3 Configurar e instalar el backend
@@ -424,11 +490,11 @@ Se aplican tres niveles. Los resultados que se citan son los registrados en `doc
 
 | Nivel | Ubicación | Contenido | Resultado registrado |
 |---|---|---|---|
-| Base de datos | `scripts/verificar_bd.sql` | 46 comprobaciones con valores esperados calculados a mano (consumo, reinicio, gasto mensual, costo estimado, alertas e idempotencia, códigos 50001 a 50004 y 50010 a 50012, comparaciones, funciones, reporte) | 46 PASA, 0 FALLA |
+| Base de datos | `scripts/verificar_bd.sql` | 74 comprobaciones con valores esperados calculados a mano (consumo, reinicio, gasto mensual, costo estimado, alertas e idempotencia, códigos 50001 a 50004 y 50010 a 50012, comparaciones, funciones, reporte, función con valor de tabla, esquema, trigger y cursor) | 74 comprobaciones, 0 fallas (2026-11-23; eran 46 el 2026-11-18) |
 | API | `tests/api/test_api.py` | 33 pruebas de integración contra la base real (CRUD, bajas lógicas, errores 400, 404 y 409, lecturas, facturas, presupuestos, análisis, alertas idempotentes, CSV, establecimiento inactivo) | 33 passed |
-| Casos de prueba | `tests/casos/test_casos.py` | 14 casos CP-01 a CP-14, con resultado esperado calculado a mano | 14 passed; 14 casos aprobados. En la verificación del 2026-11-18, `pytest tests -q` dio 70 pruebas aprobadas (también en un entorno Python nuevo instalado desde `requirements.txt`) |
+| Casos de prueba | `tests/casos/test_casos.py` | 14 casos CP-01 a CP-14, con resultado esperado calculado a mano | 14 passed; 14 casos automatizados aprobados. En la verificación del 2026-11-23, `pytest tests -q` dio 84 pruebas aprobadas (eran 70 el 2026-11-18; se agregaron `test_auditoria_factura` y 13 pruebas del antibot en `tests/api/test_sesion.py`; el 2026-11-18 se probó además en un entorno Python nuevo instalado desde `requirements.txt`) |
 
-Los catorce casos cubren: lectura duplicada (CP-01), lectura decreciente (CP-02), reinicio de medidor (CP-03), consumo entre lecturas (CP-04), total mensual de facturas (CP-05), presupuesto superado (CP-06), alerta no duplicada (CP-07), umbral de aumento (CP-08), exportación CSV (CP-09), factura con número repetido (CP-10), medidor sin establecimiento o con código duplicado (CP-11), establecimiento desactivado (CP-12), comparación entre sucursales (CP-13) y totales del gráfico (CP-14).
+Los catorce casos automatizados cubren: lectura duplicada (CP-01), lectura decreciente (CP-02), reinicio de medidor (CP-03), consumo entre lecturas (CP-04), total mensual de facturas (CP-05), presupuesto superado (CP-06), alerta no duplicada (CP-07), umbral de aumento (CP-08), exportación CSV (CP-09), factura con número repetido (CP-10), medidor sin establecimiento o con código duplicado (CP-11), establecimiento desactivado (CP-12), comparación entre sucursales (CP-13) y totales del gráfico (CP-14). Se agrega CP-15 (inicio de sesión con código de verificación), un caso manual: parcial, porque el rechazo con código incorrecto se verificó en el navegador y el ingreso con código correcto está cubierto por pruebas automáticas pero falta verificarlo manualmente en la versión publicada.
 
 Alcance y límites de lo verificado:
 
@@ -450,6 +516,8 @@ Alcance y límites de lo verificado:
 - **Datos de demostración:** `db/06_seed_demo.sql` contiene datos ficticios, rotulados como tales.
 - **Datos personales:** el repositorio no incluye cédulas ni matrículas de los integrantes.
 - **Inicio de sesión simple:** existe un único usuario de prueba compartido (`APP_USUARIO` y `APP_CLAVE_HASH`, con la contraseña guardada como hash y la sesión en cookie firmada); las rutas `/api/*` exigen sesión salvo `/api/salud` y las de sesión, y los intentos fallidos se limitan (ADR-005). En local queda desactivado si `.env` no define `APP_USUARIO`; el servidor local escucha en `127.0.0.1`.
+- **Verificación antibot del inicio de sesión (2026-11-23):** cuando el inicio de sesión está activo, `POST /api/sesion` exige un código de 5 dígitos que el servidor dibuja como imagen SVG (`app/backend/captcha.py`; `GET /api/sesion/desafio`). Cada dígito se dibuja con trazos (sin texto legible en la imagen) con giro, escala, desplazamiento y deformación aleatorios, más líneas y puntos de ruido; no usa servicios externos ni internet, por lo que es compatible con la política CSP. En la cookie de sesión solo se guarda un HMAC-SHA256 del código (clave `SECRET_KEY`) con un nonce y el vencimiento, nunca el código; vence a los 5 minutos y sirve una sola vez. Se suma un campo trampa oculto (`sitio_web`). Los fallos de captcha y de trampa cuentan para el límite de 5 intentos fallidos por minuto por IP. Contrato en ADR-004 y decisión en la adenda de ADR-005. Cobertura: 13 pruebas nuevas en `tests/api/test_sesion.py`.
+- **Límites del antibot:** es una barrera contra automatizaciones simples, no contra programas de reconocimiento de imágenes dedicados; no tiene alternativa para personas con baja visión (audio o pregunta de texto); el pedido de desafíos no tiene límite por IP.
 - **Limitación importante:** no hay usuarios por comercio, roles ni recuperación de contraseña; quien inicie sesión con el usuario de prueba puede ver y modificar todos los datos. La versión publicada (Render y Azure SQL Database, ADR-005 y `docs/despliegue.md`) es de prueba y no un sistema de producción.
 
 ---
@@ -484,7 +552,7 @@ Tomadas de `docs/pendientes.md`:
 | `db/diagrama_er.md` | Diagrama entidad-relación |
 | `scripts/verificar_bd.sql` | Verificación de la base |
 | `tests/api/`, `tests/casos/` | Pruebas automatizadas |
-| `docs/pruebas/casos_de_prueba.md` | Casos CP-01 a CP-14 con resultados |
+| `docs/pruebas/casos_de_prueba.md` | Casos CP-01 a CP-15 con resultados |
 | `docs/trazabilidad.md` | Matriz RF a implementación a pruebas y verificaciones realizadas |
 | `docs/pendientes.md` | Temas abiertos |
 | `docs/manual_usuario.md` | Manual básico de usuario |

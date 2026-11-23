@@ -1,8 +1,10 @@
-# Casos de prueba CP-01 a CP-14
+# Casos de prueba CP-01 a CP-15
 
 ## 1. Propósito y alcance
 
 Este documento registra los catorce casos de prueba obligatorios (CLAUDE.md §8.1 y `docs/trazabilidad.md` §2) del sistema de gestión y análisis de gastos energéticos para pequeños comercios. Cada caso indica la precondición, los pasos, los datos de entrada, el resultado esperado calculado a mano antes de ejecutar, el resultado obtenido al ejecutar sobre el sistema real y el estado.
+
+CP-15 se agregó el 2026-11-23 como caso manual adicional (inicio de sesión con código de verificación) y no forma parte de los catorce obligatorios.
 
 Los resultados esperados se obtuvieron con cuentas a mano a partir de los datos de `db/06_seed_demo.sql` y de las reglas de ADR-002, ADR-003 y ADR-004; no se copiaron de la salida del sistema.
 
@@ -73,8 +75,9 @@ Convención de los pasos manuales: `P` denota un `POST` JSON y `G` un `GET` cont
 | CP-12 | Establecimiento desactivado no admite registros y conserva historial | RF-01 | API y base de datos | Aprobado |
 | CP-13 | Comparación entre sucursales con variación absoluta y porcentual | RF-07 | API | Aprobado |
 | CP-14 | Totales del gráfico de gasto coinciden con `vw_gasto_mensual` | RF-10 | Interfaz | Aprobado |
+| CP-15 | Inicio de sesión con código de verificación | Seguridad (ADR-005) | Interfaz y API | Parcial (rechazo verificado; ingreso con código correcto pendiente de verificación manual) |
 
-Resultado de la ejecución automatizada de la sesión: `pytest tests/casos -q` da 14 passed; `pytest tests/api -q` da 33 passed.
+Resultado de la ejecución automatizada de la sesión: `pytest tests/casos -q` da 14 passed; `pytest tests/api -q` da 33 passed. Recuento: 15 casos documentados; 14 aprobados y 1 (CP-15) parcial.
 
 Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del seed, por lo que algunas validan sus conteos de forma relativa o limitan el rango de períodos; los pasos manuales de este documento se ejecutaron sobre el seed recién recargado.
 
@@ -308,6 +311,23 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
 - **Estado:** Aprobado.
 - **Evidencia:** lectura del objeto Chart.js en el navegador integrado (2026-11-17); prueba automatizada `test_cp14_totales_del_grafico_coinciden_con_la_vista` (API frente a la vista y a la suma manual). La captura de pantalla no se guardó en `docs/evidencias/`.
 
+### CP-15: Inicio de sesión con código de verificación
+
+- **ID:** CP-15
+- **Requisito:** seguridad del acceso (ADR-005, adenda 2026-11-23; ADR-004, `GET /api/sesion/desafio`). No corresponde a un RF.
+- **Tipo:** manual (interfaz y API).
+- **Precondición:** inicio de sesión activo (versión publicada, o ejecución local con `APP_USUARIO`, `APP_CLAVE_HASH`, `SECRET_KEY` y `LOGIN_REQUERIDO=1` definidos en la terminal); usuario y contraseña de prueba conocidos.
+- **Pasos:**
+  1. Abrir la aplicación y comprobar que la pantalla de ingreso muestra usuario, contraseña, una imagen con cinco dígitos, el botón "Otro código" y el campo "Código de verificación".
+  2. Escribir usuario y contraseña correctos y un código incorrecto; presionar ingresar.
+  3. Presionar "Otro código" y comprobar que la imagen cambia.
+  4. Escribir usuario y contraseña correctos y los cinco dígitos que muestra la imagen vigente; presionar ingresar.
+- **Datos de entrada:** credenciales de prueba; códigos leídos de la imagen.
+- **Resultado esperado:** en el paso 2, mensaje de error del código de verificación, campo del código vacío e imagen nueva, sin iniciar sesión. En el paso 3, una imagen distinta. En el paso 4, ingreso correcto a la aplicación. Si el código se deja más de 5 minutos o se reutiliza, el sistema lo rechaza.
+- **Resultado obtenido:** Código incorrecto: mensaje de error, campo vacío e imagen nueva (verificado 2026-11-23). Ingreso con código correcto: cubierto por pruebas automáticas; pendiente de verificar manualmente por el equipo.
+- **Estado:** Parcial (no se marca como aprobado completo hasta que el equipo verifique el ingreso con código correcto en la versión publicada).
+- **Evidencia:** 13 pruebas automáticas en `tests/api/test_sesion.py` (código incorrecto, vencido, de un solo uso, reemplazo por un desafío nuevo, campo trampa, límite de intentos); revisión en el navegador del 2026-11-23, también a 375 px de ancho.
+
 ---
 
 ## 7. Limitaciones
@@ -315,3 +335,4 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
 - La apertura del CSV en una hoja de cálculo real (CP-09) no se ejecutó por falta de Excel en el equipo de pruebas; se verificó con un analizador CSV estándar.
 - Los casos se ejecutaron con datos de demostración ficticios; no constituyen datos reales ni estadísticas.
 - CP-14 se verificó en un solo navegador; la comparación visual con diferentes tamaños de pantalla no forma parte de este caso.
+- CP-15 es manual y parcial: el ingreso con código correcto en la versión publicada no se verificó a mano. El antibot es una barrera contra automatizaciones simples y no tiene alternativa para personas con baja visión.

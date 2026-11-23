@@ -14,7 +14,7 @@ Los datos incluidos (`db/06_seed_demo.sql`) son **ficticios**.
 
 ## Puesta en marcha
 
-1. Crear la base `GastosEnergeticos` con los datos de demostración (desde Git Bash, en la raíz del proyecto):
+1. Crear la base `GastosEnergeticos` con los datos de demostración, scripts `db/01` a `db/07` (desde Git Bash, en la raíz del proyecto):
    ```bash
    for f in db/0*.sql; do sqlcmd -S localhost -E -b -f 65001 -i "$f" || break; done
    ```
@@ -37,6 +37,22 @@ app/backend/.venv/Scripts/python -m pytest tests -q
 Las pruebas recargan los datos de demostración: no ejecutarlas sobre una base con datos reales.
 
 Verificación de la base: `sqlcmd -S localhost -E -b -f 65001 -i scripts/verificar_bd.sql`.
+
+## Copia de seguridad y restauración
+
+Backup completo (`COPY_ONLY`, con verificación); genera `GastosEnergeticos_AAAAMMDD_HHMMSS.bak` en la carpeta de respaldos de la instancia (para otra carpeta, editar la línea `:setvar CARPETA` del script):
+
+```bash
+sqlcmd -S localhost -E -b -f 65001 -i scripts/backup_bd.sql
+```
+
+Restauración (reemplaza la base actual; el archivo se indica con la variable de entorno `ARCHIVO`):
+
+```bash
+ARCHIVO='C:\ruta\GastosEnergeticos_AAAAMMDD_HHMMSS.bak' sqlcmd -S localhost -E -b -f 65001 -i scripts/restaurar_bd.sql
+```
+
+En PowerShell: `$env:ARCHIVO = 'C:\ruta\GastosEnergeticos_AAAAMMDD_HHMMSS.bak'` y luego el mismo `sqlcmd`. No aplica a Azure SQL Database. Los `.bak` no se agregan al repositorio.
 
 ## Documentación
 

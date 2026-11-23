@@ -121,6 +121,22 @@ Objeto: `{ id, establecimiento_id, establecimiento_nombre, comercio_id, periodo,
 | `GET /api/reportes/consolidado` | `?desde=&hasta=&comercio_id=` | Arreglo JSON con las columnas de `sp_reporte_consolidado` (alimenta la vista imprimible) |
 | `GET /api/reportes/csv` | mismos parámetros | `text/csv; charset=utf-8` con BOM UTF-8 (para que Excel muestre bien las tildes), separador `;`, encabezados = columnas de `sp_reporte_consolidado`, importes sin separador de miles, decimales con punto. `Content-Disposition: attachment; filename="reporte_<desde>_<hasta>.csv"` |
 
+### Sesión y verificación antibot (adenda 2026-11-23)
+Las rutas de sesión son públicas. El desafío antibot solo se exige cuando el inicio de sesión está activo (versión publicada o `APP_USUARIO` definido).
+| Método y ruta | Entrada | Respuesta |
+|---|---|---|
+| `GET /api/sesion/desafio` | | 200 `{ "imagen": "data:image/svg+xml;base64,...", "vence_en_seg": 300 }`. Genera un código de 5 dígitos dibujado como trazos SVG y guarda en la cookie de sesión solo un HMAC-SHA256 del código (clave `SECRET_KEY`), un nonce y el vencimiento; nunca el código. Un desafío nuevo reemplaza al anterior. Con el inicio de sesión desactivado responde `{ "imagen": null, "vence_en_seg": 0 }`. |
+| `POST /api/sesion` | `{ usuario, clave, captcha, sitio_web }` | Los campos `captcha` (código de la imagen) y `sitio_web` (campo trampa, oculto a las personas, que debe llegar vacío o ausente) son nuevos. Respuesta correcta sin cambios: 200 `{ usuario, login_requerido }`. |
+
+Orden de evaluación de `POST /api/sesion` y errores nuevos (los demás contratos no cambian):
+
+1. 429 `demasiados_intentos`: ya existente (5 intentos fallidos por minuto por IP).
+2. 400 `verificacion_fallida`: el campo trampa `sitio_web` trae valor.
+3. 400 `captcha_invalido`: el código falta, es incorrecto o venció (5 minutos). El mensaje indica escribir el código de la nueva imagen.
+4. 401 `credenciales_invalidas`: ya existente.
+
+El desafío sirve una sola vez: se descarta al evaluarlo, sea correcto o no, por lo que tras cualquier fallo hay que pedir `GET /api/sesion/desafio` de nuevo. Los fallos de trampa y de captcha cuentan para el límite de intentos fallidos. Con el inicio de sesión desactivado, `POST /api/sesion` no exige captcha. Pruebas: `tests/api/test_sesion.py`.
+
 ## 4. Interfaz web
 
 Flask sirve los archivos estáticos de `app/frontend/` en `/` (`index.html` en la raíz). Las rutas `/api/*` tienen prioridad. `ui-agent` es dueño de `app/frontend/`; `backend-agent` solo configura la ruta de archivos estáticos.

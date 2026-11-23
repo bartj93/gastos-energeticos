@@ -96,7 +96,7 @@ Opción B, manual: **New > Web Service**, elegir el repositorio, **Runtime: Dock
 | `DB_PASSWORD` | contraseña del administrador | sí |
 | `APP_USUARIO` | usuario de prueba de la aplicación (por ejemplo `demo`) | sí |
 | `APP_CLAVE_HASH` | la línea generada en 4.1 | sí |
-| `SECRET_KEY` | la genera Render (`generateValue`); con carga manual, usar un valor aleatorio largo | sí |
+| `SECRET_KEY` | la genera Render (`generateValue`); con carga manual, usar un valor aleatorio largo. También firma el código de verificación del inicio de sesión (antibot): no requiere configuración adicional | sí |
 | `DB_NAME` | `GastosEnergeticos` | no |
 | `DB_DRIVER` | `ODBC Driver 18 for SQL Server` | no |
 | `SALUD_VERIFICA_BD` | `0` (el sondeo de salud de Render no consulta la base; así no la mantiene despierta) | no |

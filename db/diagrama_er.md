@@ -11,6 +11,7 @@ erDiagram
     Medidor |o--o{ Factura : "asociada a (opcional)"
     Establecimiento ||--o{ Presupuesto : "define"
     Establecimiento ||--o{ Alerta : "genera"
+    Factura ||..o{ FacturaCambio : "historial (relación lógica, sin FK)"
 
     Comercio {
         int id PK
@@ -65,6 +66,21 @@ erDiagram
         nvarchar mensaje "NULL"
         datetime2 generada_en
     }
+    FacturaCambio {
+        int id PK "esquema auditoria"
+        varchar accion "UPDATE o DELETE"
+        int factura_id "sin FK"
+        int establecimiento_id
+        varchar numero
+        char periodo_anterior
+        char periodo_nuevo
+        decimal importe_anterior
+        decimal importe_nuevo
+        decimal kwh_anterior
+        decimal kwh_nuevo
+        nvarchar usuario "SUSER_SNAME()"
+        datetime2 fecha "SYSDATETIME()"
+    }
 ```
 
 Notas:
@@ -74,6 +90,7 @@ Notas:
 - Las lecturas se insertan solo mediante `sp_registrar_lectura`.
 - Índices no agrupados de apoyo (`db/03_constraints_indexes.sql`): `IX_Establecimiento_comercio_id`, `IX_Medidor_establecimiento_id`, `IX_Factura_establecimiento_periodo`, `IX_Factura_medidor_id` e `IX_Alerta_periodo`. Las demás búsquedas usan los índices de las claves únicas.
 - `Medidor` tiene además la clave única `(id, establecimiento_id)`, que respalda la clave foránea compuesta de `Factura`.
+- Esquemas: `dbo` contiene los datos del sistema y `auditoria` (`db/07_auditoria.sql`) contiene `auditoria.FacturaCambio`. La relación con `Factura` es lógica (por `factura_id`) y no hay clave foránea a propósito, para conservar el historial de las facturas eliminadas. El trigger `dbo.tr_Factura_auditoria` (`AFTER UPDATE, DELETE` sobre `Factura`) llena la tabla.
 
 ## Objetos programables
 
@@ -88,6 +105,7 @@ Funciones (`db/05_procedures.sql`):
 
 - `fn_periodo_anterior(@periodo)`: mes anterior de un período `AAAA-MM`.
 - `fn_presupuesto_vigente(@establecimiento_id, @periodo)`: fila de `Presupuesto` o, si no existe, el presupuesto por defecto del establecimiento.
+- `fn_resumen_mensual(@establecimiento_id, @desde = NULL, @hasta = NULL)`: función con valor de tabla en línea; por período devuelve gasto, cantidad de facturas, consumo, presupuesto vigente y si lo supera.
 
 Procedimientos (`db/05_procedures.sql`):
 
@@ -96,3 +114,6 @@ Procedimientos (`db/05_procedures.sql`):
 - `sp_comparar_sucursales`: compara el gasto de las sucursales activas de un comercio en un período.
 - `sp_calcular_alertas`: genera alertas `PRESUPUESTO` y `UMBRAL` de forma idempotente.
 - `sp_reporte_consolidado`: reporte por establecimiento y período para la exportación CSV.
+- `sp_calcular_alertas_todos(@periodo)`: recorre con un cursor los establecimientos activos y ejecuta `sp_calcular_alertas` para cada uno.
+
+Trigger (`db/07_auditoria.sql`): `dbo.tr_Factura_auditoria`, `AFTER UPDATE, DELETE` sobre `Factura`.

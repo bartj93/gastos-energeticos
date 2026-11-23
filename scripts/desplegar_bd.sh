@@ -7,7 +7,7 @@
 #   o con variables: AZURE_SQL_SERVER=miservidor AZURE_SQL_USER=admin bash scripts/desplegar_bd.sh
 #
 # <servidor> puede ser "miservidor" o "miservidor.database.windows.net".
-# Sin archivos, ejecuta db/02 a db/06 en orden. Para recargar solo los datos de
+# Sin archivos, ejecuta db/02 a db/07 en orden. Para recargar solo los datos de
 # demostracion:  bash scripts/desplegar_bd.sh <servidor> <usuario> db/06_seed_demo.sql
 #
 # - db/01_create_database.sql NO se usa en Azure: la base GastosEnergeticos se crea
@@ -39,7 +39,7 @@ esac
 if [ "$#" -gt 0 ]; then
   archivos=("$@")
 else
-  archivos=(db/02_tables.sql db/03_constraints_indexes.sql db/04_views.sql db/05_procedures.sql db/06_seed_demo.sql)
+  archivos=(db/02_tables.sql db/03_constraints_indexes.sql db/04_views.sql db/05_procedures.sql db/06_seed_demo.sql db/07_auditoria.sql)
 fi
 
 for f in "${archivos[@]}"; do
