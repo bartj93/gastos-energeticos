@@ -5,6 +5,7 @@ Base de datos `GastosEnergeticos` (SQL Server). Importes en guaraníes (PYG) sin
 ```mermaid
 erDiagram
     Comercio ||--o{ Establecimiento : "tiene"
+    Comercio |o--o{ Usuario : "pertenece a (NULL para ADMIN)"
     Establecimiento ||--o{ Medidor : "tiene"
     Medidor ||--o{ Lectura : "registra"
     Establecimiento ||--o{ Factura : "recibe"
@@ -17,6 +18,15 @@ erDiagram
         int id PK
         nvarchar nombre
         bit activo
+    }
+    Usuario {
+        int id PK
+        varchar nombre_usuario UK
+        varchar clave_hash "hash de werkzeug"
+        varchar rol "ADMIN o DUENO"
+        int comercio_id FK "NULL para ADMIN, obligatorio para DUENO"
+        bit activo
+        datetime2 creado_en
     }
     Establecimiento {
         int id PK
@@ -85,6 +95,7 @@ erDiagram
 
 Notas:
 
+- `Usuario` (ADR-006): `comercio_id` es NULL para el rol `ADMIN` y obligatorio para `DUENO` (restricción `CHECK`); `nombre_usuario` es único. El administrador definido por variables de entorno no tiene fila en esta tabla.
 - `Factura.medidor_id` es opcional; la clave foránea compuesta `(medidor_id, establecimiento_id)` exige que el medidor pertenezca al mismo establecimiento de la factura.
 - El consumo no se almacena: se calcula entre lecturas consecutivas (`vw_consumo_lectura`).
 - Las lecturas se insertan solo mediante `sp_registrar_lectura`.

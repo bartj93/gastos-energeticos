@@ -28,6 +28,10 @@ Los datos incluidos (`db/06_seed_demo.sql`) son **ficticios**.
    app/backend/.venv/Scripts/python app/backend/app.py
    ```
 
+## Usuarios
+
+El usuario definido por `APP_USUARIO` (solo en la versión publicada o si se define en `.env`) es el administrador. Para crear el primer dueño de un comercio: iniciar sesión como administrador, abrir **Usuarios**, completar nombre de usuario, contraseña (mínimo 8 caracteres), rol Dueño y el comercio, y guardar. Ese usuario solo verá los datos de su comercio. Los datos de demostración no incluyen usuarios. Detalle en `docs/decisiones/ADR-006-usuarios-por-comercio.md`.
+
 ## Pruebas
 
 ```bash
@@ -61,7 +65,7 @@ En PowerShell: `$env:ARCHIVO = 'C:\ruta\GastosEnergeticos_AAAAMMDD_HHMMSS.bak'` 
 | Documento técnico | `docs/documento_tecnico.md` |
 | Manual de usuario | `docs/manual_usuario.md` |
 | Diagrama entidad-relación | `db/diagrama_er.md` |
-| Decisiones de diseño (ADR) | `docs/decisiones/` |
+| Decisiones de diseño (ADR), incluida la de usuarios por comercio (ADR-006) | `docs/decisiones/` |
 | Casos de prueba | `docs/pruebas/casos_de_prueba.md` |
 | Trazabilidad requisito → archivo → prueba | `docs/trazabilidad.md` |
 | Formulario del proyecto y guion de presentación | `docs/formulario_proyecto/` |

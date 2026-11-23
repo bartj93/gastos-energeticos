@@ -7,8 +7,10 @@ Versión del 2026-11-23 (el estado verificado se actualizó ese día; el recorri
 | Verificación | Resultado |
 |---|---|
 | Scripts `db/01` a `db/07` desde cero, dos veces seguidas | Sin errores |
-| `scripts/verificar_bd.sql` | 74 comprobaciones, 0 fallas |
-| `pytest tests -q` | 84 pruebas aprobadas (13 nuevas del antibot) |
+| `scripts/verificar_bd.sql` | 82 comprobaciones, 0 fallas (eran 74 antes de usuarios por comercio) |
+| `pytest tests -q` | 121 pruebas aprobadas (eran 84; 37 nuevas, sobre todo `tests/api/test_usuarios.py`) |
+| Usuarios por comercio (ADR-006), con inicio de sesión activo | Verificado en el navegador: un dueño del Comercio Demo A ve "usuario · Comercio Demo A" en la barra, no ve el menú Usuarios (`#usuarios` lo devuelve a Inicio) y no aparece ningún dato del Comercio Demo B en las 10 pantallas; sin errores de consola; la lista de usuarios no expone `clave_hash` (CP-16) |
+| Presupuesto base desde Presupuestos | Guardar 1.500.000 da presupuesto vigente 1.500.000 con origen "defecto"; quitar lo deja sin presupuesto (CP-17) |
 | Verificación antibot del inicio de sesión (código de 5 dígitos) | Código incorrecto: mensaje, campo vacío e imagen nueva, verificado en el navegador, también a 375 px; ingreso con código correcto cubierto por pruebas automáticas, sin verificar a mano |
 | Backup (`scripts/backup_bd.sql`), restauración (`scripts/restaurar_bd.sql`) y verificación posterior | Probados sin fallas |
 | Las mismas pruebas en un entorno Python nuevo (instalado desde `requirements.txt`) | 70 aprobadas (verificación del 2026-11-18, antes de agregar `test_auditoria_factura` y las pruebas del antibot) |
@@ -53,6 +55,8 @@ Todos los datos son **ficticios** (`db/06_seed_demo.sql`); decirlo al empezar.
 7. **Alertas:** mostrar la alerta de presupuesto de Casa Central 2026-08 (1.300.000 > 1.200.000, ya cargada en los datos de demostración) y la de umbral de Sucursal Norte 2026-08; calcular de nuevo el período 2026-08 para mostrar que no se duplican (RF-09). Para mostrar una alerta nueva, registrar antes una factura que supere el presupuesto en un período sin alerta.
 8. **Reportes:** vista imprimible y exportación CSV (RF-11).
 
+9. **Opcional, entrar como dueño** (solo con inicio de sesión activo, por ejemplo en la versión publicada): antes de la demostración, el administrador crea un usuario dueño del Comercio Demo A desde **Usuarios** (los datos de demostración no traen usuarios; recargar `db/06_seed_demo.sql` los borra). Cerrar sesión, ingresar con ese usuario y mostrar que la barra indica el comercio, que no existe el menú Usuarios y que no aparecen datos del Comercio Demo B. No registrar la contraseña en el repositorio.
+
 Al final, recargar los datos de demostración (`db/06_seed_demo.sql`) si se va a repetir.
 
 ## 5. Plan de respaldo
@@ -68,12 +72,15 @@ Al final, recargar los datos de demostración (`db/06_seed_demo.sql`) si se va a
 | Modelo de datos | ¿Por qué el consumo no se guarda? ¿Cómo se evita una lectura decreciente si un `CHECK` no compara filas? ¿Por qué `DECIMAL(14,0)` para importes? | William Ortola |
 | Procedimientos y vistas | ¿Cómo se calcula el consumo con reinicio? ¿Cómo se evita duplicar alertas? ¿Qué presupuesto se usa si no hay uno para el mes? | William Ortola |
 | Objetos avanzados de base de datos | ¿Para qué sirve el trigger? ¿Por qué no incluye `INSERT`? ¿Dónde hay un cursor? ¿Qué devuelve la función de tabla? ¿Para qué el esquema `auditoria`? ¿Cómo se hace backup y restauración? | William Ortola |
+| Usuarios y roles | ¿Qué diferencia hay entre `ADMIN` y `DUENO`? ¿Por qué `comercio_id` es NULL para el administrador (restricción `CHECK` de la tabla `Usuario`)? ¿Dónde se guarda la contraseña (solo el hash)? ¿Por qué se descartó la seguridad a nivel de fila de SQL Server? ¿Por qué un id de otro comercio responde 404 y no 403? | Facundo Mármol (backend) y William Ortola (tabla y restricciones) |
 | Interfaz y reportes | ¿Cómo se generan los gráficos? ¿Funciona en el celular? ¿Cómo se exporta el CSV? | Víctor Rodas |
-| Backend y pruebas | ¿Cómo se conecta la aplicación con SQL Server? ¿Qué cubren las 84 pruebas? ¿Cómo funciona el antibot? ¿Cómo se manejan los errores de la base? | Facundo Mármol |
+| Backend y pruebas | ¿Cómo se conecta la aplicación con SQL Server? ¿Qué cubren las 121 pruebas? ¿Dónde se aplica el control por comercio y cómo se prueba el acceso cruzado entre dos dueños? ¿Cómo funciona el antibot? ¿Cómo se manejan los errores de la base? | Facundo Mármol |
 | Validación | ¿Hablaron con comercios? | Isaías Rojas |
 | Alcance y gestión | ¿Qué quedó fuera y por qué? ¿Cómo se organizó el trabajo? | Gabriel López |
 
 Respuesta sobre la validación (no esquivarla): la consulta a 5 a 10 comercios no se realizó por falta de tiempo dentro del plazo; el instrumento está preparado y el motivo está documentado en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`. Por eso el problema se presenta como hipótesis y no se afirma que los comercios lo tengan ni que la herramienta les sea útil.
+
+Respuesta corta sobre usuarios y roles (Facundo Mármol y William Ortola): hay dos roles. El administrador ve todos los comercios y crea usuarios; el dueño está asociado a un comercio y solo ve ese comercio y lo que cuelga de él. La tabla `Usuario` guarda el hash de la contraseña y una restricción `CHECK` exige `comercio_id` NULL para `ADMIN` y obligatorio para `DUENO`. El control se aplica en el backend (`app/backend/acceso.py`) y no en la base. Se responde 404 y no 403 ante un id de otro comercio para no revelar que ese id existe; 403 se usa solo cuando el rol no tiene la acción (por ejemplo, un dueño que pide `/usuarios` o crea un comercio). Se descartó la seguridad a nivel de fila de SQL Server porque exige pasar el usuario a la conexión en cada petición y complica las pruebas y el despliegue en Azure (ADR-006). Límites que se declaran: no hay recuperación de contraseña ni cambio de contraseña por el propio usuario, y las pruebas cubren la API, no son una auditoría de seguridad independiente.
 
 Respuesta corta sobre el antibot (Facundo Mármol): al iniciar sesión en la versión publicada se pide un código de 5 dígitos que el servidor dibuja como imagen SVG con trazos deformados y ruido, sin servicios externos. El servidor guarda solo un HMAC del código, que vence a los 5 minutos y sirve una sola vez; además hay un campo trampa oculto y un límite de 5 intentos fallidos por minuto por IP. Límites que se declaran: frena automatizaciones simples, no programas de reconocimiento de imágenes dedicados; no tiene alternativa para personas con baja visión; el pedido de imágenes no tiene límite por IP. Detalle en ADR-004 y en la adenda de ADR-005.
 

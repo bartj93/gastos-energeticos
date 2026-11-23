@@ -1,4 +1,5 @@
-"""Pruebas del inicio de sesion simple (ADR-005). No tocan la base de datos salvo /api/salud."""
+"""Pruebas del inicio de sesion (ADR-005, ADR-006) del administrador de entorno. Los usuarios
+por comercio se prueban en test_usuarios.py."""
 import base64
 import re
 import zlib
@@ -20,6 +21,10 @@ CONFIG = {
 
 
 CODIGO = "48213"
+
+# Sin inicio de sesion la aplicacion actua como ADMIN (ADR-006).
+SESION_LOCAL = {"usuario": None, "login_requerido": False, "rol": "ADMIN",
+                "comercio_id": None, "comercio_nombre": None}
 
 
 @pytest.fixture
@@ -44,7 +49,9 @@ def test_login_correcto(cliente):
     assert r.get_json()["usuario"] == USUARIO
     cookie = r.headers["Set-Cookie"]
     assert "HttpOnly" in cookie and "SameSite=Lax" in cookie
-    assert cliente.get("/api/sesion").get_json()["usuario"] == USUARIO
+    sesion = cliente.get("/api/sesion").get_json()
+    assert sesion["usuario"] == USUARIO
+    assert (sesion["rol"], sesion["comercio_id"], sesion["comercio_nombre"]) == ("ADMIN", None, None)
 
 
 def test_clave_incorrecta(cliente):
@@ -222,7 +229,7 @@ def test_login_desactivado_localmente():
     c = create_app({"LOGIN_REQUERIDO": "0"}).test_client()
     r = c.get("/api/sesion")
     assert r.status_code == 200
-    assert r.get_json() == {"usuario": None, "login_requerido": False}
+    assert r.get_json() == SESION_LOCAL
 
 
 def test_login_desactivado_no_exige_captcha():
@@ -232,7 +239,7 @@ def test_login_desactivado_no_exige_captcha():
     assert r.get_json() == {"imagen": None, "vence_en_seg": 0}
     r = c.post("/api/sesion", json={})
     assert r.status_code == 200
-    assert r.get_json() == {"usuario": None, "login_requerido": False}
+    assert r.get_json() == SESION_LOCAL
 
 
 def test_produccion_sin_login_rechazada():

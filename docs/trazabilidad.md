@@ -6,7 +6,7 @@ Relaciona cada requisito funcional (CLAUDE.md §4.1) con los objetos de base de 
 
 Los nombres, parámetros y columnas de vistas, funciones y procedimientos son contrato y están definidos en `docs/decisiones/ADR-003-calculos-y-contratos-bd.md`.
 
-Última actualización: 2026-11-23 (objetos de base de datos adicionales y nuevos conteos).
+Última actualización: 2026-11-23 (objetos de base de datos adicionales, usuarios por comercio, presupuesto base y nuevos conteos).
 
 ---
 
@@ -21,10 +21,17 @@ Los nombres, parámetros y columnas de vistas, funciones y procedimientos son co
 | RF-05 | Consumo entre lecturas consecutivas y costo estimado | `Lectura` | `vw_consumo_lectura`, `vw_costo_estimado_mensual` | `/analisis/consumo` | Tablero | CP-03, CP-04 | Probado |
 | RF-06 | Importes y consumos agrupados por mes | `Factura.periodo`, `Lectura.fecha` | `vw_consumo_mensual`, `vw_gasto_mensual` | `/analisis/consumo` | Tablero | CP-05 | Probado |
 | RF-07 | Comparación entre períodos y entre sucursales de un comercio | `Establecimiento.comercio_id` | `sp_comparar_periodos`, `sp_comparar_sucursales` | `/analisis/comparar` | Vista comparativa | CP-13 | Probado |
-| RF-08 | Presupuesto mensual y umbral de aumento (20 % por defecto) | `Presupuesto`, `Establecimiento.presupuesto_mensual`, `DF_Establecimiento_umbral`, `CK_Establecimiento_umbral` | — | `/presupuestos`, `/establecimientos/{id}` | Pantalla de presupuestos | CP-06, CP-08 | Probado |
+| RF-08 | Presupuesto mensual y umbral de aumento (20 % por defecto) | `Presupuesto`, `Establecimiento.presupuesto_mensual`, `DF_Establecimiento_umbral`, `CK_Establecimiento_umbral` | — | `/presupuestos`, `/establecimientos/{id}` | Pantalla de presupuestos (sección "Presupuesto base del establecimiento" y sección por período) | CP-06, CP-08, CP-17 | Probado |
 | RF-09 | Alertas por presupuesto o umbral, sin duplicados | `Alerta`, `UQ_Alerta_establecimiento_periodo_tipo`, `CK_Alerta_tipo` | `sp_calcular_alertas`, `fn_presupuesto_vigente` | `/analisis/alertas/calcular`, `/alertas` | Panel de alertas | CP-06, CP-07, CP-08 | Probado |
 | RF-10 | Gráficos de barras (gasto) y líneas (consumo) | — | Usa `vw_gasto_mensual`, `vw_consumo_mensual` | `/analisis/consumo`, `/analisis/comparar` | Tablero con Chart.js (ADR-001) | CP-14 | Probado |
 | RF-11 | Reporte consolidado imprimible y CSV | — | `sp_reporte_consolidado` | `/reportes/csv` | Vista imprimible | CP-09 | Probado |
+
+### Requisitos adicionales (no son RF)
+
+| Tema | Tablas / restricciones | Endpoints | Interfaz | Archivos | Pruebas | Estado |
+|---|---|---|---|---|---|---|
+| Usuarios por comercio y roles (ADR-006) | `Usuario` (`db/02_tables.sql`; `comercio_id` NULL para ADMIN, obligatorio para DUENO) | `/usuarios` (solo ADMIN), `/sesion` con `rol`, `comercio_id` y `comercio_nombre`; control por comercio en todas las rutas | Pantalla Usuarios (`app/frontend/js/pantallas/usuarios.js`, solo ADMIN), `js/sesion.js`, barra superior con usuario y comercio, Comercios restringido para el dueño | `app/backend/acceso.py`, `app/backend/rutas/usuarios.py`, `app/backend/seguridad.py` | `tests/api/test_usuarios.py`; `scripts/verificar_bd.sql`, casos 16a a 16h; CP-16 (manual) | Probado |
+| Presupuesto base editable desde Presupuestos (RF-08) | `Establecimiento.presupuesto_mensual` | `PUT /establecimientos/{id}` (campo `presupuesto_mensual`), `GET /presupuestos` | Sección "Presupuesto base del establecimiento" de `app/frontend/js/pantallas/presupuestos.js` | `app/frontend/js/pantallas/presupuestos.js` | CP-17 (manual) | Probado |
 
 ---
 
@@ -54,6 +61,16 @@ Los catorce casos obligatorios (CP-01 a CP-14), documentados y ejecutados en `do
 | CP-13 | Comparación entre dos sucursales muestra variación absoluta y porcentual correctas | RF-07 |
 | CP-14 | El gráfico de gasto mensual muestra los mismos totales que `vw_gasto_mensual` | RF-10 |
 
+**Casos manuales adicionales** (no obligatorios; documentados en `docs/pruebas/casos_de_prueba.md`):
+
+| ID | Caso | Requisito |
+|---|---|---|
+| CP-15 | Inicio de sesión con código de verificación (parcial) | Seguridad (ADR-005) |
+| CP-16 | Un dueño solo ve su comercio | Seguridad (ADR-006) |
+| CP-17 | Presupuesto base desde Presupuestos | RF-08 |
+
+Total documentado: 17 casos; 16 aprobados y CP-15 parcial.
+
 ---
 
 ## 3. Verificaciones ya realizadas
@@ -75,6 +92,7 @@ Los catorce casos obligatorios (CP-01 a CP-14), documentados y ejecutados en `do
 | 2026-11-18 | Cierre: `db/01` a `db/06` dos veces seguidas desde cero; `scripts/verificar_bd.sql`; `pytest tests -q` (también en un entorno Python nuevo desde `requirements.txt`); recorrido manual por API e interfaz (registro de comercio, establecimiento, medidor y dos lecturas con consumo de 350 kWh; lectura decreciente 409; factura repetida rechazada; alerta PRESUPUESTO generada y no duplicada; CSV con `;`; 9 pantallas sin errores) | Verificado por el orquestador | Scripts sin error en ambas pasadas; 46 comprobaciones, 0 fallas; 70 pruebas aprobadas; recorrido correcto |
 | 2026-11-23 | `db/01` a `db/07` dos veces seguidas desde cero; `scripts/verificar_bd.sql`; `pytest tests -q` | Verificado por el orquestador | Scripts sin error en ambas pasadas; 74 comprobaciones, 0 fallas (antes 46); 71 pruebas aprobadas (antes 70) |
 | 2026-11-23 | Verificación antibot del inicio de sesión (ADR-005, adenda) | `pytest tests -q` por el orquestador; revisión en el navegador (código incorrecto: mensaje, campo vacío e imagen nueva; también a 375 px) | 84 pruebas aprobadas (antes 71; 13 nuevas en `tests/api/test_sesion.py`); ingreso con código correcto pendiente de verificación manual (CP-15 parcial) |
+| 2026-11-23 | Usuarios por comercio (ADR-006) y presupuesto base: `db/01` a `db/07` dos veces seguidas desde cero; `scripts/verificar_bd.sql`; `pytest tests -q`; revisión en el navegador con un dueño del Comercio Demo A (barra "usuario · Comercio Demo A", sin menú Usuarios, `#usuarios` vuelve a Inicio, ningún dato del Comercio Demo B en las 10 pantallas, sin errores de consola); presupuesto base 1.500.000 guardado y quitado | Verificado por el orquestador | Scripts sin error en ambas pasadas; 82 comprobaciones, 0 fallas (antes 74); 121 pruebas aprobadas (antes 84; 37 nuevas); CP-16 y CP-17 aprobados |
 | 2026-11-23 | `scripts/backup_bd.sql` y `scripts/restaurar_bd.sql` | Backup, restauración y verificación posterior | Sin fallas |
 
 ### 3.0 Verificación antibot del inicio de sesión (2026-11-23)

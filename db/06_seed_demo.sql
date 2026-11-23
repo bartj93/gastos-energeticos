@@ -8,7 +8,7 @@
    ###########################################################################
 
    Requiere: 01 a 05.
-   Repetible: sí. Al inicio BORRA todos los datos de las 7 tablas y reinicia
+   Repetible: sí. Al inicio BORRA todos los datos de las 8 tablas y reinicia
    las identidades; luego recarga el conjunto de demostración.
 
    Las lecturas se insertan SOLO con sp_registrar_lectura (regla RF-03).
@@ -34,6 +34,7 @@ GO
 /* ---------------------------------------------------------------------------
    Limpieza (orden inverso de dependencias) y reinicio de identidades
    --------------------------------------------------------------------------- */
+DELETE FROM dbo.Usuario;      -- ADR-006: depende de Comercio; el seed no crea usuarios
 DELETE FROM dbo.Alerta;
 DELETE FROM dbo.Presupuesto;
 DELETE FROM dbo.Factura;
@@ -57,7 +58,7 @@ DECLARE cur CURSOR LOCAL FAST_FORWARD FOR
     FROM sys.identity_columns AS ic
     JOIN sys.objects AS o ON o.object_id = ic.object_id
     WHERE o.type = 'U'
-      AND o.name IN (N'Alerta', N'Presupuesto', N'Factura', N'Lectura', N'Medidor', N'Establecimiento', N'Comercio');
+      AND o.name IN (N'Usuario', N'Alerta', N'Presupuesto', N'Factura', N'Lectura', N'Medidor', N'Establecimiento', N'Comercio');
 OPEN cur;
 FETCH NEXT FROM cur INTO @t, @semilla;
 WHILE @@FETCH_STATUS = 0

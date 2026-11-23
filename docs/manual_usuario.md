@@ -211,17 +211,25 @@ Una misma factura no puede cargarse dos veces en el mismo establecimiento (el n�
 
 ### 3.5 Presupuestos
 
-**Para qué sirve:** definir cuánto desea gastar en electricidad en un mes determinado. Si el gasto supera ese monto, la pantalla Alertas lo señala.
+**Para qué sirve:** definir cuánto desea gastar en electricidad, ya sea un valor base para todos los meses de un establecimiento o un monto para un mes en particular. Si el gasto supera ese monto, la pantalla Alertas lo señala.
 
 > [Captura sugerida: pantalla Presupuestos, con el mensaje de "Presupuesto vigente" y la lista de períodos]
 
-**Pasos**
+**Presupuesto base del establecimiento**
 
-1. Entre a **Presupuestos**.
-2. Elija el **Establecimiento** y el **Período**.
-3. La pantalla indica el presupuesto vigente de ese mes y de dónde proviene.
-4. Escriba el **Monto del presupuesto (Gs.)** (número entero mayor que cero).
-5. Presione **Guardar presupuesto**. Si ya existía un monto para ese mes, se reemplaza.
+La sección "Presupuesto base del establecimiento" permite definir el monto que se usa en todos los meses que no tengan un presupuesto propio.
+
+1. Entre a **Presupuestos** y elija el **Establecimiento**.
+2. En "Presupuesto base del establecimiento" se muestra el valor actual o "Sin presupuesto base".
+3. Escriba el monto (número entero mayor que cero, en guaraníes) y presione **Guardar presupuesto base**.
+4. Para dejar el establecimiento sin presupuesto base, presione **Quitar presupuesto base**.
+
+**Presupuesto de un mes en particular**
+
+1. En **Presupuestos**, elija el **Establecimiento** y el **Período**.
+2. La pantalla indica el presupuesto vigente de ese mes y de dónde proviene.
+3. Escriba el **Monto del presupuesto (Gs.)** (número entero mayor que cero).
+4. Presione **Guardar presupuesto**. Si ya existía un monto para ese mes, se reemplaza.
 
 **Cómo se elige el presupuesto de un mes:** si definió un presupuesto para ese mes, se usa ese. Si no, se usa el "presupuesto mensual por defecto" del establecimiento. Si no hay ninguno de los dos, se muestra "sin presupuesto definido" y no se genera la alerta de presupuesto para ese mes.
 
@@ -323,6 +331,37 @@ El reporte incluye, por mes: gasto, consumo, costo estimado, presupuesto vigente
 | El campo "Desde" es obligatorio. / El campo "Hasta" es obligatorio. | Elija ambos meses. |
 | No hay datos en el rango elegido. | Amplíe el rango o revise que haya facturas o lecturas cargadas. |
 
+### 3.10 Usuarios (solo administrador)
+
+**Para qué sirve:** crear las cuentas de las personas que usarán el sistema y limitar a cada dueño a los datos de su comercio. Esta pantalla solo aparece en el menú para el administrador.
+
+**Roles**
+
+| Rol | Qué ve y qué puede hacer |
+|---|---|
+| Administrador | Ve y administra todos los comercios y crea o modifica usuarios. |
+| Dueño | Está asociado a un comercio. Solo ve ese comercio y sus establecimientos, medidores, lecturas, facturas, presupuestos, alertas, comparaciones y reportes. No ve la pantalla Usuarios, no puede crear comercios ni desactivar el suyo; en Comercios puede editar su comercio y administrar sus establecimientos. |
+
+**Crear un usuario dueño**
+
+1. Inicie sesión como administrador y entre a **Usuarios**.
+2. Escriba el **Nombre de usuario** (mínimo 3 caracteres) y la **Contraseña** (mínimo 8 caracteres).
+3. En **Rol** elija Dueño y en el campo de comercio elija el comercio al que pertenece.
+4. Presione **Crear usuario**. Entregue la contraseña a la persona por un medio seguro.
+
+**Cambiar la contraseña o el comercio:** en la lista, presione **Editar** junto al usuario, escriba la nueva contraseña (si se deja vacía, no cambia) o cambie los demás datos, y presione **Guardar cambios**. Si cambia el rol a Administrador, el usuario deja de estar asociado a un comercio.
+
+**Desactivar o reactivar:** presione **Desactivar** junto al usuario (se pide confirmación); pierde el acceso, pero se conserva su registro. Para devolverle el acceso, presione **Activar**. Un administrador no puede desactivarse ni quitarse el rol a sí mismo. Si se desactiva el comercio de un dueño, este también pierde el acceso.
+
+**Qué ve un dueño:** al iniciar sesión, la barra superior muestra su nombre de usuario y el de su comercio (por ejemplo, "usuario · Comercio Demo A"). Si intenta abrir una pantalla que no le corresponde, vuelve a Inicio. Los datos de otros comercios no aparecen en ninguna pantalla.
+
+| Mensaje | Qué hacer |
+|---|---|
+| Ya existe un usuario con ese nombre. | Elija otro nombre de usuario. |
+| La contraseña debe tener al menos 8 caracteres. | Escriba una contraseña más larga. |
+
+Limitaciones: un usuario no puede cambiar su propia contraseña ni recuperarla; debe pedirlo al administrador. El administrador definido en la configuración del servidor no aparece en la lista de usuarios.
+
 ---
 
 ## 4. Conceptos explicados en lenguaje simple
@@ -372,6 +411,6 @@ El archivo usa punto y coma (;) como separador y codificación UTF-8. Si su hoja
 ## 6. Notas finales
 
 - La versión publicada pide un código de verificación de 5 dígitos al iniciar sesión (sección 2); es una barrera contra automatizaciones simples y no reemplaza otras medidas de seguridad.
-- Esta versión es un prototipo. En local el inicio de sesión está desactivado, por lo que cualquier persona con acceso a la computadora donde se ejecuta puede ver y modificar los datos. La versión publicada tiene un inicio de sesión simple con un único usuario de prueba compartido (sin usuarios por comercio ni recuperación de contraseña).
+- Esta versión es un prototipo. En local el inicio de sesión está desactivado, por lo que cualquier persona con acceso a la computadora donde se ejecuta puede ver y modificar los datos. La versión publicada tiene inicio de sesión con usuarios por comercio (sección 3.10); no incluye recuperación de contraseña.
 - Las pantallas están pensadas para adaptarse a un celular, pero no existe una aplicación móvil nativa.
 - Los datos de demostración que acompañan al sistema son ficticios y no representan comercios reales.

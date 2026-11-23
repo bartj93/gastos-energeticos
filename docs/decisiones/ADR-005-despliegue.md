@@ -38,7 +38,7 @@ Cualquier otra ruta `/api/*` sin sesión responde 401 `no_autenticado`. Los inte
 - **Azure App Service:** también válido; el usuario eligió Render.
 - **Cambiar a otra base (PostgreSQL, SQLite) para simplificar el hosting:** incumple el requisito de SQL Server.
 - **Versión descargable con Docker Compose (SQL Server en contenedor):** exige que cada persona instale Docker y reserve unos 2 GB de memoria para SQL Server; poco práctico para "cualquiera".
-- **Usuarios por comercio:** más completo, pero no alcanza antes del 20/11/2026; queda como trabajo futuro.
+- **Usuarios por comercio:** más completo, pero no alcanza antes del 20/11/2026; queda como trabajo futuro (resuelto después en ADR-006, 2026-11-23).
 
 ## Consecuencias y riesgos
 

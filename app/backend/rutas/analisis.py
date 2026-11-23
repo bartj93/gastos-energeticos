@@ -4,6 +4,7 @@ import io
 
 from flask import Blueprint, Response, jsonify, request
 
+import acceso
 import validacion as v
 from basedatos import ApiError, consultar, consultar_una, llamar
 
@@ -22,6 +23,7 @@ def analisis_consumo():
     hasta = v.periodo_consulta("hasta")
     if desde and hasta and desde > hasta:
         raise ApiError(400, "rango_invalido", "El período inicial no puede ser posterior al período final.")
+    acceso.establecimiento(est_id)
     _existe("Establecimiento", est_id, "establecimiento")
     sql = """
         SELECT COALESCE(g.periodo, c.periodo) AS periodo,
@@ -47,10 +49,12 @@ def analisis_comparar():
         est_id = v.id_consulta("establecimiento_id", obligatorio=True)
         a = v.periodo_consulta("periodo_a", obligatorio=True)
         b = v.periodo_consulta("periodo_b", obligatorio=True)
+        acceso.establecimiento(est_id)
         return jsonify(llamar("sp_comparar_periodos", est_id, a, b)[0])
     if tipo == "sucursales":
         comercio_id = v.id_consulta("comercio_id", obligatorio=True)
         periodo = v.periodo_consulta("periodo", obligatorio=True)
+        acceso.comercio(comercio_id)
         return jsonify(llamar("sp_comparar_sucursales", comercio_id, periodo))
     raise v.error("El parámetro 'tipo' debe ser 'periodos' o 'sucursales'.")
 
@@ -60,17 +64,31 @@ def calcular_alertas():
     d = v.cuerpo()
     periodo = v.periodo(d.get("periodo"))
     est_id = v.entero(d, "establecimiento_id", maximo=2147483647)
+    if est_id is not None:
+        acceso.establecimiento(est_id)
+    elif not acceso.es_admin():
+        # DUENO sin establecimiento_id: solo sus establecimientos activos (ADR-006).
+        insertadas = []
+        for fila in consultar(
+                "SELECT id FROM dbo.Establecimiento WHERE comercio_id = ? AND activo = 1 ORDER BY id",
+                (acceso.comercio_propio(),)):
+            insertadas.extend(llamar("sp_calcular_alertas", periodo, fila["id"]))
+        return jsonify({"insertadas": insertadas})
     return jsonify({"insertadas": llamar("sp_calcular_alertas", periodo, est_id)})
 
 
 @bp.get("/alertas")
 def listar_alertas():
     condiciones, params = [], []
-    for nombre, columna in (("establecimiento_id", "a.establecimiento_id"), ("comercio_id", "e.comercio_id")):
+    for nombre, columna, verificar in (
+            ("establecimiento_id", "a.establecimiento_id", acceso.establecimiento),
+            ("comercio_id", "e.comercio_id", acceso.comercio)):
         valor = v.id_consulta(nombre)
         if valor:
+            verificar(valor)
             condiciones.append(columna + " = ?")
             params.append(valor)
+    acceso.agregar(condiciones, params, acceso.condicion_comercio("e.comercio_id"))
     periodo = v.periodo_consulta("periodo")
     if periodo:
         condiciones.append("a.periodo = ?")
@@ -89,6 +107,11 @@ def _consolidado():
     desde = v.periodo_consulta("desde", obligatorio=True)
     hasta = v.periodo_consulta("hasta", obligatorio=True)
     comercio_id = v.id_consulta("comercio_id")
+    propio = acceso.comercio_propio()
+    if propio is not None:
+        if comercio_id:
+            acceso.comercio(comercio_id)  # otro comercio: 404
+        comercio_id = propio  # un DUENO ve siempre solo su comercio
     return desde, hasta, llamar("sp_reporte_consolidado", desde, hasta, comercio_id)
 
 

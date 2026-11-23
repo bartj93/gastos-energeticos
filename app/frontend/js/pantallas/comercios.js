@@ -1,11 +1,13 @@
 // Comercios y establecimientos (RF-01). Usa /comercios y /establecimientos.
 import { api } from '../api.js';
+import { esDueno } from '../sesion.js';
 import {
   h, vaciar, campo, entrada, selector, llenarSelect, tabla, alertaError, enviar, aviso, vacio,
   validarCampos, esEnteroPositivo, aNumero, fmtGs, fmtNum, NULO, nulo, mostrarError,
 } from '../util.js';
 
 export async function render(raiz) {
+  const dueno = esDueno(); // el dueño no crea ni da de baja comercios (ADR-006)
   let inactivos = false;
   let editandoCom = null;
   let editandoEst = null;
@@ -54,7 +56,7 @@ export async function render(raiz) {
 
   function resetEst() {
     editandoEst = null; nombreEst.value = ''; sucursal.value = ''; presupuesto.value = ''; umbral.value = '20';
-    selCom.disabled = false; btnEst.textContent = 'Crear establecimiento'; btnCancelEst.hidden = true; mostrarError(errEst, '');
+    selCom.disabled = dueno; btnEst.textContent = 'Crear establecimiento'; btnCancelEst.hidden = true; mostrarError(errEst, '');
   }
   async function guardarEst(ev) {
     ev.preventDefault();
@@ -105,6 +107,7 @@ export async function render(raiz) {
     const p = inactivos ? { incluir_inactivos: 1 } : {};
     const [comercios, ests] = await Promise.all([api.get('/comercios', p), api.get('/establecimientos', p)]);
     llenarSelect(selCom, comercios.filter((c) => c.activo).map((c) => ({ valor: c.id, texto: c.nombre })));
+    if (dueno && !editandoEst) selCom.disabled = true;
     vaciar(lista);
     if (!comercios.length) { lista.append(vacio('Todavía no hay comercios registrados.')); return; }
     for (const c of comercios) {
@@ -112,7 +115,7 @@ export async function render(raiz) {
       lista.append(h('section', { class: 'panel comercio-bloque' },
         h('header', null,
           h('h3', null, c.nombre, ' ', c.activo ? null : h('span', { class: 'etiqueta-tipo inactivo' }, 'Inactivo')),
-          botonesEstado('comercios', c, () => {
+          dueno ? null : botonesEstado('comercios', c, () => {
             editandoCom = c.id; nombreCom.value = c.nombre; btnCom.textContent = 'Guardar cambios'; btnCancelCom.hidden = false;
             formCom.scrollIntoView(); nombreCom.focus();
           })),
@@ -133,8 +136,12 @@ export async function render(raiz) {
 
   raiz.append(
     h('h1', null, 'Comercios y establecimientos'),
-    h('p', { class: 'descripcion' }, 'Un comercio agrupa sus establecimientos o sucursales. Dar de baja conserva el historial.'),
-    h('div', { class: 'cuadricula-2' }, h('div', { class: 'panel' }, formCom), h('div', { class: 'panel' }, formEst)),
+    h('p', { class: 'descripcion' }, dueno
+      ? 'Aquí administra los establecimientos o sucursales de su comercio. Dar de baja conserva el historial.'
+      : 'Un comercio agrupa sus establecimientos o sucursales. Dar de baja conserva el historial.'),
+    dueno
+      ? h('div', { class: 'panel' }, formEst)
+      : h('div', { class: 'cuadricula-2' }, h('div', { class: 'panel' }, formCom), h('div', { class: 'panel' }, formEst)),
     h('div', { class: 'casilla' }, chkInactivos, h('label', { for: 'chk-inactivos' }, 'Mostrar inactivos')),
     errLista, lista);
   await cargarListas();

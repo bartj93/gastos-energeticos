@@ -6,14 +6,14 @@ Los nombres de menús y botones de Azure y Render cambian con el tiempo. Si algo
 
 ## 1. Qué se va a obtener y limitaciones
 
-Se obtiene un enlace del tipo `https://<servicio>.onrender.com` donde cualquier persona con el usuario y la contraseña de prueba puede usar la aplicación con los datos de demostración (ficticios).
+Se obtiene un enlace del tipo `https://<servicio>.onrender.com` donde cualquier persona con un usuario y contraseña válidos puede usar la aplicación con los datos de demostración (ficticios).
 
 Limitaciones que el equipo debe conocer:
 
 - **El servicio se suspende por inactividad.** En el plan gratuito de Render, la primera visita después de un rato sin uso puede tardar cerca de un minuto en responder. Conviene abrir el enlace unos minutos antes de una demostración.
 - **La base de Azure también puede estar pausada.** Con la oferta gratuita, la base puede pausarse por inactividad y la primera consulta tarda más o falla una vez (ver sección 6).
-- **Datos compartidos.** Todas las personas que usen el usuario de prueba ven y modifican los mismos datos.
-- **No es un sistema de producción.** Hay un solo usuario compartido, no hay recuperación de contraseña ni copias de seguridad configuradas por el equipo.
+- **Datos compartidos.** El administrador (`APP_USUARIO`) ve y modifica todos los datos; cada dueño ve solo los de su comercio (ADR-006), pero todos trabajan sobre la misma base.
+- **No es un sistema de producción.** No hay recuperación de contraseña ni copias de seguridad configuradas por el equipo.
 - **Los planes gratuitos, sus límites y su duración pueden cambiar.** Consultar los límites vigentes en el sitio de cada proveedor antes de comprometerse a una fecha de entrega.
 
 ## 2. Requisitos
@@ -54,7 +54,9 @@ export SQLCMDPASSWORD='<contraseña del administrador>'
 bash scripts/desplegar_bd.sh miservidor adminsql
 ```
 
-El script ejecuta `db/02` a `db/06` en orden contra la base `GastosEnergeticos`. La contraseña se toma solo de la variable de entorno `SQLCMDPASSWORD` (no se pasa como argumento, para que no quede en el historial de comandos). `db/01` no se usa: la base se creó desde el portal. Al cerrar la terminal, la variable desaparece.
+El script ejecuta `db/02` a `db/07` en orden contra la base `GastosEnergeticos`. La contraseña se toma solo de la variable de entorno `SQLCMDPASSWORD` (no se pasa como argumento, para que no quede en el historial de comandos). `db/01` no se usa: la base se creó desde el portal. Al cerrar la terminal, la variable desaparece.
+
+**Advertencia:** los scripts `db/02` y `db/06` borran los datos existentes (tablas y filas) y cargan los datos de demostración. Si la base de Azure ya tenía datos, incluidos los usuarios creados desde la pantalla Usuarios, se pierden. Esto aplica también al actualizar una base ya publicada con la tabla `Usuario` (`db/02` a `db/07`): hay que volver a crear los dueños.
 
 Si algo falla, el script se detiene en el primer error y muestra el mensaje de `sqlcmd`.
 
@@ -68,9 +70,9 @@ sqlcmd -S miservidor.database.windows.net -d GastosEnergeticos -U adminsql -Q "S
 
 ## 4. Render
 
-### 4.1 Generar el hash de la contraseña del usuario de prueba
+### 4.1 Generar el hash de la contraseña del administrador
 
-La aplicación no guarda la contraseña en texto: se configura su *hash*. Desde la raíz del repositorio:
+El usuario definido por `APP_USUARIO` es el administrador de la aplicación (ADR-006): ve todos los comercios y crea los demás usuarios. La aplicación no guarda la contraseña en texto: se configura su *hash*. Desde la raíz del repositorio:
 
 ```bash
 app/backend/.venv/Scripts/python scripts/generar_hash_clave.py
@@ -94,7 +96,7 @@ Opción B, manual: **New > Web Service**, elegir el repositorio, **Runtime: Dock
 | `DB_SERVER` | `miservidor.database.windows.net` | sí |
 | `DB_USER` | usuario administrador de Azure SQL | sí |
 | `DB_PASSWORD` | contraseña del administrador | sí |
-| `APP_USUARIO` | usuario de prueba de la aplicación (por ejemplo `demo`) | sí |
+| `APP_USUARIO` | usuario administrador de la aplicación (por ejemplo `admin`) | sí |
 | `APP_CLAVE_HASH` | la línea generada en 4.1 | sí |
 | `SECRET_KEY` | la genera Render (`generateValue`); con carga manual, usar un valor aleatorio largo. También firma el código de verificación del inicio de sesión (antibot): no requiere configuración adicional | sí |
 | `DB_NAME` | `GastosEnergeticos` | no |
@@ -109,7 +111,8 @@ Si `DB_USER` está definido, la aplicación se conecta con login SQL, `Encrypt=y
 2. Pestaña **Logs**: revisar primero los registros de **compilación (build)**; errores del `Dockerfile` aparecen ahí. Luego los de **ejecución**: debe verse a gunicorn escuchando en el puerto indicado.
 3. Abrir `https://<servicio>.onrender.com/api/salud`. Debe responder `{"bd":"no_verificada","estado":"ok"}`. Para comprobar también la base: `https://<servicio>.onrender.com/api/salud?bd=1` debe responder `{"bd":"ok","estado":"ok"}` (si la base estaba pausada, la primera vez puede tardar o fallar; repetir).
 4. Abrir `https://<servicio>.onrender.com/`. Debe aparecer la pantalla "Iniciar sesión". Ingresar con `APP_USUARIO` y la contraseña elegida en 4.1; debe cargar el tablero con los datos de demostración y los gráficos.
-5. Probar "Cerrar sesión".
+5. Entrar a **Usuarios** y crear un usuario dueño para un comercio de demostración (los datos de demostración no traen usuarios); cerrar sesión e ingresar con ese usuario para comprobar que solo ve su comercio.
+6. Probar "Cerrar sesión".
 
 Seguridad del acceso: tras 5 intentos fallidos en un minuto desde una misma IP, el inicio de sesión responde "demasiados intentos". Ese contador está en memoria: se reinicia al reiniciarse el servicio y, como hay 2 procesos, cada uno cuenta por separado.
 
@@ -122,8 +125,9 @@ Seguridad del acceso: tras 5 intentos fallidos en un minuto desde una misma IP, 
   bash scripts/desplegar_bd.sh miservidor adminsql db/06_seed_demo.sql
   ```
 
-  Borra todos los datos de las tablas y carga el conjunto ficticio.
-- **Cambiar la contraseña de prueba:** generar un hash nuevo (4.1), actualizar `APP_CLAVE_HASH` en Render (Environment) y esperar el reinicio. Las sesiones abiertas siguen válidas hasta que venzan (8 horas) o se cambie `SECRET_KEY`.
+  Borra todos los datos de las tablas, incluidos los usuarios creados desde la pantalla Usuarios (`db/06_seed_demo.sql` ejecuta `DELETE FROM dbo.Usuario`), y carga el conjunto ficticio. Hay que volver a crear los dueños.
+- **Crear dueños:** el administrador los crea desde la pantalla Usuarios (ver `docs/manual_usuario.md`, sección 3.10). Cada dueño queda asociado a un comercio.
+- **Cambiar la contraseña del administrador:** generar un hash nuevo (4.1), actualizar `APP_CLAVE_HASH` en Render (Environment) y esperar el reinicio. Las contraseñas de los dueños las cambia el administrador desde Usuarios. Las sesiones abiertas siguen válidas hasta que venzan (8 horas) o se cambie `SECRET_KEY`.
 - **Actualizar la aplicación:** subir los cambios al repositorio; Render vuelve a desplegar si el despliegue automático está activo.
 - **Al terminar el semestre:** para no consumir crédito ni dejar un servidor expuesto, eliminar o suspender el servicio en Render, eliminar la regla de firewall `0.0.0.0-255.255.255.255` y eliminar el servidor o el grupo de recursos en Azure. Verificar en el panel de costos de Azure que no queden recursos activos.
 

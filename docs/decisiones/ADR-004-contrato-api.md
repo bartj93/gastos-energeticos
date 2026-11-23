@@ -36,6 +36,7 @@ Formato único: `{ "error": "<codigo>", "mensaje": "<texto en español apto para
 | THROW 50010 | 400 | `periodo_invalido` |
 | THROW 50011 | 404 | `no_encontrado` |
 | THROW 50012 | 400 | `rango_invalido` |
+| Acción que el rol del usuario no tiene (ADR-006) | 403 | `prohibido` |
 | Violación de UNIQUE (SQL 2627 / 2601) | 409 | `duplicado` |
 | Violación de CHECK o FK (SQL 547) | 400 | `restriccion` |
 | Cualquier otro error | 500 | `error_interno` (sin detalles técnicos en `mensaje`; el detalle va al log) |
@@ -136,6 +137,21 @@ Orden de evaluación de `POST /api/sesion` y errores nuevos (los demás contrato
 4. 401 `credenciales_invalidas`: ya existente.
 
 El desafío sirve una sola vez: se descarta al evaluarlo, sea correcto o no, por lo que tras cualquier fallo hay que pedir `GET /api/sesion/desafio` de nuevo. Los fallos de trampa y de captcha cuentan para el límite de intentos fallidos. Con el inicio de sesión desactivado, `POST /api/sesion` no exige captcha. Pruebas: `tests/api/test_sesion.py`.
+
+### Usuarios, roles y control por comercio (adenda 2026-11-23)
+Diseño y reglas de acceso por rol: `docs/decisiones/ADR-006-usuarios-por-comercio.md`. Resumen del contrato:
+
+- `GET /api/sesion` agrega a su respuesta `rol` (`ADMIN` o `DUENO`), `comercio_id` y `comercio_nombre` (NULL para ADMIN).
+- Recurso nuevo `/api/usuarios` (solo ADMIN; un DUENO recibe 403 `prohibido`). Objeto: `{ id, nombre_usuario, rol, comercio_id, comercio_nombre, activo, creado_en }`; nunca incluye `clave_hash`.
+
+| Método y ruta | Entrada | Notas |
+|---|---|---|
+| `GET /api/usuarios` | | Incluye usuarios desactivados. |
+| `POST /api/usuarios` | `{ nombre_usuario, clave, rol, comercio_id }` | `clave` de al menos 8 caracteres. 201 con el usuario. Nombre repetido: 409 `duplicado`. `comercio_id` obligatorio para DUENO; con ADMIN: 400. |
+| `PUT /api/usuarios/{id}` | `{ clave?, rol?, comercio_id?, activo? }` | Un ADMIN no puede desactivarse ni quitarse el rol a sí mismo (400). |
+| `DELETE /api/usuarios/{id}` | | Baja lógica (`activo = false`). |
+
+Error nuevo en la tabla de §2: 403 `prohibido` (`"No tiene permiso para realizar esta acción."`), para acciones que el rol no tiene. Los ids de otro comercio responden 404 `no_encontrado` para un DUENO. Pruebas: `tests/api/test_usuarios.py`.
 
 ## 4. Interfaz web
 

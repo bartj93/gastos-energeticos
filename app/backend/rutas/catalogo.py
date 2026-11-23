@@ -1,6 +1,7 @@
 """Comercios, establecimientos y medidores (RF-01, RF-02)."""
 from flask import Blueprint, jsonify, request
 
+import acceso
 import validacion as v
 from basedatos import ApiError, consultar, consultar_una, ejecutar
 
@@ -42,12 +43,17 @@ def _comercio(id_):
 
 @bp.get("/comercios")
 def listar_comercios():
-    sql = SQL_COMERCIO + ("" if v.incluir_inactivos() else " WHERE activo = 1") + " ORDER BY nombre, id"
-    return jsonify(consultar(sql))
+    condiciones, params = [], []
+    if not v.incluir_inactivos():
+        condiciones.append("activo = 1")
+    acceso.agregar(condiciones, params, acceso.condicion_comercio("id"))
+    sql = SQL_COMERCIO + (" WHERE " + " AND ".join(condiciones) if condiciones else "")
+    return jsonify(consultar(sql + " ORDER BY nombre, id", params))
 
 
 @bp.post("/comercios")
 def crear_comercio():
+    acceso.exigir_admin()
     d = v.cuerpo()
     nombre = v.texto(d, "nombre", obligatorio=True)
     return jsonify(_comercio(_insertar("Comercio", ["nombre"], [nombre]))), 201
@@ -55,11 +61,13 @@ def crear_comercio():
 
 @bp.get("/comercios/<int:id_>")
 def ver_comercio(id_):
+    acceso.comercio(id_)
     return jsonify(_comercio(id_))
 
 
 @bp.put("/comercios/<int:id_>")
 def editar_comercio(id_):
+    acceso.comercio(id_)
     d = v.cuerpo()
     _comercio(id_)
     cambios = {}
@@ -67,12 +75,15 @@ def editar_comercio(id_):
         cambios["nombre"] = v.texto(d, "nombre", obligatorio=True)
     if "activo" in d:
         cambios["activo"] = v.booleano(d, "activo", obligatorio=True)
+        if not cambios["activo"] and not acceso.es_admin():
+            raise acceso.prohibido()  # un DUENO no desactiva su propio comercio (como DELETE)
     _actualizar("Comercio", id_, cambios)
     return jsonify(_comercio(id_))
 
 
 @bp.delete("/comercios/<int:id_>")
 def desactivar_comercio(id_):
+    acceso.exigir_admin()
     _comercio(id_)
     ejecutar("UPDATE dbo.Comercio SET activo = 0 WHERE id = ?", (id_,))
     return jsonify(_comercio(id_))
@@ -91,8 +102,10 @@ def listar_establecimientos():
     condiciones, params = [], []
     comercio_id = v.id_consulta("comercio_id")
     if comercio_id:
+        acceso.comercio(comercio_id)
         condiciones.append("e.comercio_id = ?")
         params.append(comercio_id)
+    acceso.agregar(condiciones, params, acceso.condicion_comercio("e.comercio_id"))
     if not v.incluir_inactivos():
         condiciones.append("e.activo = 1")
     sql = SQL_ESTAB + (" WHERE " + " AND ".join(condiciones) if condiciones else "")
@@ -101,6 +114,7 @@ def listar_establecimientos():
 
 @bp.get("/establecimientos/<int:id_>")
 def ver_establecimiento(id_):
+    acceso.establecimiento(id_)
     return jsonify(_establecimiento(id_))
 
 
@@ -126,7 +140,12 @@ def _campos_establecimiento(d, obligatorio):
 @bp.post("/establecimientos")
 def crear_establecimiento():
     d = v.cuerpo()
+    propio = acceso.comercio_propio()
+    if propio is not None and d.get("comercio_id") is None:
+        d = dict(d, comercio_id=propio)  # un DUENO crea siempre en su comercio
     comercio_id = v.entero(d, "comercio_id", obligatorio=True, maximo=2147483647)
+    if propio is not None and comercio_id != propio:
+        raise acceso.prohibido()
     campos = _campos_establecimiento(d, obligatorio=True)
     comercio = _comercio(comercio_id)
     if not comercio["activo"]:
@@ -140,6 +159,7 @@ def crear_establecimiento():
 
 @bp.put("/establecimientos/<int:id_>")
 def editar_establecimiento(id_):
+    acceso.establecimiento(id_)
     d = v.cuerpo()
     _establecimiento(id_)
     campos = _campos_establecimiento(d, obligatorio=False)
@@ -151,6 +171,7 @@ def editar_establecimiento(id_):
 
 @bp.delete("/establecimientos/<int:id_>")
 def desactivar_establecimiento(id_):
+    acceso.establecimiento(id_)
     _establecimiento(id_)
     ejecutar("UPDATE dbo.Establecimiento SET activo = 0 WHERE id = ?", (id_,))
     return jsonify(_establecimiento(id_))
@@ -162,8 +183,10 @@ def listar_medidores():
     condiciones, params = [], []
     est = v.id_consulta("establecimiento_id")
     if est:
+        acceso.establecimiento(est)
         condiciones.append("establecimiento_id = ?")
         params.append(est)
+    acceso.agregar(condiciones, params, acceso.condicion_establecimientos("establecimiento_id"))
     if not v.incluir_inactivos():
         condiciones.append("activo = 1")
     sql = SQL_MEDIDOR + (" WHERE " + " AND ".join(condiciones) if condiciones else "")
@@ -176,6 +199,7 @@ def crear_medidor():
     est_id = v.entero(d, "establecimiento_id", obligatorio=True, maximo=2147483647)
     codigo = v.texto(d, "codigo", obligatorio=True, maximo=30)
     descripcion = v.texto(d, "descripcion", maximo=200)
+    acceso.establecimiento(est_id)
     est = _establecimiento(est_id)
     if not est["activo"]:
         raise v.error("El establecimiento indicado está inactivo.")

@@ -1,5 +1,6 @@
 // Inicio: resumen general y accesos rápidos. Solo lectura; usa /comercios, /establecimientos, /medidores, /facturas y /alertas.
 import { api } from '../api.js';
+import { esAdmin } from '../sesion.js';
 import { h, vacio, alertaError, mostrarError, fmtGs, fmtPeriodo, fmtFechaHora, NULO } from '../util.js';
 
 const ACCESOS_REGISTRO = [
@@ -14,6 +15,10 @@ const ACCESOS_ANALISIS = [
   ['comparar', 'Comparar', 'Compare períodos o sucursales de un comercio.'],
   ['alertas', 'Alertas', 'Revise los avisos por presupuesto y por umbral.'],
   ['reportes', 'Reportes', 'Consulte el reporte consolidado y expórtelo en CSV.'],
+];
+
+const ACCESOS_ADMIN = [
+  ['usuarios', 'Usuarios', 'Cree usuarios y asigne a cada dueño su comercio.'],
 ];
 
 function tarjeta(etiqueta, valor, detalle) {
@@ -47,7 +52,8 @@ export async function render(raiz) {
     h('section', { 'aria-labelledby': 'inicio-accesos-t' },
       h('h2', { id: 'inicio-accesos-t' }, 'Accesos rápidos'),
       grupo('Registrar datos', ACCESOS_REGISTRO),
-      grupo('Analizar', ACCESOS_ANALISIS)),
+      grupo('Analizar', ACCESOS_ANALISIS),
+      esAdmin() ? grupo('Administrar', ACCESOS_ADMIN) : null),
     h('section', { class: 'panel', 'aria-labelledby': 'inicio-pasos-t' },
       h('h2', { id: 'inicio-pasos-t' }, 'Cómo empezar'),
       h('ol', { class: 'inicio-pasos' },

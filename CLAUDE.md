@@ -164,7 +164,13 @@ Alerta (id PK, establecimiento_id FK NOT NULL, periodo CHAR(7) NOT NULL,
         tipo VARCHAR(20) CHECK IN ('PRESUPUESTO','UMBRAL'), mensaje NVARCHAR(300),
         generada_en DATETIME2 DEFAULT SYSDATETIME(),
         UNIQUE(establecimiento_id, periodo, tipo))
+
+Usuario (id PK, nombre_usuario UNIQUE, clave_hash, rol CHECK IN ('ADMIN','DUENO'),
+         comercio_id FK -> Comercio NULL (obligatorio para DUENO, NULL para ADMIN),
+         activo BIT DEFAULT 1, creado_en)   -- ADR-006
 ```
+
+Acceso por usuario (ADR-006): un ADMIN ve todo y administra usuarios; un DUENO solo ve su comercio y lo que cuelga de él. Toda ruta nueva que reciba ids debe usar los helpers de `app/backend/acceso.py` (404 ante ids de otro comercio, 403 `prohibido` ante acciones del rol).
 
 Notas de diseño:
 
@@ -310,6 +316,8 @@ Base: `/api`. Respuestas JSON. Errores con `{ "error": "codigo", "mensaje": "tex
 | GET | `/reportes/consolidado` | Reporte consolidado en JSON (vista imprimible) |
 | GET | `/reportes/csv` | Exportación CSV |
 | GET | `/salud` | Estado de la aplicación y de la conexión a la base |
+| GET/POST/DELETE | `/sesion`, GET `/sesion/desafio` | Inicio de sesión con captcha (ADR-005) |
+| GET/POST, PUT/DELETE | `/usuarios`, `/usuarios/{id}` | Solo ADMIN (ADR-006) |
 
 Si `ui-agent` o `backend-agent` necesitan un cambio de contrato, lo proponen al orquestador. No lo implementan por su cuenta.
 

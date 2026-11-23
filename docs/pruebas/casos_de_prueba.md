@@ -1,10 +1,10 @@
-# Casos de prueba CP-01 a CP-15
+# Casos de prueba CP-01 a CP-17
 
 ## 1. Propósito y alcance
 
 Este documento registra los catorce casos de prueba obligatorios (CLAUDE.md §8.1 y `docs/trazabilidad.md` §2) del sistema de gestión y análisis de gastos energéticos para pequeños comercios. Cada caso indica la precondición, los pasos, los datos de entrada, el resultado esperado calculado a mano antes de ejecutar, el resultado obtenido al ejecutar sobre el sistema real y el estado.
 
-CP-15 se agregó el 2026-11-23 como caso manual adicional (inicio de sesión con código de verificación) y no forma parte de los catorce obligatorios.
+CP-15 se agregó el 2026-11-23 como caso manual adicional (inicio de sesión con código de verificación) y no forma parte de los catorce obligatorios. CP-16 (un dueño solo ve su comercio) y CP-17 (presupuesto base desde Presupuestos) se agregaron el mismo día, también como casos manuales adicionales.
 
 Los resultados esperados se obtuvieron con cuentas a mano a partir de los datos de `db/06_seed_demo.sql` y de las reglas de ADR-002, ADR-003 y ADR-004; no se copiaron de la salida del sistema.
 
@@ -76,8 +76,10 @@ Convención de los pasos manuales: `P` denota un `POST` JSON y `G` un `GET` cont
 | CP-13 | Comparación entre sucursales con variación absoluta y porcentual | RF-07 | API | Aprobado |
 | CP-14 | Totales del gráfico de gasto coinciden con `vw_gasto_mensual` | RF-10 | Interfaz | Aprobado |
 | CP-15 | Inicio de sesión con código de verificación | Seguridad (ADR-005) | Interfaz y API | Parcial (rechazo verificado; ingreso con código correcto pendiente de verificación manual) |
+| CP-16 | Un dueño solo ve su comercio | Seguridad (ADR-006) | Interfaz y API | Aprobado |
+| CP-17 | Presupuesto base desde Presupuestos | RF-08 | Interfaz y API | Aprobado |
 
-Resultado de la ejecución automatizada de la sesión: `pytest tests/casos -q` da 14 passed; `pytest tests/api -q` da 33 passed. Recuento: 15 casos documentados; 14 aprobados y 1 (CP-15) parcial.
+Resultado de la ejecución automatizada de la sesión: `pytest tests/casos -q` da 14 passed; `pytest tests/api -q` da 33 passed. Recuento: 17 casos documentados; 16 aprobados y 1 (CP-15) parcial. Al 2026-11-23, `pytest tests -q` da 121 pruebas aprobadas y `scripts/verificar_bd.sql` da 82 comprobaciones sin fallas.
 
 Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del seed, por lo que algunas validan sus conteos de forma relativa o limitan el rango de períodos; los pasos manuales de este documento se ejecutaron sobre el seed recién recargado.
 
@@ -328,6 +330,40 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
 - **Estado:** Parcial (no se marca como aprobado completo hasta que el equipo verifique el ingreso con código correcto en la versión publicada).
 - **Evidencia:** 13 pruebas automáticas en `tests/api/test_sesion.py` (código incorrecto, vencido, de un solo uso, reemplazo por un desafío nuevo, campo trampa, límite de intentos); revisión en el navegador del 2026-11-23, también a 375 px de ancho.
 
+### CP-16: Un dueño solo ve su comercio
+
+- **ID:** CP-16
+- **Requisito:** control de acceso por comercio (ADR-006, ADR-004 adenda de usuarios). No corresponde a un RF.
+- **Tipo:** manual (interfaz y API).
+- **Precondición:** inicio de sesión activo; datos de demostración cargados (Comercio Demo A y Comercio Demo B); el administrador creó un usuario con rol dueño del Comercio Demo A mediante `POST /api/usuarios`.
+- **Pasos:**
+  1. Iniciar sesión con el usuario dueño del Comercio Demo A.
+  2. Observar la barra superior y el menú.
+  3. Intentar abrir la ruta `#usuarios`.
+  4. Recorrer las 10 pantallas de la aplicación y revisar si aparece algún dato del Comercio Demo B.
+  5. Pedir `GET /api/usuarios` y comprobar que la lista del administrador no expone `clave_hash`.
+- **Datos de entrada:** usuario dueño creado para la prueba (la contraseña no se registra en este documento).
+- **Resultado esperado:** la barra muestra "usuario · Comercio Demo A"; el menú no incluye Usuarios y la ruta `#usuarios` devuelve a Inicio; ninguna de las 10 pantallas muestra datos del Comercio Demo B; la lista de usuarios no contiene `clave_hash`; sin errores de consola.
+- **Resultado obtenido:** coincide con lo esperado en todos los puntos (verificado por el orquestador el 2026-11-23). La lista de usuarios no expone `clave_hash`.
+- **Estado:** Aprobado.
+- **Evidencia:** revisión en el navegador del 2026-11-23; pruebas automáticas de acceso cruzado entre dos comercios en `tests/api/test_usuarios.py`; casos 16a a 16h de `scripts/verificar_bd.sql` sobre la tabla `Usuario`. No se guardaron capturas en `docs/evidencias/`.
+
+### CP-17: Presupuesto base desde Presupuestos
+
+- **ID:** CP-17
+- **Requisito:** RF-08 (presupuesto mensual por defecto del establecimiento, editable desde la pantalla).
+- **Tipo:** manual (interfaz y API).
+- **Precondición:** aplicación en ejecución con datos de demostración; un establecimiento sin presupuesto base o con uno que se pueda reemplazar.
+- **Pasos:**
+  1. Entrar a Presupuestos, elegir el establecimiento y, en "Presupuesto base del establecimiento", escribir 1.500.000 y presionar "Guardar presupuesto base".
+  2. En la sección "Presupuesto de un mes en particular", elegir un período que no tenga presupuesto propio y leer el presupuesto vigente.
+  3. Presionar "Quitar presupuesto base" y volver a leer el presupuesto vigente de ese período.
+- **Datos de entrada:** monto 1.500.000 Gs. (valor de prueba).
+- **Resultado esperado:** tras el paso 1, el presupuesto vigente del período es 1.500.000 con origen "defecto"; tras el paso 3, el período queda sin presupuesto.
+- **Resultado obtenido:** coincide con lo esperado (verificado por el orquestador el 2026-11-23): al guardar, vigente 1.500.000 con origen "defecto"; al quitar, sin presupuesto. La pantalla usa `PUT /api/establecimientos/{id}` con `presupuesto_mensual`.
+- **Estado:** Aprobado.
+- **Evidencia:** revisión en el navegador del 2026-11-23. No se guardó captura en `docs/evidencias/`.
+
 ---
 
 ## 7. Limitaciones
@@ -335,4 +371,5 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
 - La apertura del CSV en una hoja de cálculo real (CP-09) no se ejecutó por falta de Excel en el equipo de pruebas; se verificó con un analizador CSV estándar.
 - Los casos se ejecutaron con datos de demostración ficticios; no constituyen datos reales ni estadísticas.
 - CP-14 se verificó en un solo navegador; la comparación visual con diferentes tamaños de pantalla no forma parte de este caso.
+- CP-16 y CP-17 son manuales y se ejecutaron una vez, sin capturas guardadas; las pruebas automáticas de `tests/api/test_usuarios.py` cubren además los casos de borde del control de acceso.
 - CP-15 es manual y parcial: el ingreso con código correcto en la versión publicada no se verificó a mano. El antibot es una barrera contra automatizaciones simples y no tiene alternativa para personas con baja visión.

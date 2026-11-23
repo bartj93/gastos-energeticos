@@ -122,7 +122,7 @@ La propuesta se enfoca específicamente en el control de gastos energéticos de 
 
 ### 5.4 Viabilidad
 
-La solución se implementó como versión académica con tecnologías gratuitas y datos ingresados manualmente, sin comprar sensores ni integrar sistemas externos. Stack efectivamente utilizado (`docs/decisiones/ADR-001-stack.md`): SQL Server 2022 (Developer Edition) para la base de datos; Python 3 con Flask para la API; pyodbc con ODBC Driver 18 para el acceso a datos; HTML, CSS y JavaScript sin framework para la interfaz; Chart.js (copia local en `app/frontend/vendor/`, sin depender de internet) para los gráficos; pytest para las pruebas. Todo corre en local sobre equipos del equipo; además existe una versión publicada de prueba (Render y Azure SQL Database, `docs/decisiones/ADR-005-despliegue.md` y `docs/despliegue.md`) con un usuario de prueba compartido. La aplicación se desarrolló dentro del período de seis semanas priorizando las funciones esenciales. Limitaciones conocidas: el inicio de sesión es simple (un usuario de prueba compartido, sin usuarios por comercio ni recuperación de contraseña), la versión publicada no es un sistema de producción y la imagen Docker y la conexión a Azure SQL dependen de la verificación del equipo (`docs/pendientes.md`; ver XIV y XV).
+La solución se implementó como versión académica con tecnologías gratuitas y datos ingresados manualmente, sin comprar sensores ni integrar sistemas externos. Stack efectivamente utilizado (`docs/decisiones/ADR-001-stack.md`): SQL Server 2022 (Developer Edition) para la base de datos; Python 3 con Flask para la API; pyodbc con ODBC Driver 18 para el acceso a datos; HTML, CSS y JavaScript sin framework para la interfaz; Chart.js (copia local en `app/frontend/vendor/`, sin depender de internet) para los gráficos; pytest para las pruebas. Todo corre en local sobre equipos del equipo; además existe una versión publicada de prueba (Render y Azure SQL Database, `docs/decisiones/ADR-005-despliegue.md` y `docs/despliegue.md`) con inicio de sesión y usuarios por comercio (ADR-006). La aplicación se desarrolló dentro del período de seis semanas priorizando las funciones esenciales. Limitaciones conocidas: el inicio de sesión es simple (administrador y dueños por comercio, sin recuperación de contraseña), la versión publicada no es un sistema de producción y la imagen Docker y la conexión a Azure SQL dependen de la verificación del equipo (`docs/pendientes.md`; ver XIV y XV).
 
 ---
 
@@ -151,8 +151,8 @@ Diseñar e implementar un software con base de datos relacional que permita regi
 | Meta | Unidad de medida | Resultado esperado | Plazo | Situación al 2026-11-18 |
 |---|---|---|---|---|
 | Desarrollar una aplicación funcional | Aplicación | Versión funcional con registro y consultas principales | 20/11/2026 | **Cumplida.** Aplicación en `app/backend/` y `app/frontend/`; los 11 requisitos (RF-01 a RF-11) figuran como "Probado" en `docs/trazabilidad.md`. |
-| Diseñar la base de datos | Modelo y base de datos | Modelo relacional implementado en SQL Server | 30/10/2026 | **Cumplida.** Scripts `db/01` a `db/07` ejecutados dos veces seguidas desde cero sin errores; 74 comprobaciones de base de datos aprobadas (2026-11-23) (`scripts/verificar_bd.sql`, `docs/trazabilidad.md` §3). Diagrama en `db/diagrama_er.md`. |
-| Probar las funciones principales | Casos de prueba | Al menos 10 pruebas documentadas | 13/11/2026 | **Cumplida y superada.** 15 casos documentados, 14 aprobados y CP-15 (inicio de sesión con código de verificación) parcial (`docs/pruebas/casos_de_prueba.md`); 84 pruebas automatizadas aprobadas (`pytest tests -q`, 2026-11-23). Observación: CP-09 (CSV) se verificó con Python; falta abrir el archivo en una hoja de cálculo. El registro del cumplimiento es de 2026-11-17 y 2026-11-18, posterior al plazo previsto (13/11/2026). |
+| Diseñar la base de datos | Modelo y base de datos | Modelo relacional implementado en SQL Server | 30/10/2026 | **Cumplida.** Scripts `db/01` a `db/07` ejecutados dos veces seguidas desde cero sin errores; 82 comprobaciones de base de datos aprobadas (2026-11-23) (`scripts/verificar_bd.sql`, `docs/trazabilidad.md` §3). Diagrama en `db/diagrama_er.md`. |
+| Probar las funciones principales | Casos de prueba | Al menos 10 pruebas documentadas | 13/11/2026 | **Cumplida y superada.** 17 casos documentados, 16 aprobados y CP-15 (inicio de sesión con código de verificación) parcial (`docs/pruebas/casos_de_prueba.md`); 121 pruebas automatizadas aprobadas (`pytest tests -q`, 2026-11-23). Observación: CP-09 (CSV) se verificó con Python; falta abrir el archivo en una hoja de cálculo. El registro del cumplimiento es de 2026-11-17 y 2026-11-18, posterior al plazo previsto (13/11/2026). |
 | Validar la utilidad inicial | Comercios consultados | 5 a 10 comercios entrevistados o encuestados | 13/11/2026 | **No cumplida.** Instrumento preparado; 0 comercios consultados. El equipo decidió no realizar la consulta por tiempo insuficiente dentro del plazo de 6 semanas (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
 
 ---
@@ -184,7 +184,7 @@ Mejorar la organización de facturas y lecturas y facilitar la identificación d
 | Dimensión | Indicador | Situación inicial | Meta | Medio de verificación | Situación al 2026-11-18 |
 |---|---|---|---|---|---|
 | Tecnológico | Funciones principales operativas | Sin sistema desarrollado | Registro, comparación y reportes operativos | Demostración y lista de pruebas | 11 de 11 requisitos funcionales en estado "Probado" (`docs/trazabilidad.md`). |
-| Calidad | Pruebas aprobadas | Por medir | Al menos 10 casos ejecutados y documentados | Registro de pruebas | 14 de 15 casos aprobados (CP-15 parcial); 74 comprobaciones de base de datos aprobadas; 84 pruebas automatizadas aprobadas (`docs/pruebas/casos_de_prueba.md`, `docs/trazabilidad.md`). |
+| Calidad | Pruebas aprobadas | Por medir | Al menos 10 casos ejecutados y documentados | Registro de pruebas | 16 de 17 casos aprobados (CP-15 parcial); 82 comprobaciones de base de datos aprobadas; 121 pruebas automatizadas aprobadas (`docs/pruebas/casos_de_prueba.md`, `docs/trazabilidad.md`). |
 | Usuarios | Comercios consultados | 0 al inicio del proyecto | 5 a 10 comercios consultados | Encuestas o notas de entrevistas | No medido: 0 comercios consultados; la consulta no se realizó (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
 | Organizacional | Tiempo para comparar períodos | Se medirá durante la validación | Comparación generada desde el sistema | Demostración con datos de prueba | No medido con usuarios. La comparación entre períodos y sucursales está operativa con datos de demostración ficticios (CP-13). |
 | ODS 7 | Reportes de consumo generados | 0 en el sistema nuevo | Reportes mensuales disponibles | Capturas de pantalla y base de datos | Reporte consolidado imprimible y CSV disponibles (RF-11, CP-09). Capturas de pantalla: pendientes de guardar en `docs/evidencias/`. |
@@ -208,7 +208,7 @@ Mejorar la organización de facturas y lecturas y facilitar la identificación d
 
 ### 11.1 Metodología
 
-Se siguió un enfoque de desarrollo incremental por fases: (1) arquitectura y decisiones documentadas (ADR-001 a ADR-005 en `docs/decisiones/`); (2) base de datos con scripts SQL numerados y repetibles (`db/01` a `db/07`), ejecutados desde cero dos veces seguidas; (3) backend con API JSON y lógica de cálculo en vistas y procedimientos almacenados; (4) interfaz web, gráficos y reportes; (5) pruebas: 15 casos documentados (14 aprobados y uno parcial) con resultado esperado calculado a mano, pruebas automatizadas con pytest (`tests/`) y verificación SQL (`scripts/verificar_bd.sql`); (6) matriz de trazabilidad entre requisitos, objetos de base de datos, endpoints, interfaz y pruebas (`docs/trazabilidad.md`); (7) documentación y presentación; la validación con usuarios no se realizó.
+Se siguió un enfoque de desarrollo incremental por fases: (1) arquitectura y decisiones documentadas (ADR-001 a ADR-006 en `docs/decisiones/`); (2) base de datos con scripts SQL numerados y repetibles (`db/01` a `db/07`), ejecutados desde cero dos veces seguidas; (3) backend con API JSON y lógica de cálculo en vistas y procedimientos almacenados; (4) interfaz web, gráficos y reportes; (5) pruebas: 17 casos documentados (16 aprobados y uno parcial) con resultado esperado calculado a mano, pruebas automatizadas con pytest (`tests/`) y verificación SQL (`scripts/verificar_bd.sql`); (6) matriz de trazabilidad entre requisitos, objetos de base de datos, endpoints, interfaz y pruebas (`docs/trazabilidad.md`); (7) documentación y presentación; la validación con usuarios no se realizó.
 
 Herramientas utilizadas: SQL Server 2022, `sqlcmd`, Python, Flask, pyodbc, HTML/CSS/JavaScript, Chart.js, pytest, editor de código y navegador.
 
@@ -222,7 +222,7 @@ El problema se identificó a partir de la situación descrita en 3.1; no se reco
 | 2 | Requisitos y alcance del software | 15/10/2026 | 19/10/2026 | Gabriel López y Facundo Mármol | Lista de requisitos y alcance | Hecha: requisitos RF-01 a RF-11 y alcance en `CLAUDE.md` §4. |
 | 3 | Diseño de base de datos y modelo entidad-relación | 20/10/2026 | 27/10/2026 | William Ortola y Gabriel López | Diagrama ER y modelo relacional | Hecha: `db/02_tables.sql`, `db/diagrama_er.md`. |
 | 4 | Desarrollo de base de datos e interfaz | 28/10/2026 | 08/11/2026 | Todo el equipo, por módulos | Base de datos y versión funcional | Hecha: `db/`, `app/backend/`, `app/frontend/`. |
-| 5 | Pruebas, reportes y validación | 09/11/2026 | 13/11/2026 | Víctor Rodas y Facundo Mármol | Casos de prueba y reportes | Pruebas hechas (15 casos documentados: 14 aprobados y CP-15 parcial); validación con comercios no realizada. |
+| 5 | Pruebas, reportes y validación | 09/11/2026 | 13/11/2026 | Víctor Rodas y Facundo Mármol | Casos de prueba y reportes | Pruebas hechas (17 casos documentados: 16 aprobados y CP-15 parcial); validación con comercios no realizada. |
 | 6 | Documentación y preparación de presentación | 14/11/2026 | 20/11/2026 | Isaías Rojas y todo el equipo | Documento final, manual y demostración | Hecha en lo esencial: formulario actualizado, guion de presentación (`docs/formulario_proyecto/`), documento técnico y manual de usuario; pendientes capturas y armado de diapositivas. |
 
 *Nota: el registro de las actividades 2 a 5 en el repositorio corresponde al 2026-11-17 y 2026-11-18; el equipo puede ajustar las fechas efectivas en el Word.*
@@ -267,7 +267,7 @@ Montos en guaraníes (Gs.). No se realizó ninguna compra; se usaron herramienta
 | Retrasos o distribución desigual de tareas | Media | Medio | Asignar responsables, revisar avances semanalmente y documentar el trabajo. | Parcialmente materializado: la validación con comercios no se realizó; la documentación se cerró. |
 | *(Nuevo)* Los gráficos dependían de internet (Chart.js por CDN) | Media | Medio | Guardar una copia local de Chart.js en `app/frontend/vendor/`. | Resuelto: copia local (v4.4.1), ADR-001 y ADR-005 actualizados. |
 | *(Nuevo)* Las pruebas automáticas recargan los datos de demostración | Baja | Medio | No ejecutar `pytest` sobre una base con datos reales de comercios ni durante las entrevistas; reponer los datos entre participantes. | Documentado en `docs/pendientes.md` y `docs/evidencias/instrumento/guia_demostracion.md`. |
-| *(Nuevo)* Acceso a la versión publicada con un único usuario de prueba compartido | Media | Medio | Inicio de sesión simple con contraseña en hash y límite de intentos; usar solo datos de demostración; usuarios por comercio como trabajo futuro. | Parcialmente mitigado (ADR-005): no es un sistema de producción. |
+| *(Nuevo)* Acceso a la versión publicada por personas no autorizadas o a datos de otros comercios | Media | Medio | Inicio de sesión simple con contraseña en hash, código de verificación y límite de intentos; usuarios por comercio con roles (ADR-006); usar solo datos de demostración. | Parcialmente mitigado (ADR-005 y ADR-006): no es un sistema de producción y no hay recuperación de contraseña. |
 
 Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
@@ -277,7 +277,7 @@ Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
 ¿El proyecto puede continuar después del Workshop?   ☐ Sí   ☐ No   ☐ Requiere una segunda etapa. *Casilla sin marcar, como en el original: decisión del equipo.*
 
-**¿Cómo podría mantenerse o escalarse?** El proyecto podría continuar si se valida la utilidad con comercios, lo que no se hizo en esta etapa. La exportación de reportes (CSV e impresión) y la comparación entre sucursales ya están implementadas (RF-11 y RF-07). Como trabajo futuro, según la demanda que se identifique y lo registrado en `docs/pendientes.md`, se podrían agregar: usuarios por comercio y recuperación de contraseña (el inicio de sesión simple ya existe); desactivar medidores desde la aplicación (hoy solo posible desde la base de datos); control de tarifas; y modo oscuro (opcional). Quedan fuera de alcance, y no se prevén en esta etapa, la integración con medidores inteligentes o la distribuidora, el reconocimiento automático de facturas (OCR), las predicciones y la aplicación móvil nativa (`CLAUDE.md` §4.3).
+**¿Cómo podría mantenerse o escalarse?** El proyecto podría continuar si se valida la utilidad con comercios, lo que no se hizo en esta etapa. La exportación de reportes (CSV e impresión) y la comparación entre sucursales ya están implementadas (RF-11 y RF-07). Como trabajo futuro, según la demanda que se identifique y lo registrado en `docs/pendientes.md`, se podrían agregar: recuperación y cambio de contraseña por el propio usuario (el inicio de sesión y los usuarios por comercio ya existen, ADR-006); desactivar medidores desde la aplicación (hoy solo posible desde la base de datos); control de tarifas; y modo oscuro (opcional). Quedan fuera de alcance, y no se prevén en esta etapa, la integración con medidores inteligentes o la distribuidora, el reconocimiento automático de facturas (OCR), las predicciones y la aplicación móvil nativa (`CLAUDE.md` §4.3).
 
 **¿Puede convertirse en otro proyecto, investigación, emprendimiento o trabajo final de grado?** Eventualmente, si la validación demuestra interés, podría evolucionar a un servicio de suscripción para pequeños comercios o a un proyecto de investigación sobre hábitos de consumo energético. Es una posibilidad sujeta a evaluación comercial y técnica posterior; no existe compromiso ni plan al respecto.
 
@@ -301,9 +301,9 @@ Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
 8. **¿Qué impacto esperamos generar?** Se espera facilitar el registro de facturas, mejorar la comparación de gastos y ayudar a detectar aumentos significativos del gasto. El sistema promueve decisiones informadas, aunque no garantiza por sí mismo una reducción del consumo ni de las facturas.
 
-9. **¿Cómo mediremos los resultados?** Con el software: 15 casos de prueba documentados (14 aprobados y CP-15 parcial), 74 comprobaciones de base de datos y 84 pruebas automatizadas aprobadas. Con los usuarios: no se midió, porque la consulta a comercios no se realizó.
+9. **¿Cómo mediremos los resultados?** Con el software: 17 casos de prueba documentados (16 aprobados y CP-15 parcial), 82 comprobaciones de base de datos y 121 pruebas automatizadas aprobadas. Con los usuarios: no se midió, porque la consulta a comercios no se realizó.
 
-10. **¿Es viable y puede continuar después del Workshop?** Como versión inicial ya es viable: se construyó con tecnologías gratuitas (SQL Server, Python, Flask, Chart.js), datos ingresados manualmente y sin sensores ni integraciones externas. Podría continuar si se realiza la validación, con trabajo futuro como usuarios por comercio, desactivación de medidores y control de tarifas.
+10. **¿Es viable y puede continuar después del Workshop?** Como versión inicial ya es viable: se construyó con tecnologías gratuitas (SQL Server, Python, Flask, Chart.js), datos ingresados manualmente y sin sensores ni integraciones externas. Podría continuar si se realiza la validación, con trabajo futuro como recuperación de contraseña, desactivación de medidores y control de tarifas (los usuarios por comercio ya están implementados).
 
 ---
 
@@ -314,7 +314,7 @@ Disponibles en el repositorio:
 | Anexo | Ruta | Estado |
 |---|---|---|
 | Script SQL de la base de datos | `db/01_create_database.sql` a `db/06_seed_demo.sql` | Disponible |
-| Script de verificación de la base (74 comprobaciones) | `scripts/verificar_bd.sql` | Disponible |
+| Script de verificación de la base (82 comprobaciones) | `scripts/verificar_bd.sql` | Disponible |
 | Diagrama entidad-relación | `db/diagrama_er.md` | Disponible |
 | Casos de prueba (14) y resultados | `docs/pruebas/casos_de_prueba.md` | Disponible |
 | Pruebas automatizadas | `tests/api`, `tests/casos` | Disponible |

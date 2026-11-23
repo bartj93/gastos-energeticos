@@ -170,6 +170,7 @@ _DUPLICADOS = {
     "UQ_Presupuesto": "Ya existe un presupuesto para ese establecimiento y período.",
     "UQ_Lectura_medidor_fecha": "Ya existe una lectura para ese medidor en esa fecha.",
     "UQ_Alerta": "Ya existe una alerta para ese establecimiento, período y tipo.",
+    "UQ_Usuario_nombre_usuario": "Ya existe un usuario con ese nombre.",
 }
 
 _RESTRICCIONES = {

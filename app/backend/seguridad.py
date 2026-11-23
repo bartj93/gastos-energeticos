@@ -1,7 +1,10 @@
-"""Inicio de sesion simple, proteccion de /api/* y encabezados de seguridad (ADR-005).
+"""Inicio de sesion, proteccion de /api/* y encabezados de seguridad (ADR-005, ADR-006).
 
-Un unico usuario de prueba compartido: ``APP_USUARIO`` y ``APP_CLAVE_HASH`` (hash de
-werkzeug). La sesion es una cookie firmada de Flask con ``SECRET_KEY``.
+Administrador inicial: ``APP_USUARIO`` y ``APP_CLAVE_HASH`` (hash de werkzeug), rol ADMIN.
+Los demas usuarios (ADMIN o DUENO de un comercio) viven en ``dbo.Usuario``. La sesion es
+una cookie firmada de Flask con ``SECRET_KEY`` que guarda ``usuario``, ``rol``,
+``comercio_id`` y ``usuario_id``; en cada peticion se vuelve a comprobar en la base que
+el usuario siga activo (acceso.cargar_desde_sesion).
 
 Limitacion de intentos: se guarda en memoria del proceso. Se reinicia al reiniciar
 el servicio y, con varios workers de gunicorn, el limite se cuenta por worker
@@ -15,9 +18,11 @@ from collections import defaultdict, deque
 
 from flask import jsonify, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
+import acceso
 import captcha
+from basedatos import consultar_una
 
 MAX_INTENTOS = 5
 VENTANA_SEG = 60
@@ -27,6 +32,17 @@ DURACION_SESION_SEG = 8 * 3600
 _RUTAS_PUBLICAS_GET = {"/api/salud"}
 _RUTA_SESION = "/api/sesion"
 _RUTA_DESAFIO = "/api/sesion/desafio"
+
+# Hash ficticio: se usa cuando el usuario no existe para que el tiempo de respuesta
+# no revele si el nombre de usuario esta registrado.
+_HASH_FICTICIO = generate_password_hash("clave-ficticia-sin-uso")
+
+SQL_USUARIO_LOGIN = """
+    SELECT u.id, u.nombre_usuario, u.clave_hash, u.rol, u.comercio_id, u.activo,
+           c.nombre AS comercio_nombre, c.activo AS comercio_activo
+    FROM dbo.Usuario AS u
+    LEFT JOIN dbo.Comercio AS c ON c.id = u.comercio_id
+    WHERE u.nombre_usuario = ?"""
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; "
@@ -101,6 +117,11 @@ def _error(estado, codigo, mensaje):
     return r
 
 
+def _datos_sesion(usuario, rol, comercio_id, comercio_nombre, login_requerido=True):
+    return {"usuario": usuario, "login_requerido": login_requerido, "rol": rol,
+            "comercio_id": comercio_id, "comercio_nombre": comercio_nombre}
+
+
 def configurar(app, cfg):
     app.config["SECRET_KEY"] = cfg.secret_key or os.urandom(32).hex()
     app.config["SESSION_COOKIE_HTTPONLY"] = True
@@ -108,6 +129,8 @@ def configurar(app, cfg):
     app.config["SESSION_COOKIE_SECURE"] = cfg.produccion
     app.config["PERMANENT_SESSION_LIFETIME"] = DURACION_SESION_SEG
     app.config["SALUD_VERIFICA_BD"] = cfg.salud_verifica_bd
+    app.config["LOGIN_REQUERIDO"] = cfg.login_requerido
+    app.config["APP_USUARIO"] = cfg.usuario
     limitador = LimitadorIntentos()
 
     if cfg.produccion:
@@ -123,7 +146,9 @@ def configurar(app, cfg):
                                     (ruta in _RUTAS_PUBLICAS_GET or ruta == _RUTA_DESAFIO)):
             return None
         if session.get("usuario"):
-            return None
+            if acceso.cargar_desde_sesion() is not None:
+                return None
+            session.clear()  # usuario o comercio desactivado, o rol cambiado, desde la ultima peticion
         return _error(401, "no_autenticado", "Debe iniciar sesión para continuar.")
 
     @app.after_request
@@ -149,7 +174,7 @@ def configurar(app, cfg):
     @app.post(_RUTA_SESION)
     def iniciar_sesion():
         if not cfg.login_requerido:
-            return jsonify({"usuario": None, "login_requerido": False})
+            return jsonify(_datos_sesion(None, acceso.ADMIN, None, None, login_requerido=False))
         ip = request.remote_addr or "desconocida"
         if limitador.bloqueado(ip):
             return _error(429, "demasiados_intentos",
@@ -173,20 +198,48 @@ def configurar(app, cfg):
         # Se evaluan ambas comprobaciones siempre (sin cortocircuito) para no revelar cual fallo.
         usuario_ok = hmac.compare_digest(usuario.encode("utf-8"), cfg.usuario.encode("utf-8"))
         clave_ok = check_password_hash(cfg.clave_hash, clave)
-        if not (usuario_ok and clave_ok):
+        if usuario_ok:
+            # Administrador de las variables de entorno (se evalua primero, ADR-006).
+            if not clave_ok:
+                limitador.registrar_fallo(ip)
+                return _error(401, "credenciales_invalidas", "Usuario o contraseña incorrectos.")
+            session.clear()
+            session["usuario"] = cfg.usuario
+            session["rol"] = acceso.ADMIN
+            session["comercio_id"] = None
+            session["usuario_id"] = None
+            session.permanent = True
+            return jsonify(_datos_sesion(cfg.usuario, acceso.ADMIN, None, None))
+        # Usuario de la tabla dbo.Usuario. check_password_hash se ejecuta siempre (contra un
+        # hash ficticio si el usuario no existe) para no revelar si el nombre esta registrado.
+        fila = consultar_una(SQL_USUARIO_LOGIN, (usuario.strip(),)) if usuario.strip() else None
+        clave_tabla_ok = check_password_hash(fila["clave_hash"] if fila else _HASH_FICTICIO, clave)
+        habilitado = bool(
+            fila and fila["activo"]
+            and (fila["rol"] == acceso.ADMIN
+                 or (fila["rol"] == acceso.DUENO and fila["comercio_activo"])))
+        if not (fila and clave_tabla_ok and habilitado):
             limitador.registrar_fallo(ip)
             return _error(401, "credenciales_invalidas", "Usuario o contraseña incorrectos.")
         session.clear()
-        session["usuario"] = cfg.usuario
+        session["usuario"] = fila["nombre_usuario"]
+        session["rol"] = fila["rol"]
+        session["comercio_id"] = fila["comercio_id"]
+        session["usuario_id"] = fila["id"]
         session.permanent = True
-        return jsonify({"usuario": cfg.usuario, "login_requerido": True})
+        return jsonify(_datos_sesion(fila["nombre_usuario"], fila["rol"], fila["comercio_id"],
+                                     fila["comercio_nombre"]))
 
     @app.get(_RUTA_SESION)
     def ver_sesion():
         if not cfg.login_requerido:
-            return jsonify({"usuario": None, "login_requerido": False})
+            return jsonify(_datos_sesion(None, acceso.ADMIN, None, None, login_requerido=False))
         if session.get("usuario"):
-            return jsonify({"usuario": session["usuario"], "login_requerido": True})
+            actor = acceso.cargar_desde_sesion()
+            if actor is not None:
+                return jsonify(_datos_sesion(actor.usuario, actor.rol, actor.comercio_id,
+                                             actor.comercio_nombre))
+            session.clear()
         return _error(401, "no_autenticado", "Debe iniciar sesión para continuar.")
 
     @app.delete(_RUTA_SESION)

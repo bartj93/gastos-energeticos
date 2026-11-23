@@ -68,7 +68,7 @@ Registro de temas abiertos. Cualquier agente puede agregar entradas; solo el orq
 
 ## Cierre (doc-agent, 2026-11-18)
 
-Actualizado (cifras al 2026-11-18; las vigentes al 2026-11-23 son 84 pruebas y 74 comprobaciones, ver las notas finales) a los hechos verificados por el orquestador el 2026-11-18 (70 pruebas aprobadas, 46 comprobaciones de base, scripts dos veces seguidas sin error, Chart.js local, inicio de sesión simple, validación no realizada):
+Actualizado (cifras al 2026-11-18; las vigentes al 2026-11-23 son 121 pruebas y 82 comprobaciones, ver las notas finales) a los hechos verificados por el orquestador el 2026-11-18 (70 pruebas aprobadas, 46 comprobaciones de base, scripts dos veces seguidas sin error, Chart.js local, inicio de sesión simple, validación no realizada):
 
 - Actualizados: `docs/formulario_proyecto/formulario_actualizado.md` (secciones I, III, 4.2, V, VII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII), `cambios_respecto_original.md` (decisiones 6 y 8 resueltas), `guion_presentacion.md`, `docs/documento_tecnico.md` (arquitectura, pruebas, seguridad, limitaciones), `docs/manual_usuario.md` (internet y sesión), `docs/evidencias/README.md`, `docs/trazabilidad.md` (fila de verificación del 2026-11-18), `docs/pruebas/casos_de_prueba.md` (notas sobre CDN) y `db/diagrama_er.md` (se agregaron índices y clave única compuesta de Medidor; tablas, columnas y relaciones ya coincidían con `db/02` y `db/03`).
 - Sin hallazgos §10 de fondo (ahorros, "primera herramienta", estadísticas, datos personales, emojis). No existe `README.md` en la raíz aunque CLAUDE.md §11 lo prevé.
@@ -93,3 +93,14 @@ Actualizado (cifras al 2026-11-18; las vigentes al 2026-11-23 son 84 pruebas y 7
   - [ ] Sin alternativa para personas con baja visión (audio o pregunta de texto).
   - [ ] El pedido de desafíos (`GET /api/sesion/desafio`) no tiene límite por IP.
   - [ ] Probar un ingreso completo con código correcto en la versión publicada (CP-15 queda parcial hasta entonces).
+
+## Usuarios por comercio y presupuesto base (doc-agent, 2026-11-23)
+
+- Resuelto: "usuarios por comercio", que figuraba como trabajo futuro (ADR-005 y registros anteriores), quedó implementado según `docs/decisiones/ADR-006-usuarios-por-comercio.md`: tabla `Usuario`, roles `ADMIN` y `DUENO`, control por comercio en el backend, pantalla Usuarios. También se agregó la edición del presupuesto base del establecimiento desde Presupuestos. Verificado: `db/01` a `db/07` dos veces seguidas sin error, 82 comprobaciones de base (0 fallas) y 121 pruebas aprobadas; revisión en el navegador con un dueño del Comercio Demo A (CP-16 y CP-17 aprobados).
+- Queda abierto:
+  - [ ] Recuperación de contraseña y cambio de contraseña por el propio usuario (hoy solo el administrador cambia las contraseñas).
+  - [ ] Si el cuerpo de la petición es inválido, un dueño recibe 400 antes que el 404 por un id ajeno.
+  - [ ] El texto "Cómo empezar" de Inicio es genérico para el dueño.
+  - [ ] Los datos de demostración no traen usuarios: para la demostración, el administrador crea un dueño desde Usuarios.
+  - [ ] En Azure hay que recargar `db/02` a `db/07` (borra los datos y recarga los de demostración) y crear los dueños desde Usuarios.
+  - [ ] El administrador definido por variables de entorno (`APP_USUARIO`) no aparece en la lista de usuarios.

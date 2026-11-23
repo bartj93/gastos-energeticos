@@ -1,6 +1,7 @@
 """Lecturas, facturas y presupuestos (RF-03, RF-04, RF-08)."""
 from flask import Blueprint, jsonify, request
 
+import acceso
 import validacion as v
 from basedatos import ApiError, consultar, consultar_una, ejecutar, llamar, numero_error
 
@@ -32,8 +33,10 @@ def listar_lecturas():
     condiciones, params = [], []
     medidor = v.id_consulta("medidor_id")
     if medidor:
+        acceso.medidor(medidor)
         condiciones.append("l.medidor_id = ?")
         params.append(medidor)
+    acceso.agregar(condiciones, params, acceso.condicion_medidores("l.medidor_id"))
     desde, hasta = v.fecha_consulta("desde"), v.fecha_consulta("hasta")
     if desde:
         condiciones.append("l.fecha >= ?")
@@ -55,6 +58,7 @@ def registrar_lectura():
     valor = v.decimal(d, "valor_kwh", obligatorio=True, minimo=0)
     es_reinicio = v.booleano(d, "es_reinicio") or False
     observacion = v.texto(d, "observacion", maximo=300)
+    acceso.medidor(medidor_id)
     # RF-01: un medidor de un establecimiento inactivo no admite lecturas nuevas.
     # (Si el medidor no existe o esta inactivo, lo rechaza el procedimiento con 50001.)
     est = consultar_una(
@@ -74,8 +78,10 @@ def listar_facturas():
     condiciones, params = [], []
     est = v.id_consulta("establecimiento_id")
     if est:
+        acceso.establecimiento(est)
         condiciones.append("establecimiento_id = ?")
         params.append(est)
+    acceso.agregar(condiciones, params, acceso.condicion_establecimientos("establecimiento_id"))
     per = v.periodo_consulta("periodo")
     if per:
         condiciones.append("periodo = ?")
@@ -94,6 +100,9 @@ def registrar_factura():
     emision = v.fecha(d.get("fecha_emision"), "fecha_emision")
     importe = v.entero(d, "importe", obligatorio=True)
     kwh = v.decimal(d, "kwh_facturados", minimo=0)
+    acceso.establecimiento(est_id)
+    if medidor_id is not None:
+        acceso.medidor(medidor_id)
     _existe_establecimiento(est_id, para_registro=True)
     if medidor_id is not None and consultar_una(
             "SELECT id FROM dbo.Medidor WHERE id = ?", (medidor_id,)) is None:
@@ -140,9 +149,12 @@ def _recalcular_alertas(est_id, periodos):
 @bp.put("/facturas/<int:id_>")
 def editar_factura(id_):
     """Reemplaza los datos de la factura. El establecimiento no cambia."""
+    acceso.factura(id_)
     actual = _factura_modificable(id_)
     d = v.cuerpo()
     medidor_id = v.entero(d, "medidor_id", maximo=2147483647)
+    if medidor_id is not None:
+        acceso.medidor(medidor_id)
     numero = v.texto(d, "numero", obligatorio=True, maximo=30)
     periodo = v.periodo(d.get("periodo"))
     emision = v.fecha(d.get("fecha_emision"), "fecha_emision")
@@ -164,6 +176,7 @@ def editar_factura(id_):
 @bp.delete("/facturas/<int:id_>")
 def eliminar_factura(id_):
     """Eliminación física: la factura no tiene baja lógica. Devuelve la factura eliminada."""
+    acceso.factura(id_)
     fac = _factura_modificable(id_)
     ejecutar("DELETE FROM dbo.Factura WHERE id = ?", (id_,))
     fac["alertas_recalculadas"] = _recalcular_alertas(fac["establecimiento_id"], {fac["periodo"]})
@@ -174,6 +187,7 @@ def eliminar_factura(id_):
 @bp.get("/presupuestos")
 def consultar_presupuestos():
     est_id = v.id_consulta("establecimiento_id", obligatorio=True)
+    acceso.establecimiento(est_id)
     _existe_establecimiento(est_id)
     periodo = v.periodo_consulta("periodo")
     if periodo is None:
@@ -197,6 +211,7 @@ def definir_presupuesto():
     est_id = v.entero(d, "establecimiento_id", obligatorio=True, maximo=2147483647)
     periodo = v.periodo(d.get("periodo"))
     monto = v.entero(d, "monto", obligatorio=True)
+    acceso.establecimiento(est_id)
     _existe_establecimiento(est_id, para_registro=True)
     # Crea o actualiza la fila del periodo (UNIQUE establecimiento_id + periodo).
     for _ in range(2):

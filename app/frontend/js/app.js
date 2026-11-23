@@ -11,13 +11,31 @@ import * as presupuestos from './pantallas/presupuestos.js';
 import * as comparar from './pantallas/comparar.js';
 import * as alertas from './pantallas/alertas.js';
 import * as reportes from './pantallas/reportes.js';
+import * as usuarios from './pantallas/usuarios.js';
+import { guardarSesion, esAdmin, esDueno, sesion } from './sesion.js';
 
-const rutas = { inicio, tablero, comercios, medidores, lecturas, facturas, presupuestos, comparar, alertas, reportes };
+const rutas = { inicio, tablero, comercios, medidores, lecturas, facturas, presupuestos, comparar, alertas, reportes, usuarios };
 const principal = document.getElementById('contenido');
 let version = 0;
 
+// Actualiza barra superior y menú según el usuario y su rol (ADR-006).
+function aplicarSesion(s) {
+  guardarSesion(s);
+  const elUsuario = document.getElementById('barra-usuario');
+  elUsuario.textContent = '';
+  if (sesion.usuario) {
+    const strong = document.createElement('strong');
+    strong.textContent = sesion.usuario;
+    elUsuario.append(strong);
+    if (esDueno() && sesion.comercio_nombre) elUsuario.append(' · ' + sesion.comercio_nombre);
+  }
+  elUsuario.hidden = !sesion.usuario;
+  document.getElementById('menu-usuarios').hidden = !esAdmin();
+}
+
 async function navegar() {
-  const nombre = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'inicio';
+  let nombre = (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'inicio';
+  if (nombre === 'usuarios' && !esAdmin()) nombre = 'inicio'; // solo el administrador gestiona usuarios
   const pantalla = rutas[nombre] || inicio;
   const actual = rutas[nombre] ? nombre : 'inicio';
   const mi = ++version;
@@ -105,6 +123,7 @@ formLogin.addEventListener('submit', async (ev) => {
       sitio_web: document.getElementById('login-sitio-web').value,
     });
     ocultarLogin(r.usuario);
+    aplicarSesion(r);
     navegar(); // vuelve a la pantalla en la que estaba (el hash no cambió)
   } catch (e) {
     elError.textContent = e.mensaje || e.message;
@@ -125,6 +144,7 @@ document.getElementById('captcha-otro').addEventListener('click', () => {
 elCerrar.addEventListener('click', async () => {
   try { await api.del('/sesion'); } catch (e) { /* se muestra el login igualmente */ }
   elCerrar.hidden = true;
+  aplicarSesion(null);
   mostrarLogin();
 });
 
@@ -134,6 +154,7 @@ async function iniciar() {
   try {
     const s = await api.get('/sesion'); // si hay login y no hay sesión: 401
     elCerrar.hidden = !s.usuario;
+    aplicarSesion(s);
     navegar();
   } catch (e) {
     if (e.estado === 401) mostrarLogin(); else navegar(); // otro error: la pantalla mostrará el mensaje

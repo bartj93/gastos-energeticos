@@ -94,6 +94,7 @@ Base de datos `GastosEnergeticos`. Importes en guaraníes (PYG) sin decimales; p
 ```mermaid
 erDiagram
     Comercio ||--o{ Establecimiento : "tiene"
+    Comercio |o--o{ Usuario : "pertenece a (NULL para ADMIN)"
     Establecimiento ||--o{ Medidor : "tiene"
     Medidor ||--o{ Lectura : "registra"
     Establecimiento ||--o{ Factura : "recibe"
@@ -106,6 +107,15 @@ erDiagram
         int id PK
         nvarchar nombre
         bit activo
+    }
+    Usuario {
+        int id PK
+        varchar nombre_usuario UK
+        varchar clave_hash "hash de werkzeug"
+        varchar rol "ADMIN o DUENO"
+        int comercio_id FK "NULL para ADMIN, obligatorio para DUENO"
+        bit activo
+        datetime2 creado_en
     }
     Establecimiento {
         int id PK
@@ -174,9 +184,12 @@ erDiagram
 
 ### 3.2 Tablas
 
+El modelo tiene 8 tablas en `dbo` (`Comercio`, `Usuario`, `Establecimiento`, `Medidor`, `Lectura`, `Factura`, `Presupuesto`, `Alerta`) y una tabla de auditoría en el esquema `auditoria`.
+
 | Tabla | Descripción | Campos principales |
 |---|---|---|
 | `Comercio` | Negocio que agrupa una o más sucursales. | `nombre` (obligatorio, no vacío), `activo` (por defecto 1). |
+| `Usuario` | Usuario de la aplicación con rol (ADR-006). `ADMIN` ve todos los comercios; `DUENO` solo el suyo. El administrador definido por variables de entorno no tiene fila en esta tabla. | `nombre_usuario` (único, mínimo 3 caracteres), `clave_hash` (hash de werkzeug), `rol` (`ADMIN` o `DUENO`), `comercio_id` (NULL para ADMIN, obligatorio para DUENO), `activo`, `creado_en`. |
 | `Establecimiento` | Sucursal o local de un comercio. | `comercio_id`, `nombre`, `sucursal` (opcional), `presupuesto_mensual` (por defecto del establecimiento, opcional, `DECIMAL(14,0)`), `umbral_pct_aumento` (`DECIMAL(5,2)`, por defecto 20), `activo`. |
 | `Medidor` | Medidor eléctrico de un establecimiento. | `establecimiento_id`, `codigo` (`VARCHAR(30)`, único global), `descripcion`, `activo`. |
 | `Lectura` | Valor acumulado del medidor en una fecha. | `medidor_id`, `fecha`, `valor_kwh` (`DECIMAL(12,2)`), `es_reinicio`, `observacion`. El consumo no se guarda: se calcula. |
@@ -384,7 +397,8 @@ El contrato completo (campos de cada objeto, filtros, ejemplos de entrada y resp
 | `GET, POST /api/lecturas` | Lecturas (filtros `medidor_id`, `desde`, `hasta`); el alta usa `sp_registrar_lectura`. |
 | `GET, POST /api/facturas` | Facturas (filtros `establecimiento_id`, `periodo`). |
 | `PUT, DELETE /api/facturas/{id}` | Editar o eliminar una factura; recalcula las alertas ya generadas de los períodos afectados (ADR-004). |
-| `GET, PUT /api/presupuestos` | Presupuestos por período y presupuesto vigente. |
+| `GET, PUT /api/presupuestos` | Presupuestos por período y presupuesto vigente. El presupuesto base del establecimiento se edita con `PUT /api/establecimientos/{id}` (`presupuesto_mensual`). |
+| `GET, POST /api/usuarios`; `PUT, DELETE /api/usuarios/{id}` | Usuarios (solo ADMIN; ADR-006). `DELETE` es baja lógica. Nunca se devuelve `clave_hash`. |
 | `GET /api/analisis/consumo` | Gasto, consumo y costo estimado por período de un establecimiento. |
 | `GET /api/analisis/comparar` | `tipo=periodos` o `tipo=sucursales`. |
 | `POST /api/analisis/alertas/calcular` | Ejecuta `sp_calcular_alertas`. |
@@ -430,9 +444,12 @@ La interfaz es una aplicación de una sola página (SPA) con enrutamiento por ha
 | Lecturas (`#/lecturas`) | `lecturas.js` | `/establecimientos`, `/medidores`, `/lecturas` | RF-03, RF-05 |
 | Facturas (`#/facturas`) | `facturas.js` | `/establecimientos`, `/medidores`, `/facturas` | RF-04, RF-06 |
 | Presupuestos (`#/presupuestos`) | `presupuestos.js` | `/establecimientos`, `/presupuestos` | RF-08 |
+| Usuarios (`#/usuarios`, solo ADMIN) | `usuarios.js` | `/usuarios`, `/comercios` | ADR-006 |
 | Comparar (`#/comparar`) | `comparar.js` | `/analisis/comparar` | RF-07 |
 | Alertas (`#/alertas`) | `alertas.js` | `/alertas`, `/analisis/alertas/calcular` | RF-09 |
 | Reportes (`#/reportes`) | `reportes.js` | `/reportes/consolidado`, `/reportes/csv` | RF-11 |
+
+El estado de la sesión (usuario, rol y comercio) lo mantiene `js/sesion.js`; la barra superior muestra el usuario y, para un dueño, el nombre de su comercio. La pantalla Presupuestos tiene dos secciones: "Presupuesto base del establecimiento" (guardar y quitar el valor por defecto) y "Presupuesto de un mes en particular".
 
 Decisiones: sin framework porque no hay Node.js instalado y el alcance no lo exige (ADR-001); validación previa de campos en el navegador además de la del backend y la de la base; los mensajes de la API se muestran junto al formulario; la pantalla Tablero muestra por defecto los últimos seis períodos con datos.
 
@@ -490,11 +507,11 @@ Se aplican tres niveles. Los resultados que se citan son los registrados en `doc
 
 | Nivel | Ubicación | Contenido | Resultado registrado |
 |---|---|---|---|
-| Base de datos | `scripts/verificar_bd.sql` | 74 comprobaciones con valores esperados calculados a mano (consumo, reinicio, gasto mensual, costo estimado, alertas e idempotencia, códigos 50001 a 50004 y 50010 a 50012, comparaciones, funciones, reporte, función con valor de tabla, esquema, trigger y cursor) | 74 comprobaciones, 0 fallas (2026-11-23; eran 46 el 2026-11-18) |
+| Base de datos | `scripts/verificar_bd.sql` | 82 comprobaciones con valores esperados calculados a mano (consumo, reinicio, gasto mensual, costo estimado, alertas e idempotencia, códigos 50001 a 50004 y 50010 a 50012, comparaciones, funciones, reporte, función con valor de tabla, esquema, trigger y cursor) | 82 comprobaciones, 0 fallas (2026-11-23; eran 74 antes de agregar los casos 16a a 16h sobre `Usuario` y 46 el 2026-11-18) |
 | API | `tests/api/test_api.py` | 33 pruebas de integración contra la base real (CRUD, bajas lógicas, errores 400, 404 y 409, lecturas, facturas, presupuestos, análisis, alertas idempotentes, CSV, establecimiento inactivo) | 33 passed |
-| Casos de prueba | `tests/casos/test_casos.py` | 14 casos CP-01 a CP-14, con resultado esperado calculado a mano | 14 passed; 14 casos automatizados aprobados. En la verificación del 2026-11-23, `pytest tests -q` dio 84 pruebas aprobadas (eran 70 el 2026-11-18; se agregaron `test_auditoria_factura` y 13 pruebas del antibot en `tests/api/test_sesion.py`; el 2026-11-18 se probó además en un entorno Python nuevo instalado desde `requirements.txt`) |
+| Casos de prueba | `tests/casos/test_casos.py` | 14 casos CP-01 a CP-14, con resultado esperado calculado a mano | 14 passed; 14 casos automatizados aprobados. En la verificación del 2026-11-23, `pytest tests -q` dio 121 pruebas aprobadas (eran 84 antes de usuarios por comercio y 70 el 2026-11-18; se agregaron `test_auditoria_factura`, 13 pruebas del antibot en `tests/api/test_sesion.py` y 37 pruebas de usuarios, sobre todo en `tests/api/test_usuarios.py`; el 2026-11-18 se probó además en un entorno Python nuevo instalado desde `requirements.txt`) |
 
-Los catorce casos automatizados cubren: lectura duplicada (CP-01), lectura decreciente (CP-02), reinicio de medidor (CP-03), consumo entre lecturas (CP-04), total mensual de facturas (CP-05), presupuesto superado (CP-06), alerta no duplicada (CP-07), umbral de aumento (CP-08), exportación CSV (CP-09), factura con número repetido (CP-10), medidor sin establecimiento o con código duplicado (CP-11), establecimiento desactivado (CP-12), comparación entre sucursales (CP-13) y totales del gráfico (CP-14). Se agrega CP-15 (inicio de sesión con código de verificación), un caso manual: parcial, porque el rechazo con código incorrecto se verificó en el navegador y el ingreso con código correcto está cubierto por pruebas automáticas pero falta verificarlo manualmente en la versión publicada.
+Los catorce casos automatizados cubren: lectura duplicada (CP-01), lectura decreciente (CP-02), reinicio de medidor (CP-03), consumo entre lecturas (CP-04), total mensual de facturas (CP-05), presupuesto superado (CP-06), alerta no duplicada (CP-07), umbral de aumento (CP-08), exportación CSV (CP-09), factura con número repetido (CP-10), medidor sin establecimiento o con código duplicado (CP-11), establecimiento desactivado (CP-12), comparación entre sucursales (CP-13) y totales del gráfico (CP-14). Se agrega CP-15 (inicio de sesión con código de verificación), un caso manual: parcial, porque el rechazo con código incorrecto se verificó en el navegador y el ingreso con código correcto está cubierto por pruebas automáticas pero falta verificarlo manualmente en la versión publicada. Se agregan además dos casos manuales verificados en el navegador el 2026-11-23: CP-16 (un dueño solo ve su comercio) y CP-17 (presupuesto base desde Presupuestos), ambos aprobados.
 
 Alcance y límites de lo verificado:
 
@@ -515,10 +532,11 @@ Alcance y límites de lo verificado:
 - **Mensajes de error:** los errores inesperados devuelven un mensaje genérico y el detalle técnico se escribe en el registro del servidor.
 - **Datos de demostración:** `db/06_seed_demo.sql` contiene datos ficticios, rotulados como tales.
 - **Datos personales:** el repositorio no incluye cédulas ni matrículas de los integrantes.
-- **Inicio de sesión simple:** existe un único usuario de prueba compartido (`APP_USUARIO` y `APP_CLAVE_HASH`, con la contraseña guardada como hash y la sesión en cookie firmada); las rutas `/api/*` exigen sesión salvo `/api/salud` y las de sesión, y los intentos fallidos se limitan (ADR-005). En local queda desactivado si `.env` no define `APP_USUARIO`; el servidor local escucha en `127.0.0.1`.
+- **Inicio de sesión simple:** el administrador se define con `APP_USUARIO` y `APP_CLAVE_HASH` (contraseña guardada como hash; sesión en cookie firmada); las rutas `/api/*` exigen sesión salvo `/api/salud` y las de sesión, y los intentos fallidos se limitan (ADR-005). En local queda desactivado si `.env` no define `APP_USUARIO`; el servidor local escucha en `127.0.0.1`.
 - **Verificación antibot del inicio de sesión (2026-11-23):** cuando el inicio de sesión está activo, `POST /api/sesion` exige un código de 5 dígitos que el servidor dibuja como imagen SVG (`app/backend/captcha.py`; `GET /api/sesion/desafio`). Cada dígito se dibuja con trazos (sin texto legible en la imagen) con giro, escala, desplazamiento y deformación aleatorios, más líneas y puntos de ruido; no usa servicios externos ni internet, por lo que es compatible con la política CSP. En la cookie de sesión solo se guarda un HMAC-SHA256 del código (clave `SECRET_KEY`) con un nonce y el vencimiento, nunca el código; vence a los 5 minutos y sirve una sola vez. Se suma un campo trampa oculto (`sitio_web`). Los fallos de captcha y de trampa cuentan para el límite de 5 intentos fallidos por minuto por IP. Contrato en ADR-004 y decisión en la adenda de ADR-005. Cobertura: 13 pruebas nuevas en `tests/api/test_sesion.py`.
 - **Límites del antibot:** es una barrera contra automatizaciones simples, no contra programas de reconocimiento de imágenes dedicados; no tiene alternativa para personas con baja visión (audio o pregunta de texto); el pedido de desafíos no tiene límite por IP.
-- **Limitación importante:** no hay usuarios por comercio, roles ni recuperación de contraseña; quien inicie sesión con el usuario de prueba puede ver y modificar todos los datos. La versión publicada (Render y Azure SQL Database, ADR-005 y `docs/despliegue.md`) es de prueba y no un sistema de producción.
+- **Roles y control por comercio (ADR-006, 2026-11-23):** hay dos roles. `ADMIN` (el usuario de `APP_USUARIO` y los usuarios de la tabla `Usuario` con ese rol) ve y administra todos los comercios y crea usuarios. `DUENO` está asociado a un comercio y solo ve ese comercio y lo que cuelga de él (establecimientos, medidores, lecturas, facturas, presupuestos, alertas, análisis y reportes). El control se aplica en el backend (`app/backend/acceso.py`), no en la base. Ante el id de otro comercio se responde 404 (no 403) para no revelar que existe; 403 `prohibido` se reserva para acciones que el rol no tiene (crear o desactivar comercios, administrar usuarios). Un usuario desactivado, o con el comercio desactivado, pierde el acceso en su siguiente petición. La lista de usuarios no expone `clave_hash`. Se descartó la seguridad a nivel de fila de SQL Server (ADR-006). Verificado en el navegador con un dueño del Comercio Demo A: no ve el menú Usuarios, la ruta `#usuarios` lo devuelve a Inicio y ninguna de las 10 pantallas muestra datos del Comercio Demo B.
+- **Limitación importante:** no hay recuperación de contraseña ni cambio de contraseña por el propio usuario; el administrador cambia las contraseñas desde la pantalla Usuarios. Las pruebas de acceso cruzado entre comercios cubren la API, no una auditoría de seguridad independiente. La versión publicada (Render y Azure SQL Database, ADR-005 y `docs/despliegue.md`) es de prueba y no un sistema de producción.
 
 ---
 
@@ -526,7 +544,7 @@ Alcance y límites de lo verificado:
 
 Tomadas de `docs/pendientes.md`:
 
-- **Autenticación mínima, sin roles:** un único usuario de prueba compartido (sección 10); usuarios por comercio quedan como trabajo futuro.
+- **Autenticación sin recuperación de contraseña:** los usuarios por comercio y los roles ya están implementados (sección 10, ADR-006); quedan pendientes la recuperación y el cambio de contraseña por el propio usuario, el texto "Cómo empezar" de Inicio (genérico para el dueño), que un dueño con cuerpo inválido recibe 400 antes que el 404 por id ajeno, y que el administrador de las variables de entorno no aparece en la lista de usuarios.
 - **Validación con comercios no realizada:** el equipo decidió no realizar la consulta a 5 a 10 comercios por tiempo insuficiente dentro del plazo de 6 semanas (0 comercios consultados; motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). La necesidad de los comercios y la diferenciación de la propuesta siguen siendo hipótesis no validadas, y los datos de demostración son ficticios. Los instrumentos de `docs/evidencias/instrumento/` quedan listos para una etapa posterior; los resultados que se obtengan serían percepciones de una muestra pequeña, no datos representativos.
 - **Medidores sin baja desde la aplicación:** el contrato no tiene ruta para desactivar un medidor; hoy solo puede hacerse desde la base de datos. Falta decidir si se agrega `PUT /api/medidores/{id}` o se mantiene como limitación.
 - **Despliegue sin verificar por completo:** la imagen Docker se construye en Render y la conexión a Azure SQL Database depende de la verificación del equipo (`docs/pendientes.md`, ADR-005). Chart.js ya se sirve desde una copia local (`app/frontend/vendor/`).
@@ -548,11 +566,12 @@ Tomadas de `docs/pendientes.md`:
 | `docs/decisiones/ADR-002-umbral.md` | Umbral por defecto de 20 % |
 | `docs/decisiones/ADR-003-calculos-y-contratos-bd.md` | Reglas de cálculo, vistas, funciones, procedimientos y códigos de error |
 | `docs/decisiones/ADR-004-contrato-api.md` | Contrato detallado de la API |
+| `docs/decisiones/ADR-006-usuarios-por-comercio.md` | Usuarios, roles y control de acceso por comercio |
 | `db/01_create_database.sql` a `db/06_seed_demo.sql` | Scripts de la base |
 | `db/diagrama_er.md` | Diagrama entidad-relación |
 | `scripts/verificar_bd.sql` | Verificación de la base |
 | `tests/api/`, `tests/casos/` | Pruebas automatizadas |
-| `docs/pruebas/casos_de_prueba.md` | Casos CP-01 a CP-15 con resultados |
+| `docs/pruebas/casos_de_prueba.md` | Casos CP-01 a CP-17 con resultados |
 | `docs/trazabilidad.md` | Matriz RF a implementación a pruebas y verificaciones realizadas |
 | `docs/pendientes.md` | Temas abiertos |
 | `docs/manual_usuario.md` | Manual básico de usuario |

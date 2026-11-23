@@ -40,8 +40,40 @@ export async function render(raiz) {
       ], filas, { resumen: 'Presupuestos definidos por período' }) : vacio('Este establecimiento no tiene presupuestos definidos por período.'));
     } catch (e) { vaciar(lista); lista.append(h('div', { class: 'error-form', role: 'alert' }, e.message)); }
   }
-  const refrescar = () => Promise.all([mostrarVigente(), listar()]);
-  sel.addEventListener('change', () => { pref.set('pre_est', sel.value); refrescar(); });
+  /* ----- Presupuesto base (por defecto) del establecimiento ----- */
+  const baseActual = h('p', { class: 'nota', role: 'status' });
+  const baseMonto = entrada('text', { inputmode: 'numeric' });
+  const baseErr = alertaError();
+  const baseGuardar = h('button', { type: 'submit' }, 'Guardar presupuesto base');
+  const baseQuitar = h('button', { type: 'button', class: 'secundario', onclick: () => cambiarBase(null, baseQuitar) }, 'Quitar presupuesto base');
+  function mostrarBase() {
+    vaciar(baseActual);
+    const e = activos.find((x) => String(x.id) === sel.value);
+    const v = e ? e.presupuesto_mensual : null;
+    baseActual.append('Presupuesto base actual: ' + (v === null || v === undefined ? 'Sin presupuesto base' : fmtGs(v)));
+    baseQuitar.disabled = v === null || v === undefined;
+    baseMonto.value = '';
+  }
+  async function cambiarBase(valor, boton) {
+    if (!sel.value) { mostrarError(baseErr, 'No hay un establecimiento seleccionado.'); return; }
+    const ok = await enviar(boton, baseErr, async () => {
+      const r = await api.put('/establecimientos/' + sel.value, { presupuesto_mensual: valor });
+      const e = activos.find((x) => String(x.id) === sel.value);
+      if (e) e.presupuesto_mensual = r && 'presupuesto_mensual' in r ? r.presupuesto_mensual : valor;
+      return true;
+    });
+    if (ok) { aviso(valor === null ? 'Presupuesto base quitado.' : 'Presupuesto base guardado.'); mostrarBase(); await mostrarVigente(); }
+  }
+  function guardarBase(ev) {
+    ev.preventDefault();
+    const m = baseMonto.value.trim().replace(/\./g, '');
+    const msg = validarCampos(['Presupuesto base', m]) || (esEnteroPositivo(m) ? '' : 'El presupuesto base debe ser un número entero mayor que cero, en guaraníes.');
+    if (msg) { mostrarError(baseErr, msg); return; }
+    cambiarBase(Number(m), baseGuardar);
+  }
+
+  const refrescar = () => { mostrarBase(); return Promise.all([mostrarVigente(), listar()]); };
+  sel.addEventListener('change', () => { pref.set('pre_est', sel.value); mostrarError(baseErr, ''); refrescar(); });
   periodo.addEventListener('change', mostrarVigente);
 
   async function guardar(ev) {
@@ -60,9 +92,14 @@ export async function render(raiz) {
   raiz.append(
     h('h1', null, 'Presupuestos'),
     h('p', { class: 'descripcion' }, 'El presupuesto de un período tiene prioridad; si no existe, se usa el presupuesto mensual por defecto del establecimiento.'),
+    h('div', { class: 'panel' }, campo('Establecimiento', sel)),
+    h('form', { class: 'panel', novalidate: true, onsubmit: guardarBase, 'aria-labelledby': 'tit-base' },
+      h('h2', { id: 'tit-base' }, 'Presupuesto base del establecimiento'), baseErr, baseActual,
+      campo('Nuevo presupuesto base (Gs.)', baseMonto, 'Se usa en los meses que no tienen un presupuesto propio.'),
+      h('div', { class: 'acciones' }, baseGuardar, baseQuitar)),
     h('form', { class: 'panel', novalidate: true, onsubmit: guardar, 'aria-labelledby': 'tit-pre' },
-      h('h2', { id: 'tit-pre' }, 'Definir presupuesto de un período'), err,
-      campo('Establecimiento', sel), campo('Período', periodo), vigente, campo('Monto del presupuesto (Gs.)', monto, 'Reemplaza el valor del período si ya existía.'), btn),
+      h('h2', { id: 'tit-pre' }, 'Presupuesto de un mes en particular'), err,
+      campo('Período', periodo), vigente, campo('Monto del presupuesto (Gs.)', monto, 'Reemplaza el valor del período si ya existía.'), btn),
     h('section', { class: 'panel' }, h('h2', null, 'Presupuestos definidos'), lista));
   await refrescar();
 }

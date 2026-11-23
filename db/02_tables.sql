@@ -30,6 +30,7 @@ GO
 /* ---------------------------------------------------------------------------
    Limpieza (orden inverso de dependencias)
    --------------------------------------------------------------------------- */
+DROP TABLE IF EXISTS dbo.Usuario;
 DROP TABLE IF EXISTS dbo.Alerta;
 DROP TABLE IF EXISTS dbo.Presupuesto;
 DROP TABLE IF EXISTS dbo.Factura;
@@ -204,5 +205,34 @@ CREATE TABLE dbo.Alerta (
 );
 GO
 
-PRINT '02_tables.sql: 7 tablas creadas (Comercio, Establecimiento, Medidor, Lectura, Factura, Presupuesto, Alerta).';
+/* ---------------------------------------------------------------------------
+   Usuario: cuentas de acceso a la aplicación (ADR-006).
+   rol ADMIN: ve y administra todos los comercios (comercio_id NULL).
+   rol DUENO: dueño o encargado de un comercio; solo ve ese comercio y sus
+   establecimientos (comercio_id obligatorio).
+   clave_hash: hash de werkzeug (nunca la contraseña en texto).
+   --------------------------------------------------------------------------- */
+CREATE TABLE dbo.Usuario (
+    id              INT IDENTITY(1,1) NOT NULL,
+    nombre_usuario  NVARCHAR(50)      NOT NULL,
+    clave_hash      NVARCHAR(255)     NOT NULL,
+    rol             VARCHAR(10)       NOT NULL,
+    comercio_id     INT               NULL,
+    activo          BIT               NOT NULL CONSTRAINT DF_Usuario_activo DEFAULT (1),
+    creado_en       DATETIME2(0)      NOT NULL CONSTRAINT DF_Usuario_creado_en DEFAULT (SYSDATETIME()),
+
+    CONSTRAINT PK_Usuario PRIMARY KEY (id),
+    CONSTRAINT UQ_Usuario_nombre_usuario UNIQUE (nombre_usuario),
+    CONSTRAINT FK_Usuario_Comercio
+        FOREIGN KEY (comercio_id) REFERENCES dbo.Comercio (id),
+    CONSTRAINT CK_Usuario_nombre CHECK (LEN(LTRIM(RTRIM(nombre_usuario))) >= 3),
+    CONSTRAINT CK_Usuario_rol CHECK (rol IN ('ADMIN', 'DUENO')),
+    CONSTRAINT CK_Usuario_rol_comercio CHECK (
+        (rol = 'ADMIN' AND comercio_id IS NULL)
+        OR (rol = 'DUENO' AND comercio_id IS NOT NULL)
+    )
+);
+GO
+
+PRINT '02_tables.sql: 8 tablas creadas (Comercio, Establecimiento, Medidor, Lectura, Factura, Presupuesto, Alerta, Usuario).';
 GO

@@ -391,6 +391,76 @@ BEGIN TRY EXEC dbo.sp_calcular_alertas_todos @periodo = '2026-13'; END TRY BEGIN
 INSERT #r (caso, esperado, obtenido) VALUES (N'15f sp_calcular_alertas_todos con período inválido -> error 50010', N'50010', CAST(@e AS NVARCHAR(60)));
 GO
 
+/* 16. Tabla Usuario (ADR-006): restricciones del esquema. Cada intento inválido se revierte. */
+DECLARE @e16 INT, @u0 INT = (SELECT COUNT(*) FROM dbo.Usuario);
+
+-- 16a. DUENO sin comercio -> CHECK CK_Usuario_rol_comercio (547)
+SET @e16 = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_dueno_sin_comercio', N'hash-ficticio', 'DUENO', NULL);
+END TRY BEGIN CATCH SET @e16 = ERROR_NUMBER(); END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+INSERT #r (caso, esperado, obtenido) VALUES (N'16a Usuario DUENO sin comercio rechazado por CHECK (547)', N'547', CAST(@e16 AS NVARCHAR(60)));
+
+-- 16b. ADMIN con comercio -> CHECK CK_Usuario_rol_comercio (547)
+SET @e16 = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_admin_con_comercio', N'hash-ficticio', 'ADMIN', 1);
+END TRY BEGIN CATCH SET @e16 = ERROR_NUMBER(); END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+INSERT #r (caso, esperado, obtenido) VALUES (N'16b Usuario ADMIN con comercio rechazado por CHECK (547)', N'547', CAST(@e16 AS NVARCHAR(60)));
+
+-- 16c. Rol inválido -> CHECK CK_Usuario_rol (547)
+SET @e16 = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_rol_invalido', N'hash-ficticio', 'JEFE', 1);
+END TRY BEGIN CATCH SET @e16 = ERROR_NUMBER(); END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+INSERT #r (caso, esperado, obtenido) VALUES (N'16c Usuario con rol inválido rechazado por CHECK (547)', N'547', CAST(@e16 AS NVARCHAR(60)));
+
+-- 16d. Nombre de usuario repetido -> UNIQUE UQ_Usuario_nombre_usuario (2627)
+SET @e16 = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_repetido', N'hash-ficticio', 'DUENO', 1);
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_repetido', N'hash-ficticio', 'DUENO', 2);
+END TRY BEGIN CATCH SET @e16 = ERROR_NUMBER(); END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+INSERT #r (caso, esperado, obtenido) VALUES (N'16d Nombre de usuario repetido rechazado por UNIQUE (2627)', N'2627', CAST(@e16 AS NVARCHAR(60)));
+
+-- 16e. DUENO con comercio inexistente -> FK (547)
+SET @e16 = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_comercio_inexistente', N'hash-ficticio', 'DUENO', 99999);
+END TRY BEGIN CATCH SET @e16 = ERROR_NUMBER(); END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+INSERT #r (caso, esperado, obtenido) VALUES (N'16e Usuario DUENO con comercio inexistente rechazado por FK (547)', N'547', CAST(@e16 AS NVARCHAR(60)));
+
+-- 16f. Nombre de menos de 3 caracteres -> CHECK CK_Usuario_nombre (547)
+SET @e16 = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'ab', N'hash-ficticio', 'ADMIN', NULL);
+END TRY BEGIN CATCH SET @e16 = ERROR_NUMBER(); END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+INSERT #r (caso, esperado, obtenido) VALUES (N'16f Usuario con nombre de 2 caracteres rechazado por CHECK (547)', N'547', CAST(@e16 AS NVARCHAR(60)));
+
+-- 16g. Casos válidos aceptados y revertidos (ADMIN sin comercio, DUENO con comercio).
+SET @e16 = 0;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_admin_ok', N'hash-ficticio', 'ADMIN', NULL);
+    INSERT dbo.Usuario (nombre_usuario, clave_hash, rol, comercio_id) VALUES (N'prueba_dueno_ok', N'hash-ficticio', 'DUENO', 1);
+END TRY BEGIN CATCH SET @e16 = ERROR_NUMBER(); END CATCH
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+INSERT #r (caso, esperado, obtenido) VALUES (N'16g Usuarios ADMIN sin comercio y DUENO con comercio aceptados (0 = sin error)', N'0', CAST(@e16 AS NVARCHAR(60)));
+INSERT #r (caso, esperado, obtenido) VALUES (N'16h Tras los ROLLBACK la tabla Usuario conserva sus filas', CAST(@u0 AS NVARCHAR(60)), CAST((SELECT COUNT(*) FROM dbo.Usuario) AS NVARCHAR(60)));
+GO
+
 /* Resultado */
 SELECT n, caso, esperado, obtenido,
        CASE WHEN esperado = obtenido THEN 'PASA' ELSE 'FALLA' END AS resultado
