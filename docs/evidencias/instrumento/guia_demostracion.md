@@ -5,7 +5,7 @@
 
 ## Preparación (antes de la visita)
 
-1. La base de datos con los **datos de demostración ficticios** (`db/06_seed_demo.sql`) debe estar cargada y la aplicación abierta en el navegador, en la pantalla Tablero.
+1. La base de datos con los **datos de demostración ficticios** (`db/06_seed_demo.sql`) debe estar cargada y la aplicación abierta en el navegador, en la pantalla Tablero. En esos datos, el importe de cada factura se calcula como kWh x tarifa residencial de la ANDE del rango de consumo (tarifa informada por el equipo; supuesto de la demostración, no la tarifa oficial vigente).
 2. Comprobar en la pantalla Facturas que el período de la tarea T1 (propuesto: **2026-11**) no tenga facturas del establecimiento "Demo A - Casa Central". Si ya tiene, usar otro período libre y adaptar los valores.
 3. Tener lista la factura de ejemplo de T1 (escrita en una tarjeta, no una factura real):
 
@@ -18,7 +18,7 @@
 | Importe | 1.500.000 Gs. |
 | kWh facturados | 1.100 |
 
-   Verificado por el orquestador contra `db/06_seed_demo.sql` (2026-11-17): "Demo A - Casa Central" no tiene facturas ni fila de presupuesto en 2026-11, así que rige el presupuesto por defecto de 1.200.000 Gs. Con esta factura, al calcular las alertas de 2026-11 aparecen **dos** alertas: PRESUPUESTO (1.500.000 > 1.200.000) y UMBRAL (respecto de octubre, 1.180.000 Gs.: 320.000 / 1.180.000 × 100 = 27,12 % > 20 %). En T2 cualquiera de las dos cuenta como encontrada.
+   Verificado por el equipo contra `db/06_seed_demo.sql` (2026-11-17; cifras de octubre y de las alertas recalculadas el 2026-11-24 con el seed de importes por tarifa): "Demo A - Casa Central" no tiene facturas ni fila de presupuesto en 2026-11, así que rige el presupuesto por defecto de 1.200.000 Gs. Con esta factura, al calcular las alertas de 2026-11 aparecen **dos** alertas: PRESUPUESTO (1.500.000 > 1.200.000) y UMBRAL (respecto de octubre, 1.179.797 Gs.: 320.203 / 1.179.797 × 100 = 27,14 % > 20 %). En T2 cualquiera de las dos cuenta como encontrada.
 4. Terminada cada entrevista, el responsable técnico repone los datos de demostración para el siguiente participante, de modo que todos vean el mismo punto de partida. Desde la raíz del proyecto: `sqlcmd -S localhost -E -b -f 65001 -i db/06_seed_demo.sql` (borra lo cargado en la entrevista y recarga los datos ficticios). No ejecutar las pruebas automáticas (`pytest`) durante las entrevistas: también recargan los datos.
 5. Con cronómetro o reloj a la vista, sin avisar al participante.
 

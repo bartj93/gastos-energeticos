@@ -20,9 +20,9 @@ CREATE TABLE #r (n INT IDENTITY(1,1), caso NVARCHAR(120), esperado NVARCHAR(60),
 GO
 
 /* 1. Consumo entre dos lecturas: medidor DEMO-A-001, lectura 2026-06-02.
-      11650,00 - 10800,00 = 850,00 */
+      14087,00 - 11996,00 = 2091,00 */
 INSERT #r (caso, esperado, obtenido)
-SELECT N'01 Consumo DEMO-A-001 lectura 2026-06-02 (kWh)', N'850.00',
+SELECT N'01 Consumo DEMO-A-001 lectura 2026-06-02 (kWh)', N'2091.00',
        ISNULL(CAST(CAST(v.consumo_kwh AS DECIMAL(18,2)) AS NVARCHAR(60)), N'NULL')
 FROM (SELECT 1 AS x) AS d
 LEFT JOIN dbo.vw_consumo_lectura AS v ON v.medidor_id = 1 AND v.fecha = '2026-06-02';
@@ -39,22 +39,22 @@ SELECT N'02 Consumo de la lectura de reinicio DEMO-A-002 2026-08-02', N'120.00',
        ISNULL(CAST(CAST(v.consumo_kwh AS DECIMAL(18,2)) AS NVARCHAR(60)), N'NULL')
 FROM dbo.vw_consumo_lectura AS v WHERE v.medidor_id = 2 AND v.fecha = '2026-08-02';
 
-/* 2b. Consumo mensual de Casa Central 2026-08: DEMO-A-001 (13400-12500=900) + DEMO-A-002 (reinicio=120) = 1020,00 */
+/* 2b. Consumo mensual de Casa Central 2026-08: DEMO-A-001 (19148-16283=2865) + DEMO-A-002 (reinicio=120) = 2985,00 */
 INSERT #r (caso, esperado, obtenido)
-SELECT N'02b Consumo mensual Casa Central 2026-08 (900 + 120)', N'1020.00',
+SELECT N'02b Consumo mensual Casa Central 2026-08 (2865 + 120)', N'2985.00',
        ISNULL(CAST(CAST(SUM(consumo_kwh) AS DECIMAL(18,2)) AS NVARCHAR(60)), N'NULL')
 FROM dbo.vw_consumo_mensual WHERE establecimiento_id = 1 AND periodo = '2026-08';
 
-/* 3. Gasto total: Casa Central 2026-06 = una factura de 1.050.000 */
+/* 3. Gasto total: Casa Central 2026-06 = una factura de 1.050.015 */
 INSERT #r (caso, esperado, obtenido)
-SELECT N'03 Gasto total Casa Central 2026-06', N'1050000',
+SELECT N'03 Gasto total Casa Central 2026-06', N'1050015',
        ISNULL(CAST(CAST(gasto_total AS DECIMAL(18,0)) AS NVARCHAR(60)), N'NULL')
 FROM (SELECT 1 AS x) AS d
 LEFT JOIN dbo.vw_gasto_mensual AS g ON g.establecimiento_id = 1 AND g.periodo = '2026-06';
 
-/* 3b. Local Único 2026-07: dos facturas, 200.000 + 180.000 = 380.000; cantidad 2; kWh 95 + 90 = 185 */
+/* 3b. Local Único 2026-07: dos facturas, 218.540 + 180.104 = 398.644; cantidad 2; kWh 520 + 446 = 966 */
 INSERT #r (caso, esperado, obtenido)
-SELECT N'03b Gasto total Local Único 2026-07 (200000 + 180000)', N'380000',
+SELECT N'03b Gasto total Local Único 2026-07 (218540 + 180104)', N'398644',
        ISNULL(CAST(CAST(gasto_total AS DECIMAL(18,0)) AS NVARCHAR(60)), N'NULL')
 FROM (SELECT 1 AS x) AS d
 LEFT JOIN dbo.vw_gasto_mensual AS g ON g.establecimiento_id = 3 AND g.periodo = '2026-07';
@@ -63,46 +63,48 @@ SELECT N'03c Cantidad de facturas Local Único 2026-07', N'2', ISNULL(CAST(canti
 FROM (SELECT 1 AS x) AS d
 LEFT JOIN dbo.vw_gasto_mensual AS g ON g.establecimiento_id = 3 AND g.periodo = '2026-07';
 INSERT #r (caso, esperado, obtenido)
-SELECT N'03d kWh facturados Local Único 2026-07 (95 + 90)', N'185.00',
+SELECT N'03d kWh facturados Local Único 2026-07 (520 + 446)', N'966.00',
        ISNULL(CAST(CAST(kwh_facturados_total AS DECIMAL(18,2)) AS NVARCHAR(60)), N'NULL')
 FROM (SELECT 1 AS x) AS d
 LEFT JOIN dbo.vw_gasto_mensual AS g ON g.establecimiento_id = 3 AND g.periodo = '2026-07';
 
 /* 4. Costo estimado (D-1).
       a) Casa Central 2026-10: la factura de 2026-10 no tiene kWh; referencia = factura 2026-09
-         (1.150.000 PYG / 1.230 kWh = 934,9593 PYG/kWh). Consumo 2026-10 = (15200-14300) + (790-450) = 900 + 340 = 1240 kWh.
-         Costo = 1240 * 1.150.000 / 1230 = 1.426.000.000 / 1230 = 1.159.349,59 -> 1.159.350 */
+         (1.150.182 PYG / 2.641 kWh = 435,51 PYG/kWh). Consumo 2026-10 = (23828-21459) + (790-450) = 2369 + 340 = 2709 kWh.
+         Costo = 2709 * 1.150.182 / 2641 = 3.115.843.038 / 2641 = 1.179.796,68 -> 1.179.797 */
 INSERT #r (caso, esperado, obtenido)
-SELECT N'04a Costo estimado Casa Central 2026-10 (referencia 2026-09)', N'1159350',
+SELECT N'04a Costo estimado Casa Central 2026-10 (referencia 2026-09)', N'1179797',
        ISNULL(CAST(CAST(costo_estimado AS DECIMAL(18,0)) AS NVARCHAR(60)), N'NULL')
 FROM (SELECT 1 AS x) AS d
 LEFT JOIN dbo.vw_costo_estimado_mensual AS c ON c.establecimiento_id = 1 AND c.periodo = '2026-10';
 
 /*    b) Local Único 2026-07: hay dos facturas de 2026-07; desempate por fecha_emision más reciente
-         (2026-07-25: 180.000 / 90 kWh = 2.000 PYG/kWh). Consumo = 1400 - 1210 = 190 kWh.
-         Costo = 190 * 2.000 = 380.000 (con la otra factura habría dado 190 * 200000 / 95 = 400.000). */
+         (2026-07-25: 180.104 / 446 kWh = 403,8206 PYG/kWh). Consumo = 3717 - 2751 = 966 kWh.
+         Costo = 966 * 180.104 / 446 = 173.980.464 / 446 = 390.090,73 -> 390.091 (con la otra factura, 2026-07-10:
+         218.540 / 520 kWh = 420,27, habría dado 966 * 218.540 / 520 = 211.109.640 / 520 = 405.980,08 -> 405.980). */
 INSERT #r (caso, esperado, obtenido)
-SELECT N'04b Costo estimado Local Único 2026-07 (desempate por fecha_emision)', N'380000',
+SELECT N'04b Costo estimado Local Único 2026-07 (desempate por fecha_emision)', N'390091',
        ISNULL(CAST(CAST(costo_estimado AS DECIMAL(18,0)) AS NVARCHAR(60)), N'NULL')
 FROM (SELECT 1 AS x) AS d
 LEFT JOIN dbo.vw_costo_estimado_mensual AS c ON c.establecimiento_id = 3 AND c.periodo = '2026-07';
 
 /* 5. Alertas esperadas (calculadas a mano sobre el seed):
-      - Casa Central 2026-08: gasto 1.300.000 > presupuesto por defecto 1.200.000 -> PRESUPUESTO.
-        Aumento (1.300.000-1.100.000)/1.100.000 = 18,18 % < 20 % -> sin UMBRAL.
-      - Sucursal Norte 2026-08: (800.000-640.000)/640.000 = 25 % > 20 % -> UMBRAL; 800.000 <= 850.000 -> sin PRESUPUESTO.
-      - Sucursal Norte 2026-10: 760.000 > 700.000 -> PRESUPUESTO; sin UMBRAL (disminuye).
-      - Local Único 2026-09: 470.000 > 450.000 (fila de Presupuesto, no el 500.000 por defecto) -> PRESUPUESTO.
-      - Local Único 2026-08: (440.000-380.000)/380.000 = 15,79 % < 20 % -> sin UMBRAL.
+      - Casa Central 2026-08: gasto 1.299.997 > presupuesto por defecto 1.200.000 -> PRESUPUESTO.
+        Aumento (1.299.997-1.100.098)/1.100.098 = 199.899/1.100.098 = 18,17 % < 20 % -> sin UMBRAL.
+      - Sucursal Norte 2026-08: (800.032-640.200)/640.200 = 159.832/640.200 = 24,97 % > 20 % -> UMBRAL;
+        800.032 <= 850.000 -> sin PRESUPUESTO.
+      - Sucursal Norte 2026-10: 759.965 > 700.000 -> PRESUPUESTO; sin UMBRAL (disminuye).
+      - Local Único 2026-09: 469.915 > 450.000 (fila de Presupuesto, no el 500.000 por defecto) -> PRESUPUESTO.
+      - Local Único 2026-08: (439.865-398.644)/398.644 = 41.221/398.644 = 10,34 % < 20 % -> sin UMBRAL.
       Total de alertas: 4. */
 INSERT #r (caso, esperado, obtenido)
 SELECT N'05a Alerta PRESUPUESTO Casa Central 2026-08', N'1',
        CAST((SELECT COUNT(*) FROM dbo.Alerta WHERE establecimiento_id = 1 AND periodo = '2026-08' AND tipo = 'PRESUPUESTO') AS NVARCHAR(60));
 INSERT #r (caso, esperado, obtenido)
-SELECT N'05b Sin alerta UMBRAL Casa Central 2026-08 (18,18 %)', N'0',
+SELECT N'05b Sin alerta UMBRAL Casa Central 2026-08 (18,17 %)', N'0',
        CAST((SELECT COUNT(*) FROM dbo.Alerta WHERE establecimiento_id = 1 AND periodo = '2026-08' AND tipo = 'UMBRAL') AS NVARCHAR(60));
 INSERT #r (caso, esperado, obtenido)
-SELECT N'05c Alerta UMBRAL Sucursal Norte 2026-08 (25 %)', N'1',
+SELECT N'05c Alerta UMBRAL Sucursal Norte 2026-08 (24,97 %)', N'1',
        CAST((SELECT COUNT(*) FROM dbo.Alerta WHERE establecimiento_id = 2 AND periodo = '2026-08' AND tipo = 'UMBRAL') AS NVARCHAR(60));
 INSERT #r (caso, esperado, obtenido)
 SELECT N'05d Sin alerta PRESUPUESTO Sucursal Norte 2026-08', N'0',
@@ -111,7 +113,7 @@ INSERT #r (caso, esperado, obtenido)
 SELECT N'05e Alerta PRESUPUESTO Local Único 2026-09 (fila de Presupuesto)', N'1',
        CAST((SELECT COUNT(*) FROM dbo.Alerta WHERE establecimiento_id = 3 AND periodo = '2026-09' AND tipo = 'PRESUPUESTO') AS NVARCHAR(60));
 INSERT #r (caso, esperado, obtenido)
-SELECT N'05f Sin alerta UMBRAL Local Único 2026-08 (15,79 %)', N'0',
+SELECT N'05f Sin alerta UMBRAL Local Único 2026-08 (10,34 %)', N'0',
        CAST((SELECT COUNT(*) FROM dbo.Alerta WHERE establecimiento_id = 3 AND periodo = '2026-08' AND tipo = 'UMBRAL') AS NVARCHAR(60));
 INSERT #r (caso, esperado, obtenido)
 SELECT N'05g Alerta PRESUPUESTO Sucursal Norte 2026-10', N'1',
@@ -140,19 +142,19 @@ DECLARE @antes INT = (SELECT COUNT(*) FROM dbo.Lectura), @e INT;
 
 -- 50002: ya existe lectura del medidor 1 el 2026-05-02
 SET @e = 0;
-BEGIN TRY EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-05-02', @valor_kwh = 10900; END TRY
+BEGIN TRY EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-05-02', @valor_kwh = 12000; END TRY
 BEGIN CATCH SET @e = ERROR_NUMBER(); END CATCH
 INSERT #r (caso, esperado, obtenido) VALUES (N'07a Lectura con fecha duplicada -> error 50002', N'50002', CAST(@e AS NVARCHAR(60)));
 
--- 50003: 100 < 15200 (última lectura del medidor 1) sin reinicio
+-- 50003: 100 < 23828 (última lectura del medidor 1) sin reinicio
 SET @e = 0;
 BEGIN TRY EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-11-02', @valor_kwh = 100; END TRY
 BEGIN CATCH SET @e = ERROR_NUMBER(); END CATCH
 INSERT #r (caso, esperado, obtenido) VALUES (N'07b Lectura decreciente sin reinicio -> error 50003', N'50003', CAST(@e AS NVARCHAR(60)));
 
--- 50004: fecha intermedia 2026-05-15 con 12000 > 11650 (lectura posterior del 2026-06-02), y 12000 >= 10800 (anterior)
+-- 50004: fecha intermedia 2026-05-15 con 15000 > 14087 (lectura posterior del 2026-06-02), y 15000 >= 11996 (anterior)
 SET @e = 0;
-BEGIN TRY EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-05-15', @valor_kwh = 12000; END TRY
+BEGIN TRY EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-05-15', @valor_kwh = 15000; END TRY
 BEGIN CATCH SET @e = ERROR_NUMBER(); END CATCH
 INSERT #r (caso, esperado, obtenido) VALUES (N'07c Lectura mayor que la posterior -> error 50004', N'50004', CAST(@e AS NVARCHAR(60)));
 
@@ -166,13 +168,13 @@ INSERT #r (caso, esperado, obtenido)
 VALUES (N'07e Las pruebas de error no insertaron lecturas', CAST(@antes AS NVARCHAR(60)), CAST((SELECT COUNT(*) FROM dbo.Lectura) AS NVARCHAR(60)));
 GO
 
-/* 7f. Caso válido (se revierte): lectura 2026-11-02 con 15300 >= 15200 devuelve un id; luego ROLLBACK.
+/* 7f. Caso válido (se revierte): lectura 2026-11-02 con 24000 >= 23828 devuelve un id; luego ROLLBACK.
        7g. Un reinicio con valor menor es aceptado (se revierte). */
 CREATE TABLE #id (id INT);
 DECLARE @e INT = 0, @ids INT = 0, @antes INT = (SELECT COUNT(*) FROM dbo.Lectura);
 BEGIN TRANSACTION;
 BEGIN TRY
-    INSERT #id EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-11-02', @valor_kwh = 15300;
+    INSERT #id EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-11-02', @valor_kwh = 24000;
     INSERT #id EXEC dbo.sp_registrar_lectura @medidor_id = 1, @fecha = '2026-12-02', @valor_kwh = 50, @es_reinicio = 1;
     SET @ids = (SELECT COUNT(*) FROM #id WHERE id IS NOT NULL);  -- antes del ROLLBACK (revierte #id)
 END TRY
@@ -185,14 +187,14 @@ DROP TABLE #id;
 GO
 
 /* 8. sp_comparar_periodos, Sucursal Norte (id 2), 2026-06 -> 2026-08.
-      gasto_a = 610.000; gasto_b = 800.000; variación = 190.000; pct = 190000 * 100 / 610000 = 31,147... -> 31,15.
-      consumo_a = 2790 - 2400 = 390; consumo_b = 3600 - 3200 = 400; variación = 10 / 390 = 2,564... % -> 2,56. */
+      gasto_a = 610.150; gasto_b = 800.032; variación = 189.882; pct = 189882 * 100 / 610150 = 31,120... -> 31,12.
+      consumo_a = 1401 (4779 - 3378); consumo_b = 1837 (8086 - 6249); variación = 436 * 100 / 1401 = 31,120... % -> 31,12. */
 CREATE TABLE #cp (establecimiento_id INT, periodo_a CHAR(7), periodo_b CHAR(7), gasto_a DECIMAL(18,0), gasto_b DECIMAL(18,0),
                   variacion_abs DECIMAL(18,0), variacion_pct DECIMAL(12,2), consumo_a DECIMAL(18,2), consumo_b DECIMAL(18,2), variacion_consumo_pct DECIMAL(12,2));
 INSERT #cp EXEC dbo.sp_comparar_periodos @establecimiento_id = 2, @periodo_a = '2026-06', @periodo_b = '2026-08';
-INSERT #r (caso, esperado, obtenido) SELECT N'08a Comparar períodos: variacion_abs (800000 - 610000)', N'190000', CAST(variacion_abs AS NVARCHAR(60)) FROM #cp;
-INSERT #r (caso, esperado, obtenido) SELECT N'08b Comparar períodos: variacion_pct', N'31.15', CAST(variacion_pct AS NVARCHAR(60)) FROM #cp;
-INSERT #r (caso, esperado, obtenido) SELECT N'08c Comparar períodos: variacion_consumo_pct', N'2.56', CAST(variacion_consumo_pct AS NVARCHAR(60)) FROM #cp;
+INSERT #r (caso, esperado, obtenido) SELECT N'08a Comparar períodos: variacion_abs (800032 - 610150)', N'189882', CAST(variacion_abs AS NVARCHAR(60)) FROM #cp;
+INSERT #r (caso, esperado, obtenido) SELECT N'08b Comparar períodos: variacion_pct', N'31.12', CAST(variacion_pct AS NVARCHAR(60)) FROM #cp;
+INSERT #r (caso, esperado, obtenido) SELECT N'08c Comparar períodos: variacion_consumo_pct', N'31.12', CAST(variacion_consumo_pct AS NVARCHAR(60)) FROM #cp;
 DROP TABLE #cp;
 
 -- 8d. Período inválido -> 50010; 8e. Establecimiento inexistente -> 50011
@@ -205,16 +207,16 @@ INSERT #r (caso, esperado, obtenido) VALUES (N'08e Comparar con establecimiento 
 GO
 
 /* 9. sp_comparar_sucursales, Comercio Demo A (id 1), 2026-08: una fila por sucursal activa (2).
-      Casa Central: 1.300.000 vs 1.100.000 -> abs 200.000, pct 200000*100/1100000 = 18,18.
-      Sucursal Norte: 800.000 vs 640.000 -> abs 160.000, pct 25,00. */
+      Casa Central: 1.299.997 vs 1.100.098 -> abs 199.899, pct 199899*100/1100098 = 18,17.
+      Sucursal Norte: 800.032 vs 640.200 -> abs 159.832, pct 159832*100/640200 = 24,97. */
 CREATE TABLE #cs (establecimiento_id INT, nombre NVARCHAR(100), sucursal NVARCHAR(100), gasto_periodo DECIMAL(18,0), gasto_anterior DECIMAL(18,0),
                   variacion_abs DECIMAL(18,0), variacion_pct DECIMAL(12,2), consumo_kwh DECIMAL(18,2));
 INSERT #cs EXEC dbo.sp_comparar_sucursales @comercio_id = 1, @periodo = '2026-08';
 INSERT #r (caso, esperado, obtenido) SELECT N'09a Comparar sucursales: filas del Comercio Demo A', N'2', CAST(COUNT(*) AS NVARCHAR(60)) FROM #cs;
-INSERT #r (caso, esperado, obtenido) SELECT N'09b Casa Central: variacion_abs', N'200000', ISNULL(CAST(MAX(variacion_abs) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 1;
-INSERT #r (caso, esperado, obtenido) SELECT N'09c Casa Central: variacion_pct', N'18.18', ISNULL(CAST(MAX(variacion_pct) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 1;
-INSERT #r (caso, esperado, obtenido) SELECT N'09d Sucursal Norte: variacion_pct', N'25.00', ISNULL(CAST(MAX(variacion_pct) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 2;
-INSERT #r (caso, esperado, obtenido) SELECT N'09e Sucursal Norte: consumo_kwh 2026-08 (3600 - 3200)', N'400.00', ISNULL(CAST(MAX(consumo_kwh) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 2;
+INSERT #r (caso, esperado, obtenido) SELECT N'09b Casa Central: variacion_abs', N'199899', ISNULL(CAST(MAX(variacion_abs) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 1;
+INSERT #r (caso, esperado, obtenido) SELECT N'09c Casa Central: variacion_pct', N'18.17', ISNULL(CAST(MAX(variacion_pct) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 1;
+INSERT #r (caso, esperado, obtenido) SELECT N'09d Sucursal Norte: variacion_pct', N'24.97', ISNULL(CAST(MAX(variacion_pct) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 2;
+INSERT #r (caso, esperado, obtenido) SELECT N'09e Sucursal Norte: consumo_kwh 2026-08 (8086 - 6249)', N'1837.00', ISNULL(CAST(MAX(consumo_kwh) AS NVARCHAR(60)), N'NULL') FROM #cs WHERE establecimiento_id = 2;
 DROP TABLE #cs;
 GO
 
@@ -246,11 +248,11 @@ INSERT #r (caso, esperado, obtenido) VALUES (N'11c Reporte con @desde > @hasta -
 GO
 
 /* 12. fn_resumen_mensual (función con valor de tabla en línea), valores calculados a mano del seed.
-       a) Casa Central (id 1), 2026-08: única factura DEMO-A1-0008 = 1.300.000; presupuesto vigente = valor por
-          defecto del establecimiento (sin fila en Presupuesto) = 1.200.000; 1.300.000 > 1.200.000 -> supera = 1.
-          Consumo = DEMO-A-001 (13400 - 12500 = 900) + DEMO-A-002 (reinicio = 120) = 1020,00. */
+       a) Casa Central (id 1), 2026-08: única factura DEMO-A1-0008 = 1.299.997; presupuesto vigente = valor por
+          defecto del establecimiento (sin fila en Presupuesto) = 1.200.000; 1.299.997 > 1.200.000 -> supera = 1.
+          Consumo = DEMO-A-001 (19148 - 16283 = 2865) + DEMO-A-002 (reinicio = 120) = 2985,00. */
 INSERT #r (caso, esperado, obtenido)
-SELECT N'12a1 fn_resumen_mensual(1) 2026-08: gasto_total', N'1300000', ISNULL(CAST(MAX(gasto_total) AS NVARCHAR(60)), N'NULL')
+SELECT N'12a1 fn_resumen_mensual(1) 2026-08: gasto_total', N'1299997', ISNULL(CAST(MAX(gasto_total) AS NVARCHAR(60)), N'NULL')
 FROM dbo.fn_resumen_mensual(1, '2026-08', '2026-08');
 INSERT #r (caso, esperado, obtenido)
 SELECT N'12a2 fn_resumen_mensual(1) 2026-08: presupuesto_vigente', N'1200000', ISNULL(CAST(MAX(presupuesto_vigente) AS NVARCHAR(60)), N'NULL')
@@ -259,7 +261,7 @@ INSERT #r (caso, esperado, obtenido)
 SELECT N'12a3 fn_resumen_mensual(1) 2026-08: supera_presupuesto', N'1', ISNULL(CAST(MAX(CAST(supera_presupuesto AS INT)) AS NVARCHAR(60)), N'NULL')
 FROM dbo.fn_resumen_mensual(1, '2026-08', '2026-08');
 INSERT #r (caso, esperado, obtenido)
-SELECT N'12a4 fn_resumen_mensual(1) 2026-08: consumo_kwh (900 + 120)', N'1020.00', ISNULL(CAST(MAX(consumo_kwh) AS NVARCHAR(60)), N'NULL')
+SELECT N'12a4 fn_resumen_mensual(1) 2026-08: consumo_kwh (2865 + 120)', N'2985.00', ISNULL(CAST(MAX(consumo_kwh) AS NVARCHAR(60)), N'NULL')
 FROM dbo.fn_resumen_mensual(1, '2026-08', '2026-08');
 
 /*    b) Cantidad de filas. Casa Central sin límites: períodos con facturas o consumo = 2026-05 a 2026-10 = 6
@@ -278,15 +280,15 @@ INSERT #r (caso, esperado, obtenido)
 SELECT N'12b4 fn_resumen_mensual(99999): filas (establecimiento inexistente)', N'0', CAST(COUNT(*) AS NVARCHAR(60))
 FROM dbo.fn_resumen_mensual(99999, NULL, NULL);
 
-/*    c) Local Único (id 3), 2026-09: factura DEMO-B1-0010 = 470.000; la fila de Presupuesto (450.000) prevalece
-          sobre el valor por defecto (500.000); 470.000 > 450.000 -> supera = 1.
-          2026-07: dos facturas, 200.000 + 180.000 = 380.000 y cantidad 2; presupuesto por defecto 500.000 -> supera = 0. */
+/*    c) Local Único (id 3), 2026-09: factura DEMO-B1-0010 = 469.915; la fila de Presupuesto (450.000) prevalece
+          sobre el valor por defecto (500.000); 469.915 > 450.000 -> supera = 1.
+          2026-07: dos facturas, 218.540 + 180.104 = 398.644 y cantidad 2; presupuesto por defecto 500.000 -> supera = 0. */
 INSERT #r (caso, esperado, obtenido)
 SELECT N'12c1 fn_resumen_mensual(3) 2026-09: presupuesto 450000 y supera = 1', N'450000 / 1',
        ISNULL(CAST(MAX(presupuesto_vigente) AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(MAX(CAST(supera_presupuesto AS INT)) AS NVARCHAR(30)), N'NULL')
 FROM dbo.fn_resumen_mensual(3, '2026-09', '2026-09');
 INSERT #r (caso, esperado, obtenido)
-SELECT N'12c2 fn_resumen_mensual(3) 2026-07: gasto 380000, 2 facturas, supera = 0', N'380000 / 2 / 0',
+SELECT N'12c2 fn_resumen_mensual(3) 2026-07: gasto 398644, 2 facturas, supera = 0', N'398644 / 2 / 0',
        ISNULL(CAST(MAX(gasto_total) AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(MAX(cantidad_facturas) AS NVARCHAR(30)), N'NULL')
        + N' / ' + ISNULL(CAST(MAX(CAST(supera_presupuesto AS INT)) AS NVARCHAR(30)), N'NULL')
 FROM dbo.fn_resumen_mensual(3, '2026-07', '2026-07');
@@ -302,12 +304,13 @@ GO
 
 /* 14. Trigger tr_Factura_auditoria. Cada caso se ejecuta dentro de una transacción que termina en ROLLBACK
        (los resultados se guardan en variables antes del ROLLBACK porque #r también se revertiría).
-       a) UPDATE del importe de DEMO-A1-0008 (Casa Central 2026-08): 1.300.000 -> 1.100.000.
-          Esperado: 1 fila 'UPDATE' con importe_anterior = 1300000 e importe_nuevo = 1100000.
-       b) DELETE de DEMO-N1-0010 (Sucursal Norte 2026-10, 760.000 PYG, 420,00 kWh).
-          Esperado: 1 fila 'DELETE' con importe_anterior = 760000, importe_nuevo NULL y kwh_anterior = 420.00.
-       c) UPDATE de 2 facturas en una sola sentencia: DEMO-A1-0005 (1.000.000) y DEMO-A1-0006 (1.050.000), cada
-          una + 500. Esperado: 2 filas 'UPDATE'; suma de importes anteriores = 2.050.000; de nuevos = 2.051.000.
+       a) UPDATE del importe de DEMO-A1-0008 (Casa Central 2026-08): 1.299.997 -> 1.100.000.
+          Esperado: 1 fila 'UPDATE' con importe_anterior = 1299997 e importe_nuevo = 1100000.
+       b) DELETE de DEMO-N1-0010 (Sucursal Norte 2026-10, 759.965 PYG, 1.745,00 kWh).
+          Esperado: 1 fila 'DELETE' con importe_anterior = 759965, importe_nuevo NULL y kwh_anterior = 1745.00.
+       c) UPDATE de 2 facturas en una sola sentencia: DEMO-A1-0005 (999.931) y DEMO-A1-0006 (1.050.015), cada
+          una + 500. Esperado: 2 filas 'UPDATE'; suma de importes anteriores = 999931 + 1050015 = 2.049.946;
+          de nuevos = 2.049.946 + 2 * 500 = 2.050.946.
        d) UPDATE que no afecta filas (WHERE 1 = 0): no agrega filas.
        e) Tras el ROLLBACK, la tabla de auditoría queda con las mismas filas que antes. */
 DECLARE @antes INT = (SELECT COUNT(*) FROM auditoria.FacturaCambio), @base INT = ISNULL((SELECT MAX(id) FROM auditoria.FacturaCambio), 0);
@@ -342,16 +345,16 @@ BEGIN TRANSACTION;
 ROLLBACK TRANSACTION;
 
 INSERT #r (caso, esperado, obtenido) VALUES (N'14a1 UPDATE de una factura: filas de auditoría', N'1', CAST(@a_n AS NVARCHAR(60)));
-INSERT #r (caso, esperado, obtenido) VALUES (N'14a2 UPDATE: acción / importe anterior / importe nuevo', N'UPDATE / 1300000 / 1100000',
+INSERT #r (caso, esperado, obtenido) VALUES (N'14a2 UPDATE: acción / importe anterior / importe nuevo', N'UPDATE / 1299997 / 1100000',
     ISNULL(@a_acc, N'NULL') + N' / ' + ISNULL(CAST(@a_ant AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(@a_nue AS NVARCHAR(30)), N'NULL'));
 INSERT #r (caso, esperado, obtenido) VALUES (N'14a3 UPDATE: el usuario queda registrado', N'1', CASE WHEN @a_usr IS NOT NULL AND LEN(@a_usr) > 0 THEN N'1' ELSE N'0' END);
 INSERT #r (caso, esperado, obtenido) VALUES (N'14b1 DELETE de una factura: filas de auditoría', N'1', CAST(@b_n AS NVARCHAR(60)));
-INSERT #r (caso, esperado, obtenido) VALUES (N'14b2 DELETE: acción / importe anterior / importe nuevo / kWh anterior', N'DELETE / 760000 / NULL / 420.00',
+INSERT #r (caso, esperado, obtenido) VALUES (N'14b2 DELETE: acción / importe anterior / importe nuevo / kWh anterior', N'DELETE / 759965 / NULL / 1745.00',
     ISNULL(@b_acc, N'NULL') + N' / ' + ISNULL(CAST(@b_ant AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(@b_nue AS NVARCHAR(30)), N'NULL')
     + N' / ' + ISNULL(CAST(@b_kwh AS NVARCHAR(30)), N'NULL'));
 INSERT #r (caso, esperado, obtenido) VALUES (N'14b3 DELETE: la auditoría conserva el id de la factura ya borrada', N'1', CAST(@b_hist AS NVARCHAR(60)));
 INSERT #r (caso, esperado, obtenido) VALUES (N'14c1 UPDATE de 2 facturas en una sentencia: filas de auditoría', N'2', CAST(@c_n AS NVARCHAR(60)));
-INSERT #r (caso, esperado, obtenido) VALUES (N'14c2 UPDATE multi-fila: suma de importes anteriores / nuevos', N'2050000 / 2051000',
+INSERT #r (caso, esperado, obtenido) VALUES (N'14c2 UPDATE multi-fila: suma de importes anteriores / nuevos', N'2049946 / 2050946',
     ISNULL(CAST(@c_sant AS NVARCHAR(30)), N'NULL') + N' / ' + ISNULL(CAST(@c_snue AS NVARCHAR(30)), N'NULL'));
 INSERT #r (caso, esperado, obtenido) VALUES (N'14d UPDATE sin filas afectadas no genera auditoría', N'0', CAST(@d_n AS NVARCHAR(60)));
 INSERT #r (caso, esperado, obtenido) VALUES (N'14e Tras ROLLBACK la auditoría queda sin cambios', CAST(@antes AS NVARCHAR(60)), CAST((SELECT COUNT(*) FROM auditoria.FacturaCambio) AS NVARCHAR(60)));
@@ -359,8 +362,8 @@ GO
 
 /* 15. sp_calcular_alertas_todos (cursor sobre los establecimientos activos), dentro de una transacción con ROLLBACK.
        Se borran las alertas de 2026-08 y se recalculan. Calculado a mano del seed (ver comprobaciones 05a a 05f):
-       2026-08 tiene 2 alertas: Casa Central PRESUPUESTO (1.300.000 > 1.200.000) y Sucursal Norte UMBRAL (25 % > 20 %).
-       Local Único: 440.000 <= 500.000 y 15,79 % <= 20 %, sin alertas. Esperado: 2 filas devueltas, 2 alertas
+       2026-08 tiene 2 alertas: Casa Central PRESUPUESTO (1.299.997 > 1.200.000) y Sucursal Norte UMBRAL (24,97 % > 20 %).
+       Local Único: 439.865 <= 500.000 y 10,34 % <= 20 %, sin alertas. Esperado: 2 filas devueltas, 2 alertas
        insertadas, 1 de cada tipo, y una segunda ejecución devuelve 0 filas (idempotente).
        El procedimiento devuelve su resultado al cliente (no puede ir dentro de INSERT ... EXEC porque usa uno
        internamente); por eso las filas devueltas se cuentan con @@ROWCOUNT justo después del EXEC. */

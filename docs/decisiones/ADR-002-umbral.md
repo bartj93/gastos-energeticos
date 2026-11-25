@@ -2,14 +2,14 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-17
-- **Decide:** Orquestador (Opus)
+- **Decide:** Equipo del proyecto
 - **Requisitos relacionados:** RF-08, RF-09
 
 ## Contexto
 
 RF-08 exige un umbral de aumento porcentual del gasto respecto del mes anterior; superarlo genera una alerta de tipo `UMBRAL` (RF-09). Cada establecimiento puede definir su propio valor, pero el esquema necesita un valor por defecto para los establecimientos que no lo configuren.
 
-No se dispone de datos históricos de los comercios participantes, por lo que el valor no puede derivarse de una medición propia. Este ADR no afirma que el 20 % sea un valor óptimo ni respaldado estadísticamente (CLAUDE.md §10).
+No se dispone de datos históricos de los comercios participantes, por lo que el valor no puede derivarse de una medición propia. Este ADR no afirma que el 20 % sea un valor óptimo ni respaldado estadísticamente (reglas de redacción del proyecto).
 
 ## Decisión
 
@@ -32,5 +32,5 @@ donde `gasto(P)` es la suma de `Factura.importe` del establecimiento en el perí
 
 ## Consecuencias
 
-- El valor se revisa con la retroalimentación de la validación con comercios (CLAUDE.md §8.2). Si los participantes lo consideran alto o bajo, se documenta en `docs/evidencias/` y se evalúa cambiar el `DEFAULT` con un nuevo ADR.
+- El valor se revisa con la retroalimentación de la validación con comercios (plan de pruebas y validación). Si los participantes lo consideran alto o bajo, se documenta en `docs/evidencias/` y se evalúa cambiar el `DEFAULT` con un nuevo ADR.
 - El caso de prueba CP-08 verifica la regla con valores calculados a mano (por ejemplo: gasto anterior 1.000.000 PYG, gasto actual 1.250.000 PYG, aumento 25 % > 20 % → alerta; gasto actual 1.150.000 PYG, aumento 15 % → sin alerta).

@@ -1,6 +1,6 @@
 # Formulario del proyecto: texto de la versión presentada por el equipo
 
-Transcripción en texto del archivo Word `Proyecto_Workshop_Base_Datos_II.docx` (formato oficial UNIDA, Workshop 2026.2), entregado por el usuario el 2026-11-17. El Word original se conserva FUERA del repositorio porque contiene cédulas y matrículas de los estudiantes (CLAUDE.md §2); aquí esos datos figuran como `[omitido]`.
+Transcripción en texto del archivo Word `Proyecto_Workshop_Base_Datos_II.docx` (formato oficial UNIDA, Workshop 2026.2), entregado por el equipo el 2026-11-17. El Word original se conserva FUERA del repositorio porque contiene cédulas y matrículas de los estudiantes (datos generales del proyecto); aquí esos datos figuran como `[omitido]`.
 
 Esta transcripción es de solo lectura: refleja la propuesta tal como se presentó antes del desarrollo. La versión actualizada con lo efectivamente construido se redacta en `formulario_actualizado.md`.
 

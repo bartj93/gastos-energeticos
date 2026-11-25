@@ -87,14 +87,14 @@ Reglas para el orador: no afirmar ahorros ni reducciones de consumo; no decir qu
 
 ## Demostración (3 a 5 minutos, datos ficticios)
 
-Preparación: cargar `db/06_seed_demo.sql` y abrir el Tablero. Detalle completo en `docs/evidencias/instrumento/guia_demostracion.md`. Los gráficos no requieren internet (Chart.js en copia local); si se usa la versión publicada, hace falta conexión y el primer acceso puede tardar. Aclarar a la audiencia que los datos son ficticios (datos de demostración, no de comercios reales).
+Preparación: cargar `db/06_seed_demo.sql` y abrir el Tablero. Detalle completo en `docs/evidencias/instrumento/guia_demostracion.md`. Los gráficos no requieren internet (Chart.js en copia local); si se usa la versión publicada, hace falta conexión y el primer acceso puede tardar. Aclarar a la audiencia que los datos son ficticios (datos de demostración, no de comercios reales); los importes de las facturas se calculan como kWh x tarifa residencial de la ANDE del rango (tarifa informada por el equipo, supuesto de la demostración).
 
 | Paso | Tiempo | Acción | Qué mostrar |
 |---|---|---|---|
 | 1 | 0:45 | Tablero | Gasto por mes (barras) y consumo (líneas) de Casa Central. |
 | 2 | 1:15 | Registrar una factura | En Facturas: establecimiento "Demo A - Casa Central", número DEMO-9001, período 2026-11, emisión 2026-11-05, importe 1.500.000 Gs., 1.100 kWh. |
-| 3 | 1:00 | Ver alertas | En Alertas, período 2026-11, "Calcular alertas del período": aparecen PRESUPUESTO (1.500.000 > 1.200.000) y UMBRAL (+27,12 % sobre octubre, 1.180.000 Gs.). |
-| 4 | 0:45 | Comparar sucursales | En Comparar, sucursales del Comercio Demo A, período 2026-08: variaciones de +18,18 % (Casa Central) y +25,00 % (Sucursal Norte). |
+| 3 | 1:00 | Ver alertas | En Alertas, período 2026-11, "Calcular alertas del período": aparecen PRESUPUESTO (1.500.000 > 1.200.000) y UMBRAL (+27,14 % sobre octubre, 1.179.797 Gs.). |
+| 4 | 0:45 | Comparar sucursales | En Comparar, sucursales del Comercio Demo A, período 2026-08: variaciones de +18,17 % (Casa Central) y +24,97 % (Sucursal Norte). |
 | 5 | 0:30 | Exportar reporte | En Reportes, "Descargar CSV" o "Imprimir". |
 
 **Nota para el orador:** los valores de la factura de ejemplo fueron verificados contra el seed según `guia_demostracion.md`; el responsable técnico debe confirmarlos antes de la defensa. Tras la demostración, reponer los datos con `sqlcmd -S localhost -E -b -f 65001 -i db/06_seed_demo.sql`. Si la versión publicada no responde, usar la aplicación local.

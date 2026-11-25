@@ -337,12 +337,13 @@ def test_presupuesto_errores(client):
 
 # ------------------------------------------------------------------ 7. analisis/consumo
 def test_analisis_consumo_seed(client):
-    """Casa Central (1): 2026-05 gasto 1000000, consumo 800+300=1100 kWh, costo 1100*1000000/1100.
+    """Casa Central (1): 2026-05 gasto 999931, consumo 1996+300=2296 kWh, costo 2296*999931/2296 = 999931.
 
-    2026-08: gasto 1300000; consumo 900 (medidor 1) + 120 (reinicio del medidor 2) = 1020 kWh;
-    precio ref. 1300000/1020, costo 1020 * 1300000/1020 = 1300000.
-    2026-10: factura sin kWh; precio de la factura 2026-09 (1150000/1230):
-    1240 * 1150000 / 1230 = 1159349,59 -> 1159350.
+    2026-08: gasto 1299997; consumo 2865 (medidor 1: 19148 - 16283) + 120 (reinicio del medidor 2) = 2985 kWh;
+    precio ref. 1299997/2985, costo 2985 * 1299997/2985 = 1299997.
+    2026-10: factura sin kWh; precio de la factura 2026-09 (1150182/2641 = 435,51):
+    consumo (23828 - 21459) + (790 - 450) = 2369 + 340 = 2709 kWh;
+    2709 * 1150182 / 2641 = 3115843038 / 2641 = 1179796,68 -> 1179797.
     """
     filas = client.get("/api/analisis/consumo?establecimiento_id=1").get_json()
     por_periodo = {f["periodo"]: f for f in filas}
@@ -350,25 +351,30 @@ def test_analisis_consumo_seed(client):
 
     m5 = por_periodo["2026-05"]
     assert (m5["gasto_total"], m5["cantidad_facturas"], m5["consumo_kwh"], m5["costo_estimado"]) == \
-        (1000000, 1, 1100.0, 1000000)
+        (999931, 1, 2296.0, 999931)
     m8 = por_periodo["2026-08"]
     assert (m8["gasto_total"], m8["consumo_kwh"], m8["kwh_facturados_total"], m8["costo_estimado"]) == \
-        (1300000, 1020.0, 1020.0, 1300000)
+        (1299997, 2985.0, 2985.0, 1299997)
     m10 = por_periodo["2026-10"]
     assert (m10["gasto_total"], m10["kwh_facturados_total"], m10["consumo_kwh"], m10["costo_estimado"]) == \
-        (1180000, None, 1240.0, 1159350)
-    assert m10["precio_kwh_referencia"] == 934.96   # 1150000 / 1230 = 934,96
+        (1179797, None, 2709.0, 1179797)
+    assert m10["precio_kwh_referencia"] == 435.51   # 1150182 / 2641 = 435,51
 
     rango = client.get("/api/analisis/consumo?establecimiento_id=1&desde=2026-07&hasta=2026-08").get_json()
     assert [f["periodo"] for f in rango] == ["2026-07", "2026-08"]
 
 
 def test_analisis_consumo_dos_facturas_mismo_periodo(client):
-    """Local Unico (3) 2026-07: dos facturas 200000 + 180000 = 380000, cantidad 2, kWh 95 + 90."""
+    """Local Unico (3) 2026-07: dos facturas 218540 + 180104 = 398644, cantidad 2, kWh 520 + 446 = 966.
+
+    Costo estimado: precio de la factura mas reciente (2026-07-25: 180104 / 446) y consumo 3717 - 2751 = 966 kWh:
+    966 * 180104 / 446 = 173980464 / 446 = 390090,73 -> 390091 (con la factura del 07-10 daria 405980).
+    """
     filas = client.get("/api/analisis/consumo?establecimiento_id=3&desde=2026-07&hasta=2026-07").get_json()
     assert len(filas) == 1
     assert (filas[0]["gasto_total"], filas[0]["cantidad_facturas"], filas[0]["kwh_facturados_total"]) == \
-        (380000, 2, 185.0)
+        (398644, 2, 966.0)
+    assert (filas[0]["consumo_kwh"], filas[0]["costo_estimado"]) == (966.0, 390091)
 
 
 def test_analisis_consumo_errores(client):
@@ -381,26 +387,26 @@ def test_analisis_consumo_errores(client):
 
 # ------------------------------------------------------------------ 8. analisis/comparar
 def test_comparar_periodos(client):
-    """Casa Central 2026-07 -> 2026-08: gasto 1100000 -> 1300000 (+200000, 18,18 %).
+    """Casa Central 2026-07 -> 2026-08: gasto 1100098 -> 1299997 (+199899, 199899 * 100 / 1100098 = 18,17 %).
 
-    Consumo 1180 -> 1020: (1020 - 1180) * 100 / 1180 = -13,56 %.
+    Consumo 2526 -> 2985: (2985 - 2526) * 100 / 2526 = 459 * 100 / 2526 = 18,17 %.
     """
     r = client.get("/api/analisis/comparar?tipo=periodos&establecimiento_id=1&periodo_a=2026-07&periodo_b=2026-08")
     assert r.status_code == 200
     d = r.get_json()
-    assert (d["gasto_a"], d["gasto_b"], d["variacion_abs"], d["variacion_pct"]) == (1100000, 1300000, 200000, 18.18)
-    assert (d["consumo_a"], d["consumo_b"], d["variacion_consumo_pct"]) == (1180.0, 1020.0, -13.56)
+    assert (d["gasto_a"], d["gasto_b"], d["variacion_abs"], d["variacion_pct"]) == (1100098, 1299997, 199899, 18.17)
+    assert (d["consumo_a"], d["consumo_b"], d["variacion_consumo_pct"]) == (2526.0, 2985.0, 18.17)
 
 
 def test_comparar_sucursales(client):
-    """Comercio Demo A, 2026-08: Casa Central 1300000 vs 1100000 (18,18 %); Norte 800000 vs 640000 (25 %)."""
+    """Comercio Demo A, 2026-08: Casa Central 1299997 vs 1100098 (18,17 %); Norte 800032 vs 640200 (159832 * 100 / 640200 = 24,97 %)."""
     r = client.get("/api/analisis/comparar?tipo=sucursales&comercio_id=1&periodo=2026-08")
     assert r.status_code == 200
     filas = r.get_json()
     assert [f["establecimiento_id"] for f in filas] == [1, 2]
-    assert (filas[0]["gasto_periodo"], filas[0]["gasto_anterior"], filas[0]["variacion_pct"]) == (1300000, 1100000, 18.18)
-    assert (filas[1]["gasto_periodo"], filas[1]["gasto_anterior"], filas[1]["variacion_pct"]) == (800000, 640000, 25.0)
-    assert filas[1]["consumo_kwh"] == 400.0          # 3600 - 3200
+    assert (filas[0]["gasto_periodo"], filas[0]["gasto_anterior"], filas[0]["variacion_pct"]) == (1299997, 1100098, 18.17)
+    assert (filas[1]["gasto_periodo"], filas[1]["gasto_anterior"], filas[1]["variacion_pct"]) == (800032, 640200, 24.97)
+    assert filas[1]["consumo_kwh"] == 1837.0         # 8086 - 6249
 
 
 def test_comparar_errores(client):
@@ -487,17 +493,18 @@ def test_reporte_csv(client):
     assert lineas[0] == ("comercio;establecimiento;sucursal;periodo;gasto_total;consumo_kwh;"
                          "costo_estimado;presupuesto_vigente;cantidad_alertas")
     assert len(lineas) == 7                           # encabezado + 6 periodos
-    # 2026-07: facturas 200000 + 180000 = 380000; lecturas 1400 - 1210 = 190 kWh; presupuesto 500000.
+    # 2026-07: facturas 218540 + 180104 = 398644; lecturas 3717 - 2751 = 966 kWh; costo estimado 390091; presupuesto 500000.
     fila_julio = next(l for l in lineas if ";2026-07;" in l).split(";")
     assert fila_julio[0] == "Comercio Demo B" and fila_julio[2] == "Local Único"
-    assert fila_julio[4] == "380000" and fila_julio[5] == "190.0" and fila_julio[7] == "500000"
+    assert fila_julio[4] == "398644" and fila_julio[5] == "966.0" and fila_julio[7] == "500000"
+    assert fila_julio[6] == "390091"
 
 
 def test_reporte_consolidado_json(client):
-    """El consolidado JSON de Casa Central 2026-08 coincide con el seed: gasto 1300000, 1 alerta."""
+    """El consolidado JSON de Casa Central 2026-08 coincide con el seed: gasto 1299997, 1 alerta."""
     filas = client.get("/api/reportes/consolidado?desde=2026-08&hasta=2026-08&comercio_id=1").get_json()
     casa = next(f for f in filas if f["sucursal"] == "Casa Central")
-    assert (casa["gasto_total"], casa["presupuesto_vigente"], casa["cantidad_alertas"]) == (1300000, 1200000, 1)
+    assert (casa["gasto_total"], casa["presupuesto_vigente"], casa["cantidad_alertas"]) == (1299997, 1200000, 1)
 
 
 def test_reporte_errores(client):

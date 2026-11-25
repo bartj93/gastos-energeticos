@@ -4,7 +4,7 @@
 
 Este manual está dirigido a la persona que administra un pequeño comercio y registra sus facturas de electricidad y lecturas de medidor. No se necesitan conocimientos técnicos.
 
-Los ejemplos de este manual usan datos de demostración ficticios.
+Los ejemplos de este manual usan datos de demostración ficticios; en ellos, el importe de cada factura se calcula como kWh x tarifa residencial de la ANDE del rango de consumo (tarifa informada por el equipo; supuesto de la demostración, no la tarifa oficial vigente).
 
 ---
 
@@ -204,7 +204,7 @@ Una misma factura no puede cargarse dos veces en el mismo establecimiento (el n�
 | Mensaje | Qué hacer |
 |---|---|
 | Ya existe una factura con ese número en este establecimiento. | Revise si la factura ya fue cargada; si es otra, verifique el número. |
-| El importe debe ser un número entero mayor que cero, en guaraníes y sin decimales. | Escriba solo cifras, por ejemplo 1180000. |
+| El importe debe ser un número entero mayor que cero, en guaraníes y sin decimales. | Escriba solo cifras, por ejemplo 1179797. |
 | Los kWh facturados deben ser un número mayor o igual a cero. | Corrija el valor o déjelo vacío. |
 | El medidor indicado no pertenece al establecimiento de la factura. | Elija un medidor del mismo establecimiento o ninguno. |
 | El establecimiento indicado está inactivo y no admite nuevos registros. | Reactive el establecimiento o elija otro. |
@@ -366,7 +366,7 @@ Limitaciones: un usuario no puede cambiar su propia contraseña ni recuperarla; 
 
 ## 4. Conceptos explicados en lenguaje simple
 
-**Consumo calculado.** Es la energía usada entre dos lecturas seguidas del mismo medidor. Se obtiene restando la lectura anterior a la nueva. Por ejemplo, si el medidor marcaba 10.000 kWh el 2 de abril y 10.800 kWh el 2 de mayo, el consumo es 800 kWh. Ese consumo se asigna al mes de la lectura más reciente (mayo, en el ejemplo). Si el establecimiento tiene más de un medidor, el consumo del mes es la suma de todos.
+**Consumo calculado.** Es la energía usada entre dos lecturas seguidas del mismo medidor. Se obtiene restando la lectura anterior a la nueva. Por ejemplo, si el medidor marcaba 10.000 kWh el 2 de abril y 11.996 kWh el 2 de mayo, el consumo es 1.996 kWh. Ese consumo se asigna al mes de la lectura más reciente (mayo, en el ejemplo). Si el establecimiento tiene más de un medidor, el consumo del mes es la suma de todos.
 
 **Costo estimado.** Es un cálculo aproximado de cuánto costaría la energía consumida, usando el precio por kWh de la última factura que informa kWh. Sirve para observar tendencias y no reemplaza el importe de la factura. Si no hay ninguna factura que informe kWh, el costo estimado no se muestra.
 
@@ -374,7 +374,7 @@ Limitaciones: un usuario no puede cambiar su propia contraseña ni recuperarla; 
 
 **Presupuesto por defecto y presupuesto del mes.** El presupuesto por defecto se define al crear o editar el establecimiento y vale para todos los meses. El presupuesto del mes se define en la pantalla Presupuestos y, si existe, tiene prioridad sobre el de defecto.
 
-**Alerta de umbral.** Avisa cuando el gasto sube más de cierto porcentaje respecto del mes anterior. Por defecto el porcentaje es 20 %; puede cambiarse para cada establecimiento. Por ejemplo, con el 20 %, si el mes anterior se gastó 640.000 Gs. y este mes 800.000 Gs., el aumento es del 25 % y se genera la alerta; si hubiera sido de 700.000 Gs. (9,38 %), no. El valor de 20 % es un punto de partida y cada comercio puede ajustarlo según su actividad.
+**Alerta de umbral.** Avisa cuando el gasto sube más de cierto porcentaje respecto del mes anterior. Por defecto el porcentaje es 20 %; puede cambiarse para cada establecimiento. Por ejemplo, con el 20 %, si el mes anterior se gastó 640.200 Gs. y este mes 800.032 Gs., el aumento es del 24,97 % y se genera la alerta; si hubiera sido de 700.000 Gs. (9,34 %), no. El valor de 20 % es un punto de partida y cada comercio puede ajustarlo según su actividad.
 
 **Dar de baja un establecimiento.** Es una baja lógica: el establecimiento deja de aparecer al elegir dónde registrar datos nuevos, pero sus facturas, lecturas y alertas anteriores se conservan y pueden consultarse. Puede reactivarse en cualquier momento desde "Mostrar inactivos".
 

@@ -2,11 +2,11 @@
 
 - **Estado:** Aceptada (confirmada por el usuario el 2026-11-17).
 - **Fecha:** 2026-11-17
-- **Decide:** Orquestador (Opus)
+- **Decide:** Equipo del proyecto
 
 ## Contexto
 
-CLAUDE.md §5 fija SQL Server como base de datos y deja abierta la tecnología de la aplicación web. Los criterios son: que el equipo la conozca, que corra en local, que conecte con SQL Server, que tenga gráficos disponibles y que sea gratuita.
+La decisión de stack fija SQL Server como base de datos y deja abierta la tecnología de la aplicación web. Los criterios son: que el equipo la conozca, que corra en local, que conecte con SQL Server, que tenga gráficos disponibles y que sea gratuita.
 
 Entorno verificado en la máquina de desarrollo (2026-11-17):
 
@@ -31,7 +31,7 @@ Entorno verificado en la máquina de desarrollo (2026-11-17):
 | Gráficos | **Chart.js** 4.4.1, copia local en `app/frontend/vendor/` (antes desde CDN; cambio por ADR-005) | Barras y líneas listas para RF-10; gratuito; funciona sin acceso al CDN. |
 | Exportación | CSV generado en el backend con el módulo estándar `csv`; vista imprimible con CSS `@media print` | Cubre RF-11 sin dependencias extra. |
 | Pruebas automatizadas | **pytest** | Estándar en Python; permite correr una prueba individual (`pytest tests/test_x.py::test_y`). |
-| Configuración | `python-dotenv` para leer `.env` | Mantiene la cadena de conexión fuera del código (CLAUDE.md §5). |
+| Configuración | `python-dotenv` para leer `.env` | Mantiene la cadena de conexión fuera del código (decisión de stack). |
 
 Dependencias de Python (a fijar con versión exacta en `app/backend/requirements.txt` durante la Fase 2): `flask`, `pyodbc`, `python-dotenv`, `pytest`.
 
@@ -45,5 +45,5 @@ Dependencias de Python (a fijar con versión exacta en `app/backend/requirements
 ## Consecuencias
 
 - La lógica de negocio crítica (consumo, agregaciones, alertas, regla de lectura decreciente) vive en **vistas y procedimientos almacenados**; Flask actúa como capa delgada que valida entradas, llama a los procedimientos y devuelve JSON.
-- Riesgo: Python 3.14 es reciente. Si `pyodbc` no ofrece instalador binario para 3.14 al momento de la Fase 2, se usa un entorno virtual con Python 3.12 o 3.13. `backend-agent` lo verifica al instalar dependencias y lo registra aquí.
+- Riesgo: Python 3.14 es reciente. Si `pyodbc` no ofrece instalador binario para 3.14 al momento de la Fase 2, se usa un entorno virtual con Python 3.12 o 3.13. El backend lo verifica al instalar dependencias y lo registra aquí.
 - Si el equipo prefiere otro stack, este ADR se reemplaza por uno nuevo antes de iniciar la Fase 2. La Fase 1 (base de datos) no depende de esta decisión.

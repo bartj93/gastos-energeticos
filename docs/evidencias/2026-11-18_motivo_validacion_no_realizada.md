@@ -4,7 +4,7 @@ Fecha: 2026-11-18
 
 ## Meta prevista
 
-`CLAUDE.md` §8.2 y la meta 7.3 del formulario preveían consultar a **5 a 10 pequeños comercios** mediante entrevista o encuesta, con fecha límite 13/11/2026.
+El plan de pruebas y validación y la meta 7.3 del formulario preveían consultar a **5 a 10 pequeños comercios** mediante entrevista o encuesta, con fecha límite 13/11/2026.
 
 ## Situación
 

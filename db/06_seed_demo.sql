@@ -18,13 +18,22 @@
    - Comercio Demo A (2 sucursales) y Comercio Demo B (1 local).
    - Reinicio de medidor: DEMO-A-002 el 2026-08-02.
    - Gasto sobre el presupuesto: Casa Central 2026-08 (presupuesto por defecto).
-   - Aumento > 20 %: Sucursal Norte 2026-08 (25 %).
-   - Aumento menor al umbral: Casa Central 2026-08 (18,18 %), Local Único 2026-08 (15,79 %).
+   - Aumento > 20 %: Sucursal Norte 2026-08 (24,97 %).
+   - Aumento menor al umbral: Casa Central 2026-08 (18,17 %), Local Único 2026-08 (10,34 %).
    - Presupuesto por defecto (sin fila en Presupuesto): Casa Central y Local Único.
    - Presupuesto con fila en Presupuesto: Sucursal Norte (todos los períodos) y
      Local Único 2026-09 (prevalece sobre el valor por defecto).
-   - Dos facturas en un mismo período: Local Único 2026-07.
+   - Dos facturas en un mismo período: Local Único 2026-07, en rangos de tarifa distintos
+     (520 kWh a 420,27 y 446 kWh a 403,82) para probar el desempate por fecha de emisión.
    - Factura sin kWh facturados: Casa Central 2026-10.
+
+   Importes: kWh x tarifa del rango, redondeado al guaraní. Se toma como referencia
+   la tarifa residencial estándar de baja tensión de la ANDE informada por el equipo
+   (Gs/kWh): 0-50: 311,55; 51-150: 349,89; 151-300: 365,45; 301-500: 403,82;
+   501-1.000: 420,27; más de 1.000: 435,51. Supuesto de la demostración: todo el
+   consumo de la factura se cobra a la tarifa de su rango, sin cargos fijos ni
+   impuestos. Ejemplo: 2.296 kWh x 435,51 = 999.930,96 -> 999.931 Gs.
+   Los kWh de cada factura coinciden con el consumo de las lecturas del período.
    ============================================================================= */
 USE GastosEnergeticos;
 GO
@@ -98,13 +107,13 @@ DECLARE @L TABLE (n INT IDENTITY(1,1), medidor_id INT, fecha DATE, valor DECIMAL
 
 INSERT INTO @L (medidor_id, fecha, valor, reinicio, obs) VALUES
     -- Medidor 1 (DEMO-A-001)
-    (1, '2026-04-02', 10000.00, 0, N'Lectura base (ficticia)'),
-    (1, '2026-05-02', 10800.00, 0, NULL),
-    (1, '2026-06-02', 11650.00, 0, NULL),
-    (1, '2026-07-02', 12500.00, 0, NULL),
-    (1, '2026-08-02', 13400.00, 0, NULL),
-    (1, '2026-09-02', 14300.00, 0, NULL),
-    (1, '2026-10-02', 15200.00, 0, NULL),
+    (1, '2026-04-02',  10000.00, 0, N'Lectura base (ficticia)'),
+    (1, '2026-05-02',  11996.00, 0, NULL),
+    (1, '2026-06-02',  14087.00, 0, NULL),
+    (1, '2026-07-02',  16283.00, 0, NULL),
+    (1, '2026-08-02',  19148.00, 0, NULL),
+    (1, '2026-09-02',  21459.00, 0, NULL),
+    (1, '2026-10-02',  23828.00, 0, NULL),
     -- Medidor 2 (DEMO-A-002) con reinicio el 2026-08-02
     (2, '2026-04-02',  5000.00, 0, N'Lectura base (ficticia)'),
     (2, '2026-05-02',  5300.00, 0, NULL),
@@ -114,21 +123,21 @@ INSERT INTO @L (medidor_id, fecha, valor, reinicio, obs) VALUES
     (2, '2026-09-02',   450.00, 0, NULL),
     (2, '2026-10-02',   790.00, 0, NULL),
     -- Medidor 3 (DEMO-N-001)
-    (3, '2026-04-02',  2000.00, 0, N'Lectura base (ficticia)'),
-    (3, '2026-05-02',  2400.00, 0, NULL),
-    (3, '2026-06-02',  2790.00, 0, NULL),
-    (3, '2026-07-02',  3200.00, 0, NULL),
-    (3, '2026-08-02',  3600.00, 0, NULL),
-    (3, '2026-09-02',  4000.00, 0, NULL),
-    (3, '2026-10-02',  4420.00, 0, NULL),
+    (3, '2026-04-02',   2000.00, 0, N'Lectura base (ficticia)'),
+    (3, '2026-05-02',   3378.00, 0, NULL),
+    (3, '2026-06-02',   4779.00, 0, NULL),
+    (3, '2026-07-02',   6249.00, 0, NULL),
+    (3, '2026-08-02',   8086.00, 0, NULL),
+    (3, '2026-09-02',   9900.00, 0, NULL),
+    (3, '2026-10-02',  11645.00, 0, NULL),
     -- Medidor 4 (DEMO-B-001)
-    (4, '2026-04-02',   800.00, 0, N'Lectura base (ficticia)'),
-    (4, '2026-05-02',  1000.00, 0, NULL),
-    (4, '2026-06-02',  1210.00, 0, NULL),
-    (4, '2026-07-02',  1400.00, 0, NULL),
-    (4, '2026-08-02',  1620.00, 0, NULL),
-    (4, '2026-09-02',  1840.00, 0, NULL),
-    (4, '2026-10-02',  2050.00, 0, NULL);
+    (4, '2026-04-02',    800.00, 0, N'Lectura base (ficticia)'),
+    (4, '2026-05-02',   1752.00, 0, NULL),
+    (4, '2026-06-02',   2751.00, 0, NULL),
+    (4, '2026-07-02',   3717.00, 0, NULL),
+    (4, '2026-08-02',   4727.00, 0, NULL),
+    (4, '2026-09-02',   5806.00, 0, NULL),
+    (4, '2026-10-02',   6931.00, 0, NULL);
 
 CREATE TABLE #ign_lectura (id INT);
 
@@ -151,27 +160,27 @@ GO
    --------------------------------------------------------------------------- */
 INSERT INTO dbo.Factura (establecimiento_id, medidor_id, numero, periodo, fecha_emision, importe, kwh_facturados) VALUES
     -- Establecimiento 1: Casa Central (sin medidor asociado: tiene dos medidores)
-    (1, NULL, 'DEMO-A1-0005', '2026-05', '2026-05-28', 1000000, 1100.00),
-    (1, NULL, 'DEMO-A1-0006', '2026-06', '2026-06-28', 1050000, 1170.00),
-    (1, NULL, 'DEMO-A1-0007', '2026-07', '2026-07-28', 1100000, 1180.00),
-    (1, NULL, 'DEMO-A1-0008', '2026-08', '2026-08-28', 1300000, 1020.00),
-    (1, NULL, 'DEMO-A1-0009', '2026-09', '2026-09-28', 1150000, 1230.00),
-    (1, NULL, 'DEMO-A1-0010', '2026-10', '2026-10-28', 1180000, NULL),
+    (1, NULL, 'DEMO-A1-0005', '2026-05', '2026-05-28',   999931,  2296.00),
+    (1, NULL, 'DEMO-A1-0006', '2026-06', '2026-06-28',  1050015,  2411.00),
+    (1, NULL, 'DEMO-A1-0007', '2026-07', '2026-07-28',  1100098,  2526.00),
+    (1, NULL, 'DEMO-A1-0008', '2026-08', '2026-08-28',  1299997,  2985.00),
+    (1, NULL, 'DEMO-A1-0009', '2026-09', '2026-09-28',  1150182,  2641.00),
+    (1, NULL, 'DEMO-A1-0010', '2026-10', '2026-10-28',  1179797,     NULL),
     -- Establecimiento 2: Sucursal Norte (medidor 3)
-    (2, 3, 'DEMO-N1-0005', '2026-05', '2026-05-28',  600000, 400.00),
-    (2, 3, 'DEMO-N1-0006', '2026-06', '2026-06-28',  610000, 390.00),
-    (2, 3, 'DEMO-N1-0007', '2026-07', '2026-07-28',  640000, 410.00),
-    (2, 3, 'DEMO-N1-0008', '2026-08', '2026-08-28',  800000, 400.00),
-    (2, 3, 'DEMO-N1-0009', '2026-09', '2026-09-28',  790000, 400.00),
-    (2, 3, 'DEMO-N1-0010', '2026-10', '2026-10-28',  760000, 420.00),
+    (2, 3, 'DEMO-N1-0005', '2026-05', '2026-05-28',   600133,  1378.00),
+    (2, 3, 'DEMO-N1-0006', '2026-06', '2026-06-28',   610150,  1401.00),
+    (2, 3, 'DEMO-N1-0007', '2026-07', '2026-07-28',   640200,  1470.00),
+    (2, 3, 'DEMO-N1-0008', '2026-08', '2026-08-28',   800032,  1837.00),
+    (2, 3, 'DEMO-N1-0009', '2026-09', '2026-09-28',   790015,  1814.00),
+    (2, 3, 'DEMO-N1-0010', '2026-10', '2026-10-28',   759965,  1745.00),
     -- Establecimiento 3: Local Único (medidor 4); dos facturas en 2026-07
-    (3, 4, 'DEMO-B1-0005', '2026-05', '2026-05-28',  400000, 200.00),
-    (3, 4, 'DEMO-B1-0006', '2026-06', '2026-06-28',  420000, 210.00),
-    (3, 4, 'DEMO-B1-0007', '2026-07', '2026-07-10',  200000,  95.00),
-    (3, 4, 'DEMO-B1-0008', '2026-07', '2026-07-25',  180000,  90.00),
-    (3, 4, 'DEMO-B1-0009', '2026-08', '2026-08-28',  440000, 220.00),
-    (3, 4, 'DEMO-B1-0010', '2026-09', '2026-09-28',  470000, 220.00),
-    (3, 4, 'DEMO-B1-0011', '2026-10', '2026-10-28',  490000, 210.00);
+    (3, 4, 'DEMO-B1-0005', '2026-05', '2026-05-28',   400097,   952.00),
+    (3, 4, 'DEMO-B1-0006', '2026-06', '2026-06-28',   419850,   999.00),
+    (3, 4, 'DEMO-B1-0007', '2026-07', '2026-07-10',   218540,   520.00),
+    (3, 4, 'DEMO-B1-0008', '2026-07', '2026-07-25',   180104,   446.00),
+    (3, 4, 'DEMO-B1-0009', '2026-08', '2026-08-28',   439865,  1010.00),
+    (3, 4, 'DEMO-B1-0010', '2026-09', '2026-09-28',   469915,  1079.00),
+    (3, 4, 'DEMO-B1-0011', '2026-10', '2026-10-28',   489949,  1125.00);
 GO
 
 /* ---------------------------------------------------------------------------

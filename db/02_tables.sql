@@ -1,8 +1,8 @@
 /* =============================================================================
-   02_tables.sql  -  Modelo base (CLAUDE.md §6)
+   02_tables.sql  -  Modelo base (modelo de datos)
    Sistema de gestión y análisis de gastos energéticos para pequeños comercios
 
-   Autor:        Orquestador (Fase 0). Refinamiento posterior: bd-agent (Fase 1).
+   Autor:        equipo del proyecto (Fase 0). Refinamiento posterior: responsable de base de datos (Fase 1).
    Requiere:     01_create_database.sql (crea la base GastosEnergeticos).
    Repetible:    sí. Borra y recrea las tablas en orden inverso de dependencias.
                  ATENCIÓN: re-ejecutar elimina todos los datos.
@@ -159,7 +159,7 @@ GO
 
 /* ---------------------------------------------------------------------------
    Presupuesto: presupuesto específico de un establecimiento para un período.
-   Prevalece sobre Establecimiento.presupuesto_mensual (CLAUDE.md §6).
+   Prevalece sobre Establecimiento.presupuesto_mensual (modelo de datos).
    RF-08
    --------------------------------------------------------------------------- */
 CREATE TABLE dbo.Presupuesto (

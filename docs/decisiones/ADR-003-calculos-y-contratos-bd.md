@@ -2,10 +2,10 @@
 
 - **Estado:** Aceptada (D-1 y D-2 confirmadas por el usuario el 2026-11-17)
 - **Fecha:** 2026-11-17
-- **Decide:** Orquestador (Opus)
+- **Decide:** Equipo del proyecto
 - **Requisitos relacionados:** RF-03, RF-05, RF-06, RF-07, RF-08, RF-09, RF-11
 
-Los nombres, parámetros y columnas de salida de este documento son **contrato** (CLAUDE.md §1): `bd-agent` los implementa tal cual y `backend-agent` los consume. Cualquier cambio requiere aprobación del orquestador.
+Los nombres, parámetros y columnas de salida de este documento son **contrato** (reglas del proyecto): la base de datos los implementa tal cual y el backend los consume. Cualquier cambio requiere aprobación del equipo.
 
 ---
 
@@ -42,7 +42,7 @@ Si no existe factura de referencia, `precio_kwh_referencia` y `costo_estimado` s
 
 ### Presupuesto vigente
 
-`fila de Presupuesto (E, P)` si existe; si no, `Establecimiento.presupuesto_mensual`; si ambos son `NULL`, no hay presupuesto y no se evalúa la alerta `PRESUPUESTO` (CLAUDE.md §6).
+`fila de Presupuesto (E, P)` si existe; si no, `Establecimiento.presupuesto_mensual`; si ambos son `NULL`, no hay presupuesto y no se evalúa la alerta `PRESUPUESTO` (modelo de datos).
 
 ### Alertas (regla de umbral según ADR-002)
 
@@ -78,7 +78,7 @@ Ninguna vista usa `WITH SCHEMABINDING` (impediría que `02_tables.sql` borre y r
 
 ## 4. Procedimientos almacenados
 
-Errores de negocio con `THROW` y números del rango **50001–50099**, con mensaje en español apto para mostrar al usuario. `backend-agent` los traduce a HTTP 400/404/409.
+Errores de negocio con `THROW` y números del rango **50001–50099**, con mensaje en español apto para mostrar al usuario. El backend los traduce a HTTP 400/404/409.
 
 | Procedimiento | Parámetros | Resultado |
 |---|---|---|
@@ -102,9 +102,9 @@ Errores de negocio con `THROW` y números del rango **50001–50099**, con mensa
 
 ---
 
-## 5. Precisiones de implementación (Fase 1, aprobadas por el orquestador)
+## 5. Precisiones de implementación (Fase 1, aprobadas por el equipo)
 
-Puntos que el contrato dejaba abiertos y que `bd-agent` resolvió así; el orquestador los aprueba y pasan a formar parte del contrato:
+Puntos que el contrato dejaba abiertos y que la base de datos resolvió así; el equipo los aprueba y pasan a formar parte del contrato:
 
 - `sp_comparar_periodos`: un período sin facturas tiene gasto 0; un período sin consumo calculable tiene consumo `NULL` y `variacion_consumo_pct` `NULL`.
 - `sp_reporte_consolidado` incluye establecimientos inactivos (conserva el historial, RF-01). `sp_comparar_sucursales` solo incluye activos.

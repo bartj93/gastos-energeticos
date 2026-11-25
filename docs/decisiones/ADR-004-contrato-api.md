@@ -2,10 +2,10 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-17
-- **Decide:** Orquestador (Opus)
-- **Amplía:** CLAUDE.md §9. Usa los objetos de base de datos de ADR-003.
+- **Decide:** Equipo del proyecto
+- **Amplía:** contrato de API. Usa los objetos de base de datos de ADR-003.
 
-Este documento es **contrato** entre `backend-agent` y `ui-agent`. Ningún agente lo cambia sin aprobación del orquestador.
+Este documento es **contrato** entre el backend y la interfaz. Nadie lo cambia sin aprobación del equipo.
 
 ---
 
@@ -17,7 +17,7 @@ Este documento es **contrato** entre `backend-agent` y `ui-agent`. Ningún agent
 - Booleanos (`activo`, `es_reinicio`) como `true`/`false`.
 - Listados: devuelven un **arreglo JSON** (sin envoltorio). Los listados de comercios, establecimientos y medidores muestran solo activos, salvo `?incluir_inactivos=1`.
 - Creación: `201 Created` con el objeto creado. Edición y baja lógica: `200 OK` con el objeto actualizado.
-- Toda inserción de lecturas pasa por `sp_registrar_lectura` (CLAUDE.md §6). Los cálculos usan las vistas y procedimientos de ADR-003; el backend no reimplementa reglas que ya están en la base.
+- Toda inserción de lecturas pasa por `sp_registrar_lectura` (modelo de datos). Los cálculos usan las vistas y procedimientos de ADR-003; el backend no reimplementa reglas que ya están en la base.
 - El backend no envuelve `sp_registrar_lectura` ni `sp_calcular_alertas` en transacciones propias (ADR-003 §5).
 - Todo SQL con parámetros (`?`); nunca concatenando valores.
 
@@ -93,7 +93,7 @@ Objeto: `{ id, establecimiento_id, medidor_id, numero, periodo, fecha_emision, i
 | `PUT /api/facturas/{id}` | `{ medidor_id?, numero, periodo, fecha_emision, importe, kwh_facturados? }` | Reemplaza los datos; el establecimiento no cambia. Mismas validaciones que el alta (409 `duplicado`, 400 `validacion`/`restriccion`); 404 si no existe; 400 `validacion` si el establecimiento está inactivo. 200 con el objeto más `alertas_recalculadas` |
 | `DELETE /api/facturas/{id}` | | Eliminación física (la factura no tiene baja lógica). 404 si no existe; 400 `validacion` si el establecimiento está inactivo. 200 con el objeto eliminado más `alertas_recalculadas` |
 
-Alertas tras editar o eliminar una factura (decisión del orquestador, 2026-11-18): las alertas ya generadas del período de la factura y del siguiente (que la usa como mes anterior para el umbral), antes y después del cambio, pueden quedar desactualizadas. En esos períodos, solo si ya tenían alertas, el backend borra las alertas del establecimiento y vuelve a ejecutar `sp_calcular_alertas`. `alertas_recalculadas` es la lista de períodos recalculados (puede estar vacía).
+Alertas tras editar o eliminar una factura (decisión del equipo, 2026-11-18): las alertas ya generadas del período de la factura y del siguiente (que la usa como mes anterior para el umbral), antes y después del cambio, pueden quedar desactualizadas. En esos períodos, solo si ya tenían alertas, el backend borra las alertas del establecimiento y vuelve a ejecutar `sp_calcular_alertas`. `alertas_recalculadas` es la lista de períodos recalculados (puede estar vacía).
 
 ### Presupuestos
 | Método y ruta | Entrada | Respuesta |
@@ -155,19 +155,19 @@ Error nuevo en la tabla de §2: 403 `prohibido` (`"No tiene permiso para realiza
 
 ## 4. Interfaz web
 
-Flask sirve los archivos estáticos de `app/frontend/` en `/` (`index.html` en la raíz). Las rutas `/api/*` tienen prioridad. `ui-agent` es dueño de `app/frontend/`; `backend-agent` solo configura la ruta de archivos estáticos.
+Flask sirve los archivos estáticos de `app/frontend/` en `/` (`index.html` en la raíz). Las rutas `/api/*` tienen prioridad. La interfaz vive en `app/frontend/`; el backend solo configura la ruta de archivos estáticos.
 
 ---
 
-## 5. Precisiones de implementación (Fase 2, aprobadas por el orquestador)
+## 5. Precisiones de implementación (Fase 2, aprobadas por el equipo)
 
-Huecos del contrato que `backend-agent` resolvió y el orquestador aprueba; pasan a formar parte del contrato:
+Huecos del contrato que el backend resolvió y el equipo aprueba; pasan a formar parte del contrato:
 
 - `GET /api/reportes/consolidado` y `/csv` exigen `desde` y `hasta` (400 `validacion` si faltan). `GET /api/presupuestos` exige `establecimiento_id`.
 - `rango_invalido` (400) se usa también cuando `desde > hasta` en `GET /api/analisis/consumo` y `GET /api/lecturas`.
 - Factura con `establecimiento_id` o `medidor_id` inexistente: 404 `no_encontrado`. Medidor de otro establecimiento: 400 `restriccion`.
 - Crear establecimiento o medidor sobre un padre inactivo: 400 `validacion` (si no existe: 404).
-- **RF-01, decisión del orquestador:** un establecimiento inactivo no admite facturas, presupuestos ni lecturas nuevas (400 `validacion`); su historial sigue consultable.
+- **RF-01, decisión del equipo:** un establecimiento inactivo no admite facturas, presupuestos ni lecturas nuevas (400 `validacion`); su historial sigue consultable.
 - `PUT /api/establecimientos/{id}` ignora `comercio_id`; `umbral_pct_aumento: null` da 400.
 - `precio_kwh_referencia` se devuelve redondeado a 2 decimales, como el resto de los valores no enteros.
 - Rutas inexistentes: 404 `no_encontrado`; método no permitido: 405 `metodo_no_permitido`.

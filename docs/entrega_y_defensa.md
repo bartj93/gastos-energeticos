@@ -44,15 +44,15 @@ Versión del 2026-11-23 (el estado verificado se actualizó ese día; el recorri
 
 ## 4. Recorrido sugerido para la demostración (5 a 8 minutos)
 
-Todos los datos son **ficticios** (`db/06_seed_demo.sql`); decirlo al empezar.
+Todos los datos son **ficticios** (`db/06_seed_demo.sql`); decirlo al empezar. Los importes de las facturas de demostración se calculan como kWh x tarifa residencial de la ANDE del rango de consumo (tarifa informada por el equipo; supuesto de la demostración, no la tarifa oficial vigente).
 
 1. **Inicio:** resumen general y alertas recientes.
 2. **Comercios y establecimientos:** Comercio Demo A con Casa Central y Sucursal Norte (comparación entre sucursales).
 3. **Registrar una lectura** menor que la anterior → el sistema la rechaza y explica cómo marcar un reinicio (RF-03).
 4. **Registrar una factura** con un número ya usado → rechazo con mensaje claro (RF-04).
 5. **Tablero:** gráfico de barras de gasto por mes y de líneas de consumo (RF-10).
-6. **Comparar:** variación entre períodos y entre sucursales (RF-07). Ejemplo de los datos: Sucursal Norte pasa de 640.000 a 800.000 Gs., un 25 %, por encima del umbral de 20 %.
-7. **Alertas:** mostrar la alerta de presupuesto de Casa Central 2026-08 (1.300.000 > 1.200.000, ya cargada en los datos de demostración) y la de umbral de Sucursal Norte 2026-08; calcular de nuevo el período 2026-08 para mostrar que no se duplican (RF-09). Para mostrar una alerta nueva, registrar antes una factura que supere el presupuesto en un período sin alerta.
+6. **Comparar:** variación entre períodos y entre sucursales (RF-07). Ejemplo de los datos: Sucursal Norte pasa de 640.200 a 800.032 Gs., un 24,97 %, por encima del umbral de 20 %.
+7. **Alertas:** mostrar la alerta de presupuesto de Casa Central 2026-08 (1.299.997 > 1.200.000, ya cargada en los datos de demostración) y la de umbral de Sucursal Norte 2026-08; calcular de nuevo el período 2026-08 para mostrar que no se duplican (RF-09). Para mostrar una alerta nueva, registrar antes una factura que supere el presupuesto en un período sin alerta.
 8. **Reportes:** vista imprimible y exportación CSV (RF-11).
 
 9. **Opcional, entrar como dueño** (solo con inicio de sesión activo, por ejemplo en la versión publicada): antes de la demostración, el administrador crea un usuario dueño del Comercio Demo A desde **Usuarios** (los datos de demostración no traen usuarios; recargar `db/06_seed_demo.sql` los borra). Cerrar sesión, ingresar con ese usuario y mostrar que la barra indica el comercio, que no existe el menú Usuarios y que no aparecen datos del Comercio Demo B. No registrar la contraseña en el repositorio.
@@ -89,7 +89,7 @@ Respuestas cortas sobre los objetos avanzados de base de datos (William Ortola):
 - **Trigger:** `tr_Factura_auditoria` se dispara `AFTER UPDATE, DELETE` sobre `Factura` y guarda en `auditoria.FacturaCambio` los valores anteriores y nuevos, el usuario y la fecha. Registra también un `UPDATE` que no cambie valores.
 - **Por qué no `INSERT`:** el backend inserta facturas con `OUTPUT inserted.id` sin `INTO`, y SQL Server no lo admite si existe un trigger de `INSERT` en la tabla.
 - **Cursor:** `sp_calcular_alertas_todos(@periodo)` recorre con un cursor `LOCAL FAST_FORWARD` los establecimientos activos y ejecuta `sp_calcular_alertas` para cada uno; la API no lo usa. También hay un cursor en `db/06_seed_demo.sql`.
-- **Función de tabla:** `fn_resumen_mensual(@establecimiento_id, @desde, @hasta)` devuelve por período el gasto, la cantidad de facturas, el consumo, el presupuesto vigente y si lo supera. Ejemplo con datos ficticios: Casa Central 2026-08, gasto 1.300.000 contra presupuesto 1.200.000.
+- **Función de tabla:** `fn_resumen_mensual(@establecimiento_id, @desde, @hasta)` devuelve por período el gasto, la cantidad de facturas, el consumo, el presupuesto vigente y si lo supera. Ejemplo con datos ficticios: Casa Central 2026-08, gasto 1.299.997 contra presupuesto 1.200.000.
 - **Esquemas:** `dbo` contiene los datos del sistema y `auditoria` el historial de cambios, separado de los datos de negocio.
 - **Backup:** `scripts/backup_bd.sql` genera un `.bak` con `COPY_ONLY` y `CHECKSUM` y lo verifica; `scripts/restaurar_bd.sql` reemplaza la base desde un `.bak` indicado en la variable `ARCHIVO`. No aplica a Azure SQL Database, que tiene respaldo automático.
 

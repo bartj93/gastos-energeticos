@@ -99,7 +99,7 @@ Comentarios espontáneos durante la demostración (textuales):
 
 ## Sugerencias fuera de alcance
 
-*Funciones propuestas que figuran en CLAUDE.md §4.3 (sensores, OCR, predicciones, aplicación móvil nativa, multiempresa con pagos u otras). Se copian a `docs/pendientes.md`; no se implementan.*
+*Funciones propuestas que figuran en alcance del proyecto (sensores, OCR, predicciones, aplicación móvil nativa, multiempresa con pagos u otras). Se copian a `docs/pendientes.md`; no se implementan.*
 
 -
 

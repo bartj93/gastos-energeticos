@@ -2,7 +2,7 @@
 
 **Proyecto:** Sistema de gestión y análisis de gastos energéticos para pequeños comercios.
 **Asignatura:** Base de Datos II, carrera Ingeniería en Informática, UNIDA Paraguay.
-**Estado del documento:** describe únicamente lo construido y probado a la fecha de las pruebas registradas (2026-11-17). Las pruebas se ejecutaron con datos de demostración ficticios.
+**Estado del documento:** describe únicamente lo construido y probado a la fecha de las pruebas registradas (2026-11-17; las cifras que dependen de los datos de demostración se verificaron de nuevo el 2026-11-24). Las pruebas se ejecutaron con datos de demostración ficticios.
 
 **Equipo:** Gabriel López (coordinación y documentación), William Ortola (base de datos y consultas SQL), Víctor Rodas (diseño de interfaz y reportes), Facundo Mármol (desarrollo y pruebas) e Isaías Rojas (análisis y documentación).
 
@@ -18,7 +18,7 @@ Este documento está dirigido al docente y a quien mantenga el sistema.
 
 ### 1.2 Alcance
 
-El sistema implementa los siguientes requisitos funcionales (CLAUDE.md §4.1; la trazabilidad completa está en `docs/trazabilidad.md`):
+El sistema implementa los siguientes requisitos funcionales (requisitos del proyecto; la trazabilidad completa está en `docs/trazabilidad.md`):
 
 | ID | Requisito | Dónde se resuelve |
 |---|---|---|
@@ -36,7 +36,7 @@ El sistema implementa los siguientes requisitos funcionales (CLAUDE.md §4.1; la
 
 ### 1.3 Fuera de alcance
 
-Conforme a CLAUDE.md §4.3, no se implementan: sensores, medidores inteligentes ni integración automática con la distribuidora eléctrica; lectura automática de facturas (OCR) ni facturación electrónica; predicciones o modelos de aprendizaje automático; aplicación móvil nativa (la interfaz es web y se adapta a pantallas pequeñas); multiempresa con facturación, planes o pagos.
+Conforme al alcance del proyecto, no se implementan: sensores, medidores inteligentes ni integración automática con la distribuidora eléctrica; lectura automática de facturas (OCR) ni facturación electrónica; predicciones o modelos de aprendizaje automático; aplicación móvil nativa (la interfaz es web y se adapta a pantallas pequeñas); multiempresa con facturación, planes o pagos.
 
 El sistema no pretende ser la primera herramienta de su tipo. Su diferenciación (comparación entre sucursales y control por presupuesto, orientado a pequeños comercios) debe validarse con usuarios y con una revisión de soluciones existentes; esa validación no se realizó (sección 11).
 
@@ -65,7 +65,7 @@ flowchart LR
 
 ### 2.3 Lógica de negocio en vistas y procedimientos (ADR-003)
 
-Las reglas de cálculo (consumo, reinicio, período, costo estimado, presupuesto vigente, alertas, variación porcentual) viven en vistas, funciones y procedimientos almacenados, y Flask actúa como capa delgada que no reimplementa esas reglas (ADR-001 y ADR-004 §1). Los motivos son: una única definición de cada regla verificable directamente en SQL (`scripts/verificar_bd.sql`), la regla de lectura decreciente concentrada en un solo procedimiento (que es la única vía de inserción de lecturas del backend) y la mención explícita de procedimientos almacenados en los requisitos no funcionales (CLAUDE.md §4.2). La regla de lectura decreciente no puede expresarse con un `CHECK` (no puede comparar filas), por eso toda lectura se inserta mediante `sp_registrar_lectura` y nunca con `INSERT` directo (CLAUDE.md §6).
+Las reglas de cálculo (consumo, reinicio, período, costo estimado, presupuesto vigente, alertas, variación porcentual) viven en vistas, funciones y procedimientos almacenados, y Flask actúa como capa delgada que no reimplementa esas reglas (ADR-001 y ADR-004 §1). Los motivos son: una única definición de cada regla verificable directamente en SQL (`scripts/verificar_bd.sql`), la regla de lectura decreciente concentrada en un solo procedimiento (que es la única vía de inserción de lecturas del backend) y la mención explícita de procedimientos almacenados en los requisitos no funcionales (requisitos del proyecto). La regla de lectura decreciente no puede expresarse con un `CHECK` (no puede comparar filas), por eso toda lectura se inserta mediante `sp_registrar_lectura` y nunca con `INSERT` directo (modelo de datos).
 
 ### 2.4 Stack tecnológico
 
@@ -230,7 +230,7 @@ No se duplican los índices que ya crean las restricciones `UNIQUE`. Los índice
 
 ## 4. Reglas de cálculo
 
-Los ejemplos usan los datos de demostración ficticios de `db/06_seed_demo.sql` y reproducen los cálculos hechos a mano en `docs/pruebas/casos_de_prueba.md`.
+Los ejemplos usan los datos de demostración ficticios de `db/06_seed_demo.sql` y reproducen los cálculos hechos a mano en `docs/pruebas/casos_de_prueba.md`. En ese conjunto, el importe de cada factura se calcula como kWh facturados x tarifa residencial de la ANDE del rango de consumo (tarifa informada por el equipo; supuesto de la demostración, sin cargos fijos ni impuestos; no se afirma que sea la tarifa oficial vigente), redondeado al guaraní.
 
 ### 4.1 Consumo y reinicio (RF-05)
 
@@ -244,12 +244,12 @@ Para cada lectura de un medidor, ordenadas por fecha (`vw_consumo_lectura`):
 
 Ejemplos:
 
-- Medidor `DEMO-A-001`: 10.800 − 10.000 = 800 kWh en 2026-05 y 11.650 − 10.800 = 850 kWh en 2026-06; la lectura base del 2026-04-02 no tiene consumo. Consumo de Casa Central en 2026-05: 800 + (5.300 − 5.000) = 1.100 kWh (CP-04).
+- Medidor `DEMO-A-001`: 11.996 − 10.000 = 1.996 kWh en 2026-05 y 14.087 − 11.996 = 2.091 kWh en 2026-06; la lectura base del 2026-04-02 no tiene consumo. Consumo de Casa Central en 2026-05: 1.996 + (5.300 − 5.000) = 2.296 kWh (CP-04).
 - Reinicio: el medidor `DEMO-A-002` se reinicia el 2026-08-02 con valor 120. Su consumo es 120 kWh y no 120 − 5.950 = −5.830. La lectura siguiente (450) da 450 − 120 = 330 kWh (CP-03).
 
 ### 4.2 Asignación de período (D-2)
 
-El consumo entre dos lecturas consecutivas se asigna al mes de la lectura posterior (`periodo` = año y mes de la fecha de la lectura posterior). No se prorratea por días. Ejemplo: las lecturas del 2026-04-02 y del 2026-05-02 dan 800 kWh en el período 2026-05 (CP-04). El consumo de un establecimiento en un período es la suma de los consumos de todos sus medidores.
+El consumo entre dos lecturas consecutivas se asigna al mes de la lectura posterior (`periodo` = año y mes de la fecha de la lectura posterior). No se prorratea por días. Ejemplo: las lecturas del 2026-04-02 y del 2026-05-02 dan 1.996 kWh en el período 2026-05 (CP-04). El consumo de un establecimiento en un período es la suma de los consumos de todos sus medidores.
 
 ### 4.3 Costo estimado (D-1)
 
@@ -261,11 +261,11 @@ costo_estimado(E, P)        = ROUND(consumo_kwh(E, P) * importe / kwh_facturados
 
 "Más reciente" significa mayor período; a igual período, mayor fecha de emisión y luego mayor identificador. Si no existe factura de referencia, el costo estimado es nulo. Es un valor orientativo: el gasto real es siempre la suma de facturas.
 
-Ejemplo (valores registrados en `docs/trazabilidad.md` §3): Casa Central, período 2026-10, consumo 1.240 kWh. La factura de 2026-10 no informa kWh, así que la referencia es la de 2026-09: 1.150.000 PYG por 1.230 kWh. Costo estimado: 1.240 × 1.150.000 / 1.230 = 1.159.349,6, que redondeado da 1.159.350 PYG.
+Ejemplo (valores registrados en `docs/trazabilidad.md` §3): Casa Central, período 2026-10, consumo 2.709 kWh (2.369 + 340). La factura de 2026-10 no informa kWh, así que la referencia es la de 2026-09: 1.150.182 PYG por 2.641 kWh (435,51 PYG/kWh). Costo estimado: 2.709 × 1.150.182 / 2.641 = 1.179.796,7, que redondeado da 1.179.797 PYG.
 
 ### 4.4 Gasto mensual (RF-06)
 
-El gasto de un establecimiento en un período es la suma de los importes de sus facturas (`vw_gasto_mensual`). Ejemplo: Local Único en 2026-07 tiene dos facturas, 200.000 y 180.000 PYG, por 95 y 90 kWh: total 380.000 PYG, 2 facturas, 185 kWh facturados (CP-05).
+El gasto de un establecimiento en un período es la suma de los importes de sus facturas (`vw_gasto_mensual`). Ejemplo: Local Único en 2026-07 tiene dos facturas, 218.540 y 180.104 PYG, por 520 y 446 kWh: total 398.644 PYG, 2 facturas, 966 kWh facturados (CP-05). Para el costo estimado de ese mes se usa la factura más reciente (2026-07-25: 180.104 / 446 kWh): 966 × 180.104 / 446 = 390.090,7, es decir 390.091 PYG (con la factura del 2026-07-10 habría dado 405.980).
 
 ### 4.5 Presupuesto vigente (RF-08)
 
@@ -275,13 +275,13 @@ El gasto de un establecimiento en un período es la suma de los importes de sus 
 
 Se evalúan solo establecimientos activos, con comparación estricta (`>`):
 
-- **PRESUPUESTO:** gasto del período mayor que el presupuesto vigente. Ejemplo: Casa Central, 2026-08: 1.300.000 > 1.200.000 (presupuesto por defecto), se genera la alerta; en 2026-07, 1.100.000 ≤ 1.200.000, no se genera. Con un presupuesto de 800.000, un gasto de 800.000 no genera alerta y uno de 800.001 sí (CP-06).
-- **UMBRAL:** gasto del mes anterior mayor que cero y `(gasto − gasto anterior) × 100 / gasto anterior` mayor que el umbral del establecimiento (20 % por defecto). Ejemplo: Sucursal Norte, de 640.000 a 800.000: 160.000 / 640.000 × 100 = 25,00 % > 20 %, se genera. Casa Central (200.000 / 1.100.000 = 18,18 %) y Local Único (60.000 / 380.000 = 15,79 %) no generan alerta. Un aumento de exactamente 20,00 % no genera alerta (CP-08).
+- **PRESUPUESTO:** gasto del período mayor que el presupuesto vigente. Ejemplo: Casa Central, 2026-08: 1.299.997 > 1.200.000 (presupuesto por defecto), se genera la alerta; en 2026-07, 1.100.098 ≤ 1.200.000, no se genera. Con un presupuesto de 800.000, un gasto de 800.000 no genera alerta y uno de 800.001 sí (CP-06).
+- **UMBRAL:** gasto del mes anterior mayor que cero y `(gasto − gasto anterior) × 100 / gasto anterior` mayor que el umbral del establecimiento (20 % por defecto). Ejemplo: Sucursal Norte, de 640.200 a 800.032: 159.832 / 640.200 × 100 = 24,97 % > 20 %, se genera. Casa Central (199.899 / 1.100.098 = 18,17 %) y Local Único (41.221 / 398.644 = 10,34 %) no generan alerta. Un aumento de exactamente 20,00 % no genera alerta (CP-08).
 - **Idempotencia:** una alerta no se duplica para el mismo establecimiento, período y tipo, tanto por la consulta previa de `sp_calcular_alertas` como por `UQ_Alerta_establecimiento_periodo_tipo`. Ejecutar el cálculo dos veces deja el conteo igual (CP-07).
 
 ### 4.7 Variación porcentual
 
-`variacion_pct = (valor_b − valor_a) × 100 / valor_a`, redondeada a 2 decimales; es nula si `valor_a` es 0 o nulo. Ejemplo (CP-13): Casa Central de 2026-08 a 2026-09: (1.150.000 − 1.300.000) / 1.300.000 × 100 = −11,54 %. Sucursal Norte: (790.000 − 800.000) / 800.000 × 100 = −1,25 %.
+`variacion_pct = (valor_b − valor_a) × 100 / valor_a`, redondeada a 2 decimales; es nula si `valor_a` es 0 o nulo. Ejemplo (CP-13): Casa Central de 2026-08 a 2026-09: (1.150.182 − 1.299.997) / 1.299.997 × 100 = −11,52 %. Sucursal Norte: (790.015 − 800.032) / 800.032 × 100 = −1,25 %.
 
 ---
 
@@ -337,7 +337,7 @@ Se agregaron los siguientes objetos para cubrir los contenidos de base de datos 
 
 | Objeto | Archivo | Descripción |
 |---|---|---|
-| `dbo.fn_resumen_mensual(@establecimiento_id, @desde = NULL, @hasta = NULL)` | `db/05_procedures.sql` | Función con valor de tabla en línea. Devuelve por período: `periodo`, `gasto_total`, `cantidad_facturas`, `consumo_kwh`, `presupuesto_vigente` y `supera_presupuesto`. Ejemplo con datos ficticios: Casa Central 2026-08 tiene gasto 1.300.000, presupuesto 1.200.000 y `supera_presupuesto` 1; 2026-07 tiene 1.100.000 y 0. La API no la usa: se consulta desde la base. |
+| `dbo.fn_resumen_mensual(@establecimiento_id, @desde = NULL, @hasta = NULL)` | `db/05_procedures.sql` | Función con valor de tabla en línea. Devuelve por período: `periodo`, `gasto_total`, `cantidad_facturas`, `consumo_kwh`, `presupuesto_vigente` y `supera_presupuesto`. Ejemplo con datos ficticios: Casa Central 2026-08 tiene gasto 1.299.997, presupuesto 1.200.000 y `supera_presupuesto` 1; 2026-07 tiene 1.100.098 y 0. La API no la usa: se consulta desde la base. |
 | `dbo.sp_calcular_alertas_todos(@periodo)` | `db/05_procedures.sql` | Recorre con un cursor `LOCAL FAST_FORWARD` los establecimientos activos y ejecuta `sp_calcular_alertas` para cada uno. La API no lo usa: es para ejecución desde la base. |
 | Esquema `auditoria` | `db/07_auditoria.sql` | Separa los objetos de auditoría de los datos del sistema, que están en `dbo`. |
 | `auditoria.FacturaCambio` | `db/07_auditoria.sql` | Historial de cambios de facturas: `id`, `accion` (`UPDATE` o `DELETE`), `factura_id`, `establecimiento_id`, `numero`, `periodo_anterior`, `periodo_nuevo`, `importe_anterior`, `importe_nuevo`, `kwh_anterior`, `kwh_nuevo`, `usuario` (por defecto `SUSER_SNAME()`) y `fecha` (por defecto `SYSDATETIME()`). No tiene clave foránea a `Factura`, para conservar el historial de las facturas eliminadas. |
@@ -433,7 +433,7 @@ El backend extrae el número de error de SQL Server del texto de la excepción d
 
 ## 7. Interfaz
 
-La interfaz es una aplicación de una sola página (SPA) con enrutamiento por hash (`#/tablero`, `#/comercios`, etc.), escrita en HTML, CSS y JavaScript con módulos ES, sin framework ni compilación. Flask la sirve como archivos estáticos desde `app/frontend/`. Los importes se muestran con el formato "Gs. 1.180.000" y las pantallas están pensadas para adaptarse a pantallas pequeñas (revisión a 375 px registrada en `docs/trazabilidad.md` §3). La hoja de estilos incluye reglas `@media print` que ocultan menú y botones.
+La interfaz es una aplicación de una sola página (SPA) con enrutamiento por hash (`#/tablero`, `#/comercios`, etc.), escrita en HTML, CSS y JavaScript con módulos ES, sin framework ni compilación. Flask la sirve como archivos estáticos desde `app/frontend/`. Los importes se muestran con el formato "Gs. 1.179.797" y las pantallas están pensadas para adaptarse a pantallas pequeñas (revisión a 375 px registrada en `docs/trazabilidad.md` §3). La hoja de estilos incluye reglas `@media print` que ocultan menú y botones.
 
 | Pantalla (ruta) | Archivo | Endpoints que usa | RF |
 |---|---|---|---|
@@ -520,7 +520,7 @@ Alcance y límites de lo verificado:
 - CP-14: se verificó leyendo los datos del objeto Chart.js en un solo navegador (el integrado de la herramienta de desarrollo). No se guardó una captura de pantalla en `docs/evidencias/`.
 - No hay prueba automática del error 500 `error_interno` (el manejador existe).
 - La vista de impresión no se revisó visualmente impresa.
-- Las pruebas de la interfaz fueron manuales (revisión del orquestador en el navegador, 9 pantallas sin errores de JavaScript, y ancho de 375 px sin desborde horizontal); no hay pruebas automáticas de interfaz.
+- Las pruebas de la interfaz fueron manuales (revisión del equipo en el navegador, 9 pantallas sin errores de JavaScript, y ancho de 375 px sin desborde horizontal); no hay pruebas automáticas de interfaz.
 
 ---
 
@@ -561,7 +561,6 @@ Tomadas de `docs/pendientes.md`:
 
 | Documento o archivo | Contenido |
 |---|---|
-| `CLAUDE.md` | Requisitos (§4), modelo de datos (§6), comandos, reglas de redacción (§10) |
 | `docs/decisiones/ADR-001-stack.md` | Stack tecnológico |
 | `docs/decisiones/ADR-002-umbral.md` | Umbral por defecto de 20 % |
 | `docs/decisiones/ADR-003-calculos-y-contratos-bd.md` | Reglas de cálculo, vistas, funciones, procedimientos y códigos de error |

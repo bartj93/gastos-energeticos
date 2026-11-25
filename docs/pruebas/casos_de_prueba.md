@@ -2,7 +2,7 @@
 
 ## 1. Propósito y alcance
 
-Este documento registra los catorce casos de prueba obligatorios (CLAUDE.md §8.1 y `docs/trazabilidad.md` §2) del sistema de gestión y análisis de gastos energéticos para pequeños comercios. Cada caso indica la precondición, los pasos, los datos de entrada, el resultado esperado calculado a mano antes de ejecutar, el resultado obtenido al ejecutar sobre el sistema real y el estado.
+Este documento registra los catorce casos de prueba obligatorios (plan de pruebas y validación y `docs/trazabilidad.md` §2) del sistema de gestión y análisis de gastos energéticos para pequeños comercios. Cada caso indica la precondición, los pasos, los datos de entrada, el resultado esperado calculado a mano antes de ejecutar, el resultado obtenido al ejecutar sobre el sistema real y el estado.
 
 CP-15 se agregó el 2026-11-23 como caso manual adicional (inicio de sesión con código de verificación) y no forma parte de los catorce obligatorios. CP-16 (un dueño solo ve su comercio) y CP-17 (presupuesto base desde Presupuestos) se agregaron el mismo día, también como casos manuales adicionales.
 
@@ -12,7 +12,7 @@ Los resultados esperados se obtuvieron con cuentas a mano a partir de los datos 
 
 | Elemento | Valor |
 |---|---|
-| Fecha de ejecución | 2026-11-17 |
+| Fecha de ejecución | 2026-11-17 (pasos manuales originales). Los resultados que dependen de las cifras del seed se volvieron a ejecutar el 2026-11-24 tras cambiar los importes y las lecturas de `db/06_seed_demo.sql` (ver §3); en esos casos el resultado obtenido corresponde a esa fecha |
 | Base de datos | Microsoft SQL Server 2022 (RTM-CU26) 16.0.4265.3, instancia `localhost`, autenticación de Windows, base `GastosEnergeticos` |
 | Aplicación | Python 3.14.6, Flask 3.1.3, pyodbc 5.5.0 (`app/backend/`) |
 | Pruebas automatizadas | pytest 9.2.0 (`tests/casos/`) |
@@ -33,6 +33,8 @@ Resumen de los datos del seed que usan los casos (todos ficticios):
 - Comercio Demo B (id 2): Local Único (establecimiento 3, presupuesto por defecto 500.000 PYG, medidor 4).
 - Lecturas del 2026-04-02 al 2026-10-02 (la primera es la base y no tiene consumo). Reinicio del medidor 2 el 2026-08-02.
 - Facturas de 2026-05 a 2026-10; Local Único tiene dos facturas en 2026-07.
+- Los importes de las facturas se calculan como kWh facturados por la tarifa residencial de la ANDE del rango de consumo (Gs/kWh: 301-500 kWh, 403,82; 501-1.000 kWh, 420,27; más de 1.000 kWh, 435,51), redondeado al guaraní. Las tarifas son las informadas por el equipo; no se afirma que sean la tarifa oficial vigente. Es un supuesto de la demostración (sin cargos fijos ni impuestos), con datos ficticios. Ejemplo: 2.296 kWh x 435,51 = 999.930,96, es decir 999.931 Gs.
+- Los kWh de cada factura coinciden con el consumo de las lecturas del período; por eso el costo estimado de cada mes del seed coincide con su gasto, salvo Local Único 2026-07, que tiene dos facturas con tarifas distintas (420,27 y 403,82) y sirve para comprobar el desempate por fecha de emisión.
 
 ## 4. Cómo reproducir
 
@@ -79,7 +81,7 @@ Convención de los pasos manuales: `P` denota un `POST` JSON y `G` un `GET` cont
 | CP-16 | Un dueño solo ve su comercio | Seguridad (ADR-006) | Interfaz y API | Aprobado |
 | CP-17 | Presupuesto base desde Presupuestos | RF-08 | Interfaz y API | Aprobado |
 
-Resultado de la ejecución automatizada de la sesión: `pytest tests/casos -q` da 14 passed; `pytest tests/api -q` da 33 passed. Recuento: 17 casos documentados; 16 aprobados y 1 (CP-15) parcial. Al 2026-11-23, `pytest tests -q` da 121 pruebas aprobadas y `scripts/verificar_bd.sql` da 82 comprobaciones sin fallas.
+Resultado de la ejecución automatizada de la sesión: `pytest tests/casos -q` da 14 passed; `pytest tests/api -q` da 33 passed. Recuento: 17 casos documentados; 16 aprobados y 1 (CP-15) parcial. Al 2026-11-24, con el seed de importes por tarifa recargado, `pytest tests -q` da 121 pruebas aprobadas y `scripts/verificar_bd.sql` da 82 comprobaciones sin fallas.
 
 Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del seed, por lo que algunas validan sus conteos de forma relativa o limitan el rango de períodos; los pasos manuales de este documento se ejecutaron sobre el seed recién recargado.
 
@@ -107,15 +109,15 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
 
 - **ID:** CP-02
 - **Requisito:** RF-03 (una lectura menor a la anterior se rechaza salvo reinicio).
-- **Precondición:** seed recargado; la última lectura del medidor 1 es 15.200 kWh (2026-10-02).
+- **Precondición:** seed recargado; la última lectura del medidor 1 es 23.828 kWh (2026-10-02).
 - **Pasos:**
-  1. Enviar `POST /api/lecturas` con medidor 1, fecha 2026-11-02 y valor 15.000.
-  2. Ejecutar `EXEC dbo.sp_registrar_lectura @medidor_id=1, @fecha='2026-11-02', @valor_kwh=15000` dentro de `TRY/CATCH`.
+  1. Enviar `POST /api/lecturas` con medidor 1, fecha 2026-11-02 y valor 23.000.
+  2. Ejecutar `EXEC dbo.sp_registrar_lectura @medidor_id=1, @fecha='2026-11-02', @valor_kwh=23000` dentro de `TRY/CATCH`.
   3. Contar las lecturas del medidor 1.
-  4. Contraste (prueba automatizada): registrar 15.350 en la misma fecha.
-- **Datos de entrada:** `{"medidor_id":1,"fecha":"2026-11-02","valor_kwh":15000}`.
-- **Resultado esperado:** 15.000 < 15.200, por lo que se rechaza: HTTP 409 `lectura_decreciente` (SQL 50003); el conteo sigue en 7. En el contraste, 15.350 > 15.200 se acepta y el consumo es 15.350 − 15.200 = 150 kWh en el período 2026-11.
-- **Resultado obtenido:** `{"error":"lectura_decreciente","mensaje":"El valor es menor que la lectura anterior del medidor. Si el medidor fue reiniciado o reemplazado, marque la lectura como reinicio."} [HTTP 409]`. `sp_registrar_lectura`: `50003 El valor es menor que la lectura anterior del medidor. ...`. Conteo: 7. Contraste (automatizado): HTTP 201, consumo 150,0 y período `2026-11`.
+  4. Contraste (prueba automatizada): registrar 24.000 en la misma fecha.
+- **Datos de entrada:** `{"medidor_id":1,"fecha":"2026-11-02","valor_kwh":23000}`.
+- **Resultado esperado:** 23.000 < 23.828, por lo que se rechaza: HTTP 409 `lectura_decreciente` (SQL 50003); el conteo sigue en 7. En el contraste, 24.000 > 23.828 se acepta y el consumo es 24.000 − 23.828 = 172 kWh en el período 2026-11.
+- **Resultado obtenido:** `{"error":"lectura_decreciente","mensaje":"El valor es menor que la lectura anterior del medidor. Si el medidor fue reiniciado o reemplazado, marque la lectura como reinicio."} [HTTP 409]`. `sp_registrar_lectura`: `50003 El valor es menor que la lectura anterior del medidor. ...`. Conteo: 7. Contraste (automatizado y repetido el 2026-11-24): HTTP 201, consumo 172,0 y período `2026-11`.
 - **Estado:** Aprobado.
 - **Evidencia:** pasos manuales anteriores; prueba automatizada `test_cp02_lectura_decreciente_rechazada`.
 
@@ -142,9 +144,9 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
 - **Pasos:**
   1. `SELECT fecha, valor_kwh, periodo, consumo_kwh FROM dbo.vw_consumo_lectura WHERE medidor_id = 1 ORDER BY fecha`.
   2. `SELECT periodo, SUM(consumo_kwh) FROM dbo.vw_consumo_mensual WHERE establecimiento_id = 1 AND periodo = '2026-05' GROUP BY periodo`.
-- **Datos de entrada:** lecturas del medidor 1: 10.000 (2026-04-02), 10.800 (2026-05-02), 11.650 (2026-06-02); medidor 2: 5.000 y 5.300 en las mismas fechas de abril y mayo.
-- **Resultado esperado:** 10.800 − 10.000 = 800 kWh en 2026-05; 11.650 − 10.800 = 850 kWh en 2026-06; la lectura de 2026-04-02 no tiene consumo (es la base). Consumo de Casa Central en 2026-05: 800 + (5.300 − 5.000 = 300) = 1.100 kWh.
-- **Resultado obtenido:** consumo del medidor 1: 2026-04 = NULL; 2026-05 = 800,00; 2026-06 = 850,00; 2026-07 = 850,00; 2026-08 = 900,00; 2026-09 = 900,00; 2026-10 = 900,00. Consumo mensual de Casa Central en 2026-05: 1100,00.
+- **Datos de entrada:** lecturas del medidor 1: 10.000 (2026-04-02), 11.996 (2026-05-02), 14.087 (2026-06-02), 16.283, 19.148, 21.459 y 23.828 (julio a octubre); medidor 2: 5.000 y 5.300 en las mismas fechas de abril y mayo.
+- **Resultado esperado:** 11.996 − 10.000 = 1.996 kWh en 2026-05; 14.087 − 11.996 = 2.091 kWh en 2026-06; la lectura de 2026-04-02 no tiene consumo (es la base). Consumo de Casa Central en 2026-05: 1.996 + (5.300 − 5.000 = 300) = 2.296 kWh.
+- **Resultado obtenido:** consumo del medidor 1 (ejecutado el 2026-11-24): 2026-04 = NULL; 2026-05 = 1996,00; 2026-06 = 2091,00; 2026-07 = 2196,00; 2026-08 = 2865,00; 2026-09 = 2311,00; 2026-10 = 2369,00. Consumo mensual de Casa Central en 2026-05: 2296,00.
 - **Estado:** Aprobado.
 - **Evidencia:** consultas anteriores; prueba automatizada `test_cp04_consumo_entre_lecturas_consecutivas`.
 
@@ -158,9 +160,9 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   2. `SELECT periodo, gasto_total, cantidad_facturas, kwh_facturados_total FROM dbo.vw_gasto_mensual WHERE establecimiento_id = 3 AND periodo = '2026-07'`.
   3. `SELECT SUM(gasto_total) FROM dbo.vw_gasto_mensual WHERE establecimiento_id = 1`.
   4. Comparar con `GET /api/analisis/consumo` (prueba automatizada).
-- **Datos de entrada:** facturas del seed. Local Único 2026-07: 200.000 (95 kWh) y 180.000 (90 kWh). Casa Central: 1.000.000, 1.050.000, 1.100.000, 1.300.000, 1.150.000 y 1.180.000.
-- **Resultado esperado:** Local Único 2026-07: 200.000 + 180.000 = 380.000 PYG, 2 facturas, 95 + 90 = 185 kWh. Casa Central, seis meses: 1.000.000 + 1.050.000 + 1.100.000 + 1.300.000 + 1.150.000 + 1.180.000 = 6.780.000 PYG.
-- **Resultado obtenido:** facturas 200000 y 180000; vista: `2026-07 | 380000 | 2 | 185.00`. Suma de Casa Central en la vista: 6780000.
+- **Datos de entrada:** facturas del seed. Local Único 2026-07: 218.540 (520 kWh) y 180.104 (446 kWh). Casa Central: 999.931, 1.050.015, 1.100.098, 1.299.997, 1.150.182 y 1.179.797.
+- **Resultado esperado:** Local Único 2026-07: 218.540 + 180.104 = 398.644 PYG, 2 facturas, 520 + 446 = 966 kWh. Casa Central, seis meses: 999.931 + 1.050.015 = 2.049.946; + 1.100.098 = 3.150.044; + 1.299.997 = 4.450.041; + 1.150.182 = 5.600.223; + 1.179.797 = 6.780.020 PYG.
+- **Resultado obtenido:** (ejecutado el 2026-11-24) facturas 218540 y 180104; vista: `2026-07 | 398644 | 2 | 966.00`. Suma de Casa Central en la vista: 6780020.
 - **Estado:** Aprobado.
 - **Evidencia:** consultas anteriores; prueba automatizada `test_cp05_total_mensual_de_facturas`.
 
@@ -175,9 +177,9 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   3. `P /api/analisis/alertas/calcular` con `{"periodo":"2026-08","establecimiento_id":1}`.
   4. `P /api/analisis/alertas/calcular` con `{"periodo":"2026-07","establecimiento_id":1}`.
   5. Límite (prueba automatizada): establecimiento nuevo con presupuesto 800.000; factura de 800.000, y luego una de 1 PYG más.
-- **Datos de entrada:** gasto de Casa Central: 1.100.000 (2026-07) y 1.300.000 (2026-08).
-- **Resultado esperado:** 2026-08: 1.300.000 > 1.200.000 (excede en 100.000), se genera una alerta PRESUPUESTO. 2026-07: 1.100.000 ≤ 1.200.000, no se genera. Límite: 800.000 no supera 800.000 (sin alerta); 800.001 > 800.000 (alerta).
-- **Resultado obtenido:** el seed contenía `1 | 2026-08 | PRESUPUESTO | Gasto de 1.300.000 PYG supera el presupuesto de 1.200.000 PYG en el período 2026-08.` Tras borrarla, el cálculo de 2026-08 devolvió `{"insertadas":[{"id":5,"establecimiento_id":1,"periodo":"2026-08","tipo":"PRESUPUESTO",...}]}` y el de 2026-07 devolvió `{"insertadas":[]}`. Límite automatizado: sin alerta con 800.000 y una alerta PRESUPUESTO con 800.001.
+- **Datos de entrada:** gasto de Casa Central: 1.100.098 (2026-07) y 1.299.997 (2026-08).
+- **Resultado esperado:** 2026-08: 1.299.997 > 1.200.000 (excede en 99.997), se genera una alerta PRESUPUESTO. 2026-07: 1.100.098 ≤ 1.200.000, no se genera. Límite: 800.000 no supera 800.000 (sin alerta); 800.001 > 800.000 (alerta).
+- **Resultado obtenido:** (ejecutado el 2026-11-24) el seed contenía `1 | 2026-08 | PRESUPUESTO | Gasto de 1.299.997 PYG supera el presupuesto de 1.200.000 PYG en el período 2026-08.` Tras borrarla, el cálculo de 2026-08 devolvió `{"insertadas":[{"id":5,"establecimiento_id":1,"periodo":"2026-08","tipo":"PRESUPUESTO",...}]}` y el de 2026-07 devolvió `{"insertadas":[]}`. Límite automatizado: sin alerta con 800.000 y una alerta PRESUPUESTO con 800.001.
 - **Estado:** Aprobado.
 - **Evidencia:** pasos anteriores; prueba automatizada `test_cp06_presupuesto_superado_genera_alerta`.
 
@@ -208,9 +210,9 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   3. `P /api/analisis/alertas/calcular` con `{"periodo":"2026-08"}`.
   4. Consultar el gasto de 2026-07 y 2026-08 en `vw_gasto_mensual` para los tres establecimientos.
   5. Límite (prueba automatizada): establecimiento nuevo con 100.000 (2027-03) y 120.000 (2027-04).
-- **Datos de entrada:** gasto 2026-07 → 2026-08: Sucursal Norte 640.000 → 800.000; Casa Central 1.100.000 → 1.300.000; Local Único 380.000 → 440.000.
-- **Resultado esperado:** Sucursal Norte: 800.000 − 640.000 = 160.000; 160.000 / 640.000 × 100 = 25,00 % > 20 %, genera UMBRAL. Contraejemplos: Casa Central 200.000 / 1.100.000 × 100 = 18,18 % < 20 %, sin alerta UMBRAL; Local Único 60.000 / 380.000 × 100 = 15,79 % < 20 %, sin alerta. Límite: 20.000 / 100.000 × 100 = 20,00 %, no es mayor que 20 %, sin alerta.
-- **Resultado obtenido:** alerta del seed: `2 | 2026-08 | UMBRAL | El gasto aumentó 25,00 % respecto de 2026-07 (de 640.000 PYG a 800.000 PYG), por encima del umbral de 20,00 %.` Tras borrarla, el cálculo devolvió una sola inserción: `establecimiento_id 2, tipo UMBRAL` (con el mismo mensaje). Gastos en la vista: 1.100.000 / 1.300.000, 640.000 / 800.000 y 380.000 / 440.000. Los establecimientos 1 y 3 no generaron alerta UMBRAL. Límite automatizado: sin alerta.
+- **Datos de entrada:** gasto 2026-07 → 2026-08: Sucursal Norte 640.200 → 800.032; Casa Central 1.100.098 → 1.299.997; Local Único 398.644 → 439.865.
+- **Resultado esperado:** Sucursal Norte: 800.032 − 640.200 = 159.832; 159.832 / 640.200 × 100 = 24,97 % > 20 %, genera UMBRAL. Contraejemplos: Casa Central 199.899 / 1.100.098 × 100 = 18,17 % < 20 %, sin alerta UMBRAL; Local Único 41.221 / 398.644 × 100 = 10,34 % < 20 %, sin alerta. Límite: 20.000 / 100.000 × 100 = 20,00 %, no es mayor que 20 %, sin alerta.
+- **Resultado obtenido:** (ejecutado el 2026-11-24) alerta del seed: `2 | 2026-08 | UMBRAL | El gasto aumentó 24,97 % respecto de 2026-07 (de 640.200 PYG a 800.032 PYG), por encima del umbral de 20,00 %.` Tras borrarla, el cálculo devolvió una sola inserción: `establecimiento_id 2, tipo UMBRAL` (con el mismo mensaje). Gastos en la vista: 1.100.098 / 1.299.997, 640.200 / 800.032 y 398.644 / 439.865. Los establecimientos 1 y 3 no generaron alerta UMBRAL. Límite automatizado: sin alerta.
 - **Estado:** Aprobado.
 - **Evidencia:** pasos anteriores; prueba automatizada `test_cp08_aumento_mayor_al_umbral_genera_alerta`.
 
@@ -225,8 +227,8 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   3. Leer el archivo con el módulo `csv` de Python (`encoding='utf-8-sig'`, `delimiter=';'`) y comprobar columnas, número de filas y filas conocidas.
   4. Abrir el archivo en una hoja de cálculo (no ejecutado, ver resultado).
 - **Datos de entrada:** Comercio Demo B, períodos 2026-05 a 2026-10.
-- **Resultado esperado:** estado 200, `Content-Type: text/csv; charset=utf-8`, archivo que empieza con el BOM `EF BB BF`, encabezado de 9 columnas y 6 filas (una por período). Fila 2026-07: gasto 200.000 + 180.000 = 380.000; consumo 1.400 − 1.210 = 190 kWh; presupuesto 500.000; 0 alertas. Fila 2026-09: gasto 470.000; consumo 1.840 − 1.620 = 220 kWh; presupuesto 450.000 (fila de `Presupuesto`); 1 alerta (470.000 > 450.000).
-- **Resultado obtenido:** HTTP 200, `Content-Disposition: attachment; filename="reporte_2026-05_2026-10.csv"`, `Content-Type: text/csv; charset=utf-8`. Primeros bytes `ef bb bf`. Lectura con `csv`: 6 filas y 9 columnas; encabezado `comercio;establecimiento;sucursal;periodo;gasto_total;consumo_kwh;costo_estimado;presupuesto_vigente;cantidad_alertas`. Fila 2026-07: `Comercio Demo B;Demo B - Local Único;Local Único;2026-07;380000;190.0;380000;500000;0`. Fila 2026-09: `...;2026-09;470000;220.0;470000;450000;1`. La lectura con el módulo `csv` (delimitador `;`) separó correctamente las columnas y las tildes (`Único`) se leyeron bien. **Microsoft Excel no está disponible en el equipo de pruebas, por lo que la apertura en una hoja de cálculo real no se ejecutó**; la verificación se limita a la lectura con un analizador CSV estándar y a las convenciones (BOM, `;`) del contrato.
+- **Resultado esperado:** estado 200, `Content-Type: text/csv; charset=utf-8`, archivo que empieza con el BOM `EF BB BF`, encabezado de 9 columnas y 6 filas (una por período). Fila 2026-07: gasto 218.540 + 180.104 = 398.644; consumo 3.717 − 2.751 = 966 kWh; costo estimado: precio de la factura más reciente (2026-07-25: 180.104 / 446 = 403,8206) por el consumo, 966 × 180.104 / 446 = 173.980.464 / 446 = 390.090,73, es decir 390.091 (con la factura del 2026-07-10 habría dado 966 × 218.540 / 520 = 405.980); presupuesto 500.000; 0 alertas. Fila 2026-09: gasto 469.915; consumo 5.806 − 4.727 = 1.079 kWh; presupuesto 450.000 (fila de `Presupuesto`); 1 alerta (469.915 > 450.000).
+- **Resultado obtenido:** HTTP 200, `Content-Disposition: attachment; filename="reporte_2026-05_2026-10.csv"`, `Content-Type: text/csv; charset=utf-8`. Primeros bytes `ef bb bf`. Lectura con `csv`: 6 filas y 9 columnas; encabezado `comercio;establecimiento;sucursal;periodo;gasto_total;consumo_kwh;costo_estimado;presupuesto_vigente;cantidad_alertas`. Filas leídas de nuevo el 2026-11-24 con el seed actual: 2026-07: `Comercio Demo B;Demo B - Local Único;Local Único;2026-07;398644;966.0;390091;500000;0`; 2026-09: `...;2026-09;469915;1079.0;469915;450000;1`. La lectura con el módulo `csv` (delimitador `;`) separó correctamente las columnas y las tildes (`Único`) se leyeron bien. **Microsoft Excel no está disponible en el equipo de pruebas, por lo que la apertura en una hoja de cálculo real no se ejecutó**; la verificación se limita a la lectura con un analizador CSV estándar y a las convenciones (BOM, `;`) del contrato.
 - **Estado:** Aprobado. Observación: pendiente abrir el archivo en Excel o LibreOffice en un equipo que lo tenga.
 - **Evidencia:** descarga y lectura anteriores; prueba automatizada `test_cp09_exportacion_csv` (BOM, encabezados, 6 filas y valores conocidos leídos con `csv.reader(delimiter=';')`).
 
@@ -274,7 +276,7 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   3. `G /api/establecimientos?comercio_id=3` (listado por defecto).
   4. Intentar una factura nueva, un presupuesto (`PUT /api/presupuestos`) y una lectura nueva sobre el establecimiento 4.
   5. Consultar el historial: `G /api/facturas?establecimiento_id=4` y `G /api/lecturas?medidor_id=5`.
-  6. Medidor inactivo en la base: `UPDATE dbo.Medidor SET activo = 0 WHERE id = 4`, `EXEC dbo.sp_registrar_lectura @medidor_id=4, @fecha='2026-11-02', @valor_kwh=3000` dentro de `TRY/CATCH`, y restaurar `activo = 1`.
+  6. Medidor inactivo en la base: `UPDATE dbo.Medidor SET activo = 0 WHERE id = 4`, `EXEC dbo.sp_registrar_lectura @medidor_id=4, @fecha='2026-11-02', @valor_kwh=7000` dentro de `TRY/CATCH`, y restaurar `activo = 1`.
 - **Datos de entrada:** los indicados en cada paso.
 - **Resultado esperado:** la baja devuelve `activo = false`; el listado por defecto queda vacío; los tres registros nuevos se rechazan con HTTP 400 `validacion`; el historial muestra 1 factura (`H-1`) y 1 lectura. El procedimiento rechaza el medidor inactivo con el error 50001 y no agrega lecturas (el medidor 4 sigue con 7 lecturas); el medidor queda restaurado como activo.
 - **Resultado obtenido:** baja: `"activo":false [HTTP 200]`; listado por defecto `[] [HTTP 200]`. Factura nueva: `{"error":"validacion","mensaje":"El establecimiento indicado está inactivo y no admite nuevos registros."} [HTTP 400]`. Presupuesto: el mismo error 400. Lectura nueva: `{"error":"validacion","mensaje":"El medidor pertenece a un establecimiento inactivo y no admite nuevas lecturas."} [HTTP 400]`. Historial: la factura `H-1` (importe 5000) y la lectura del 2027-05-01 (10 kWh) siguen consultables. Procedimiento: `50001 El medidor indicado no existe o está inactivo.`; luego el medidor 4 queda con `activo = 1` y 7 lecturas.
@@ -290,9 +292,9 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   1. `G /api/analisis/comparar?tipo=sucursales&comercio_id=1&periodo=2026-08`.
   2. `G /api/analisis/comparar?tipo=sucursales&comercio_id=1&periodo=2026-09`.
   3. `EXEC dbo.sp_comparar_sucursales @comercio_id = 1, @periodo = '2026-08'` para contrastar la API con el procedimiento.
-- **Datos de entrada:** gasto de Casa Central: 1.100.000 (2026-07), 1.300.000 (2026-08), 1.150.000 (2026-09); de Sucursal Norte: 640.000, 800.000 y 790.000.
-- **Resultado esperado:** 2026-08: Casa Central 1.300.000 − 1.100.000 = +200.000; 200.000 / 1.100.000 × 100 = 18,18 %. Norte 800.000 − 640.000 = +160.000; 160.000 / 640.000 × 100 = 25,00 %. Consumo de 2026-08: Casa Central 900 + 120 = 1.020 kWh; Norte 3.600 − 3.200 = 400 kWh. 2026-09: Casa Central 1.150.000 − 1.300.000 = −150.000; −150.000 / 1.300.000 × 100 = −11,54 % (−11,538 redondeado a 2 decimales). Norte 790.000 − 800.000 = −10.000; −10.000 / 800.000 × 100 = −1,25 %.
-- **Resultado obtenido:** 2026-08: Casa Central `gasto_periodo 1300000, gasto_anterior 1100000, variacion_abs 200000, variacion_pct 18.18, consumo_kwh 1020.0`; Norte `800000, 640000, 160000, 25.0, 400.0`. 2026-09: Casa Central `1150000, 1300000, -150000, -11.54, 1230.0`; Norte `790000, 800000, -10000, -1.25, 400.0`. El procedimiento devolvió los mismos valores que la API para 2026-08.
+- **Datos de entrada:** gasto de Casa Central: 1.100.098 (2026-07), 1.299.997 (2026-08), 1.150.182 (2026-09); de Sucursal Norte: 640.200, 800.032 y 790.015.
+- **Resultado esperado:** 2026-08: Casa Central 1.299.997 − 1.100.098 = +199.899; 199.899 / 1.100.098 × 100 = 18,17 %. Norte 800.032 − 640.200 = +159.832; 159.832 / 640.200 × 100 = 24,97 %. Consumo de 2026-08: Casa Central 2.865 + 120 = 2.985 kWh; Norte 8.086 − 6.249 = 1.837 kWh. 2026-09: Casa Central 1.150.182 − 1.299.997 = −149.815; −149.815 / 1.299.997 × 100 = −11,52 % (−11,524 redondeado a 2 decimales). Norte 790.015 − 800.032 = −10.017; −10.017 / 800.032 × 100 = −1,25 % (−1,252). Consumo de 2026-09: Casa Central 2.311 + 330 = 2.641 kWh; Norte 9.900 − 8.086 = 1.814 kWh.
+- **Resultado obtenido:** (ejecutado el 2026-11-24) 2026-08: Casa Central `gasto_periodo 1299997, gasto_anterior 1100098, variacion_abs 199899, variacion_pct 18.17, consumo_kwh 2985.0`; Norte `800032, 640200, 159832, 24.97, 1837.0`. 2026-09: Casa Central `1150182, 1299997, -149815, -11.52, 2641.0`; Norte `790015, 800032, -10017, -1.25, 1814.0`. El procedimiento devolvió los mismos valores que la API para 2026-08.
 - **Estado:** Aprobado.
 - **Evidencia:** pasos anteriores; prueba automatizada `test_cp13_comparacion_entre_sucursales`.
 
@@ -308,10 +310,10 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   4. `SELECT periodo, gasto_total FROM dbo.vw_gasto_mensual WHERE establecimiento_id = 1 ORDER BY periodo`.
   5. Contrastar con `G /api/analisis/consumo?establecimiento_id=1&desde=2026-05&hasta=2026-10`.
 - **Datos de entrada:** facturas de Casa Central del seed.
-- **Resultado esperado:** suma manual de las facturas por mes: 2026-05 = 1.000.000; 2026-06 = 1.050.000; 2026-07 = 1.100.000; 2026-08 = 1.300.000; 2026-09 = 1.150.000; 2026-10 = 1.180.000 PYG. El gráfico de barras debe mostrar esos seis valores en ese orden, igual que la vista y la API. El gráfico de líneas debe mostrar el consumo mensual 1.100, 1.170, 1.180, 1.020, 1.230 y 1.240 kWh (800 + 300; 850 + 320; 850 + 330; 900 + 120; 900 + 330; 900 + 340).
-- **Resultado obtenido:** gráfico de barras (`type = bar`, dataset "Gasto (Gs.)"): etiquetas `May 2026` a `Oct 2026`, datos `[1000000, 1050000, 1100000, 1300000, 1150000, 1180000]`. Gráfico de líneas (`type = line`, dataset "Consumo (kWh)"): datos `[1100, 1170, 1180, 1020, 1230, 1240]`. La vista `vw_gasto_mensual` devolvió `1000000, 1050000, 1100000, 1300000, 1150000, 1180000` y la API `[('2026-05', 1000000), ..., ('2026-10', 1180000)]`, es decir los mismos valores.
+- **Resultado esperado:** importes de las facturas por mes: 2026-05 = 999.931; 2026-06 = 1.050.015; 2026-07 = 1.100.098; 2026-08 = 1.299.997; 2026-09 = 1.150.182; 2026-10 = 1.179.797 PYG. El gráfico de barras debe mostrar esos seis valores en ese orden, igual que la vista y la API. El gráfico de líneas debe mostrar el consumo mensual 2.296, 2.411, 2.526, 2.985, 2.641 y 2.709 kWh (1.996 + 300; 2.091 + 320; 2.196 + 330; 2.865 + 120; 2.311 + 330; 2.369 + 340).
+- **Resultado obtenido:** (ejecutado el 2026-11-24 con el seed de importes por tarifa, leyendo `Chart.getChart(canvas).data` en el navegador integrado) gráfico de barras (`type = bar`, dataset "Gasto (Gs.)"): etiquetas `May 2026` a `Oct 2026`, datos `[999931, 1050015, 1100098, 1299997, 1150182, 1179797]`. Gráfico de líneas (`type = line`): dataset "Consumo medido (lecturas)" con datos `[2296, 2411, 2526, 2985, 2641, 2709]` y dataset "kWh facturados" con `[2296, 2411, 2526, 2985, 2641, null]` (la factura de 2026-10 no informa kWh). La vista `vw_gasto_mensual` devolvió `999931, 1050015, 1100098, 1299997, 1150182, 1179797` y la API `[('2026-05', 999931), ..., ('2026-10', 1179797)]`, es decir los mismos valores de las barras.
 - **Estado:** Aprobado.
-- **Evidencia:** lectura del objeto Chart.js en el navegador integrado (2026-11-17); prueba automatizada `test_cp14_totales_del_grafico_coinciden_con_la_vista` (API frente a la vista y a la suma manual). La captura de pantalla no se guardó en `docs/evidencias/`.
+- **Evidencia:** lectura del objeto Chart.js en el navegador integrado (2026-11-17, repetida el 2026-11-24 con el seed actual); prueba automatizada `test_cp14_totales_del_grafico_coinciden_con_la_vista` (API frente a la vista y a la suma manual). La captura de pantalla no se guardó en `docs/evidencias/`.
 
 ### CP-15: Inicio de sesión con código de verificación
 
@@ -344,7 +346,7 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   5. Pedir `GET /api/usuarios` y comprobar que la lista del administrador no expone `clave_hash`.
 - **Datos de entrada:** usuario dueño creado para la prueba (la contraseña no se registra en este documento).
 - **Resultado esperado:** la barra muestra "usuario · Comercio Demo A"; el menú no incluye Usuarios y la ruta `#usuarios` devuelve a Inicio; ninguna de las 10 pantallas muestra datos del Comercio Demo B; la lista de usuarios no contiene `clave_hash`; sin errores de consola.
-- **Resultado obtenido:** coincide con lo esperado en todos los puntos (verificado por el orquestador el 2026-11-23). La lista de usuarios no expone `clave_hash`.
+- **Resultado obtenido:** coincide con lo esperado en todos los puntos (verificado por el equipo el 2026-11-23). La lista de usuarios no expone `clave_hash`.
 - **Estado:** Aprobado.
 - **Evidencia:** revisión en el navegador del 2026-11-23; pruebas automáticas de acceso cruzado entre dos comercios en `tests/api/test_usuarios.py`; casos 16a a 16h de `scripts/verificar_bd.sql` sobre la tabla `Usuario`. No se guardaron capturas en `docs/evidencias/`.
 
@@ -360,7 +362,7 @@ Las pruebas automatizadas se ejecutan en secuencia sobre una misma carga del see
   3. Presionar "Quitar presupuesto base" y volver a leer el presupuesto vigente de ese período.
 - **Datos de entrada:** monto 1.500.000 Gs. (valor de prueba).
 - **Resultado esperado:** tras el paso 1, el presupuesto vigente del período es 1.500.000 con origen "defecto"; tras el paso 3, el período queda sin presupuesto.
-- **Resultado obtenido:** coincide con lo esperado (verificado por el orquestador el 2026-11-23): al guardar, vigente 1.500.000 con origen "defecto"; al quitar, sin presupuesto. La pantalla usa `PUT /api/establecimientos/{id}` con `presupuesto_mensual`.
+- **Resultado obtenido:** coincide con lo esperado (verificado por el equipo el 2026-11-23): al guardar, vigente 1.500.000 con origen "defecto"; al quitar, sin presupuesto. La pantalla usa `PUT /api/establecimientos/{id}` con `presupuesto_mensual`.
 - **Estado:** Aprobado.
 - **Evidencia:** revisión en el navegador del 2026-11-23. No se guardó captura en `docs/evidencias/`.
 

@@ -135,4 +135,4 @@ Agradecer. Recordar que los resultados se usarán de forma anónima, que son per
 
 1. Completar `plantillas/registro_participante.md` con las notas, citas textuales y tareas.
 2. Guardarlo en `docs/evidencias/registros/` con nombre `AAAA-MM-DD_Pxx_registro.md` (ver `README.md`).
-3. Si el participante sugirió funciones nuevas, anotarlas en el apartado correspondiente; no se implementan (CLAUDE.md §4.3).
+3. Si el participante sugirió funciones nuevas, anotarlas en el apartado correspondiente; no se implementan (alcance del proyecto).

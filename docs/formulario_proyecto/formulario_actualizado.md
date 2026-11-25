@@ -27,7 +27,7 @@ Workshop 2026.2
 - **Localización o ámbito de aplicación:** pequeños comercios de Paraguay; ámbito previsto para una eventual validación posterior por entrevistas y pruebas piloto (la validación no se realizó; ver 3.2 y 7.3).
 - **Organizaciones o instituciones involucradas:** Universidad de la Integración de las Américas (UNIDA). No hubo comercios participantes: la validación no se realizó (ver 3.2).
 - **Líder o responsable del equipo:** Gabriel López (propuesta de responsable; confirmar con el equipo). *Decisión pendiente del equipo.*
-- **Entregable final del proyecto:** ☐ Prototipo  ☒ Aplicación / Software  ☐ Modelo  ☐ Proceso mejorado  ☐ Diseño  ☐ Plan de acción  ☐ Investigación aplicada  ☐ Campaña / Material educativo  ☐ Otro: No corresponde. *Se mantiene lo marcado en el original; si el equipo desea marcar también "Prototipo" (como figura en `CLAUDE.md` §2), es decisión del equipo.*
+- **Entregable final del proyecto:** ☐ Prototipo  ☒ Aplicación / Software  ☐ Modelo  ☐ Proceso mejorado  ☐ Diseño  ☐ Plan de acción  ☐ Investigación aplicada  ☐ Campaña / Material educativo  ☐ Otro: No corresponde. *Se mantiene lo marcado en el original; si el equipo desea marcar también "Prototipo" (como figura en datos generales del proyecto), es decisión del equipo.*
 
 ### Vinculación con la línea de investigación de la carrera (Ingeniería en Informática)
 
@@ -81,7 +81,7 @@ Los pequeños comercios pueden tener dificultades para organizar sus facturas y 
 
 ### 3.3 Causas principales
 
-El registro manual disperso de facturas, la falta de comparaciones periódicas, el uso de planillas no estandarizadas y la ausencia de alertas o reportes consolidados pueden dificultar el seguimiento del gasto energético. Estas causas se plantean como hipótesis de trabajo (`CLAUDE.md` §3), que no se contrastaron con comercios.
+El registro manual disperso de facturas, la falta de comparaciones periódicas, el uso de planillas no estandarizadas y la ausencia de alertas o reportes consolidados pueden dificultar el seguimiento del gasto energético. Estas causas se plantean como hipótesis de trabajo (planteamiento del problema), que no se contrastaron con comercios.
 
 ### 3.4 Consecuencias
 
@@ -198,7 +198,7 @@ Mejorar la organización de facturas y lecturas y facilitar la identificación d
 |---|---|---|---|---|
 | Software funcional | Funciones principales disponibles | Registro, comparación y reportes | Demostración del software | Logrado; demostración guiada en `docs/evidencias/instrumento/guia_demostracion.md`. |
 | Base de datos implementada | Tablas y relaciones | Modelo relacional con integridad referencial | Script SQL y diagrama ER | Logrado: `db/01_create_database.sql` a `db/06_seed_demo.sql` y `db/diagrama_er.md`. |
-| Análisis energético | Comparaciones y alertas | Comparación por período y presupuesto | Reportes de prueba | Logrado con datos ficticios: CP-05 a CP-08 y CP-13 aprobados. |
+| Análisis energético | Comparaciones y alertas | Comparación por período y presupuesto | Reportes de prueba | Logrado con datos ficticios (importes calculados como kWh x tarifa residencial de la ANDE del rango, tarifa informada por el equipo; supuesto de la demostración): CP-05 a CP-08 y CP-13 aprobados. |
 | Documentación | Documentos elaborados | Documento técnico y manual básico | Archivos entregados | Logrado: existen `docs/documento_tecnico.md` y `docs/manual_usuario.md`; el manual aún no se revisó con una persona no técnica ni tiene capturas. |
 | Validación inicial | Comercios consultados | 5 a 10 participantes, si se logra el acceso | Encuestas o entrevistas | No cumplido: la validación no se realizó (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
 
@@ -219,7 +219,7 @@ El problema se identificó a partir de la situación descrita en 3.1; no se reco
 | Nº | Actividad | Fecha de inicio | Fecha de finalización | Responsable | Producto / Evidencia | Situación al 2026-11-18 |
 |---|---|---|---|---|---|---|
 | 1 | Definición del problema y relevamiento inicial | 09/10/2026 | 14/10/2026 | Todo el equipo | Preguntas de entrevista y necesidades identificadas | Instrumento de consulta preparado; consulta a comercios no realizada (motivo en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`). |
-| 2 | Requisitos y alcance del software | 15/10/2026 | 19/10/2026 | Gabriel López y Facundo Mármol | Lista de requisitos y alcance | Hecha: requisitos RF-01 a RF-11 y alcance en `CLAUDE.md` §4. |
+| 2 | Requisitos y alcance del software | 15/10/2026 | 19/10/2026 | Gabriel López y Facundo Mármol | Lista de requisitos y alcance | Hecha: requisitos RF-01 a RF-11 y alcance en requisitos del proyecto. |
 | 3 | Diseño de base de datos y modelo entidad-relación | 20/10/2026 | 27/10/2026 | William Ortola y Gabriel López | Diagrama ER y modelo relacional | Hecha: `db/02_tables.sql`, `db/diagrama_er.md`. |
 | 4 | Desarrollo de base de datos e interfaz | 28/10/2026 | 08/11/2026 | Todo el equipo, por módulos | Base de datos y versión funcional | Hecha: `db/`, `app/backend/`, `app/frontend/`. |
 | 5 | Pruebas, reportes y validación | 09/11/2026 | 13/11/2026 | Víctor Rodas y Facundo Mármol | Casos de prueba y reportes | Pruebas hechas (17 casos documentados: 16 aprobados y CP-15 parcial); validación con comercios no realizada. |
@@ -261,7 +261,7 @@ Montos en guaraníes (Gs.). No se realizó ninguna compra; se usaron herramienta
 
 | Riesgo identificado | Probabilidad | Impacto | Medida preventiva | Situación al 2026-11-18 |
 |---|---|---|---|---|
-| Poco acceso a comercios para entrevistas | Media | Medio | Contactar varios comercios y usar datos simulados si no se consigue participación. | **Materializado.** La validación no se realizó (0 comercios consultados) por tiempo insuficiente; el motivo está documentado conforme a `CLAUDE.md` §8.2 en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`. Se presentan datos de demostración ficticios. |
+| Poco acceso a comercios para entrevistas | Media | Medio | Contactar varios comercios y usar datos simulados si no se consigue participación. | **Materializado.** La validación no se realizó (0 comercios consultados) por tiempo insuficiente; el motivo está documentado conforme a plan de pruebas y validación en `docs/evidencias/2026-11-18_motivo_validacion_no_realizada.md`. Se presentan datos de demostración ficticios. |
 | Alcance demasiado amplio para seis semanas | Media | Alto | Priorizar registro, cálculos, comparación y reportes; dejar predicción para una fase futura. | Mitigado: los 11 requisitos se implementaron y probaron; lo no implementado está en `docs/pendientes.md`. |
 | Errores en lecturas o cálculos | Media | Medio | Validar datos de entrada y ejecutar casos de prueba con resultados conocidos. | Mitigado: validaciones en base y aplicación; 14 casos con valores calculados a mano (más CP-15, manual). |
 | Retrasos o distribución desigual de tareas | Media | Medio | Asignar responsables, revisar avances semanalmente y documentar el trabajo. | Parcialmente materializado: la validación con comercios no se realizó; la documentación se cerró. |
@@ -277,7 +277,7 @@ Probabilidad: Baja / Media / Alta. Impacto: Bajo / Medio / Alto.
 
 ¿El proyecto puede continuar después del Workshop?   ☐ Sí   ☐ No   ☐ Requiere una segunda etapa. *Casilla sin marcar, como en el original: decisión del equipo.*
 
-**¿Cómo podría mantenerse o escalarse?** El proyecto podría continuar si se valida la utilidad con comercios, lo que no se hizo en esta etapa. La exportación de reportes (CSV e impresión) y la comparación entre sucursales ya están implementadas (RF-11 y RF-07). Como trabajo futuro, según la demanda que se identifique y lo registrado en `docs/pendientes.md`, se podrían agregar: recuperación y cambio de contraseña por el propio usuario (el inicio de sesión y los usuarios por comercio ya existen, ADR-006); desactivar medidores desde la aplicación (hoy solo posible desde la base de datos); control de tarifas; y modo oscuro (opcional). Quedan fuera de alcance, y no se prevén en esta etapa, la integración con medidores inteligentes o la distribuidora, el reconocimiento automático de facturas (OCR), las predicciones y la aplicación móvil nativa (`CLAUDE.md` §4.3).
+**¿Cómo podría mantenerse o escalarse?** El proyecto podría continuar si se valida la utilidad con comercios, lo que no se hizo en esta etapa. La exportación de reportes (CSV e impresión) y la comparación entre sucursales ya están implementadas (RF-11 y RF-07). Como trabajo futuro, según la demanda que se identifique y lo registrado en `docs/pendientes.md`, se podrían agregar: recuperación y cambio de contraseña por el propio usuario (el inicio de sesión y los usuarios por comercio ya existen, ADR-006); desactivar medidores desde la aplicación (hoy solo posible desde la base de datos); control de tarifas; y modo oscuro (opcional). Quedan fuera de alcance, y no se prevén en esta etapa, la integración con medidores inteligentes o la distribuidora, el reconocimiento automático de facturas (OCR), las predicciones y la aplicación móvil nativa (alcance del proyecto).
 
 **¿Puede convertirse en otro proyecto, investigación, emprendimiento o trabajo final de grado?** Eventualmente, si la validación demuestra interés, podría evolucionar a un servicio de suscripción para pequeños comercios o a un proyecto de investigación sobre hábitos de consumo energético. Es una posibilidad sujeta a evaluación comercial y técnica posterior; no existe compromiso ni plan al respecto.
 

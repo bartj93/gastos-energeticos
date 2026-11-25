@@ -12,7 +12,7 @@
 
 | Concepto | Valor |
 |---|---|
-| Meta (CLAUDE.md §8.2) | 5 a 10 comercios |
+| Meta (plan de pruebas y validación) | 5 a 10 comercios |
 | Comercios consultados (con consentimiento) | [n] |
 | Con entrevista completa | [n] |
 | Solo encuesta | [n] |
@@ -99,7 +99,7 @@ Criterio de prioridad: primero los que impidieron completar una tarea, luego los
 | Aumentos detectados tarde o sin explicación | [pregunta 9] | [ ] |
 | Ausencia de control con monto de referencia | [pregunta 10] | [ ] |
 
-**Sobre el elemento diferenciador** (comparación entre sucursales y presupuestos), que CLAUDE.md §3 indica **validar, no afirmar**
+**Sobre el elemento diferenciador** (comparación entre sucursales y presupuestos), que planteamiento del problema indica **validar, no afirmar**
 
 | Aspecto | Evidencia en esta muestra | Valoración |
 |---|---|---|
@@ -119,7 +119,7 @@ Conclusión prudente (máximo 3 frases, sin generalizar): [texto]
 
 ## 9. Sugerencias recibidas fuera de alcance
 
-*Según CLAUDE.md §4.3 no se implementan. Cada una se copia a `docs/pendientes.md`.*
+*Según alcance del proyecto no se implementan. Cada una se copia a `docs/pendientes.md`.*
 
 | Sugerencia | Comercios que la mencionaron | Registrada en `docs/pendientes.md` |
 |---|---|---|

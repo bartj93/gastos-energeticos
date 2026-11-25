@@ -1,6 +1,6 @@
 # Evidencias de validación con comercios
 
-Este directorio contiene los instrumentos y las plantillas para consultar a **5 a 10 pequeños comercios** sobre su práctica actual de control del gasto eléctrico y sobre el prototipo (CLAUDE.md §8.2 y §8.3). **No contiene resultados**: la consulta **no se realizó**. El equipo decidió no realizarla por tiempo insuficiente dentro del plazo de 6 semanas (0 comercios consultados); el motivo y las consecuencias están en `2026-11-18_motivo_validacion_no_realizada.md`. Los instrumentos quedan listos para una etapa posterior.
+Este directorio contiene los instrumentos y las plantillas para consultar a **5 a 10 pequeños comercios** sobre su práctica actual de control del gasto eléctrico y sobre el prototipo (plan de pruebas y validación). **No contiene resultados**: la consulta **no se realizó**. El equipo decidió no realizarla por tiempo insuficiente dentro del plazo de 6 semanas (0 comercios consultados); el motivo y las consecuencias están en `2026-11-18_motivo_validacion_no_realizada.md`. Los instrumentos quedan listos para una etapa posterior.
 
 **Los resultados son percepciones de una muestra pequeña y no representativa.** No se presentan como estudio estadístico ni como prueba de ahorros o de que el sistema sea el primero de su tipo.
 
@@ -8,7 +8,7 @@ Este directorio contiene los instrumentos y las plantillas para consultar a **5 
 
 | Archivo | Para qué sirve |
 |---|---|
-| `2026-11-18_motivo_validacion_no_realizada.md` | Motivo por el que no se realizó la validación, qué se presenta en su lugar y consecuencias (CLAUDE.md §8.2). |
+| `2026-11-18_motivo_validacion_no_realizada.md` | Motivo por el que no se realizó la validación, qué se presenta en su lugar y consecuencias (plan de pruebas y validación). |
 
 Instrumentos y plantillas (disponibles, sin aplicar):
 
@@ -50,11 +50,11 @@ El procedimiento siguiente se conserva para una eventual aplicación futura; no 
 ### 4. Consolidación
 
 1. Cuando se complete la consulta (o venza el plazo), completar `plantillas/resumen_resultados.md` y guardarlo como `AAAA-MM-DD_resumen_resultados.md` en `docs/evidencias/`.
-2. Indicar cuántos comercios se consultaron respecto de la meta y, si no se alcanzó, el motivo (CLAUDE.md §8.2).
+2. Indicar cuántos comercios se consultaron respecto de la meta y, si no se alcanzó, el motivo (plan de pruebas y validación).
 3. Las sugerencias fuera de alcance se agregan a `docs/pendientes.md`; no se implementan.
-4. Los hallazgos de usabilidad se entregan al orquestador, que decide los cambios. Nadie modifica el prototipo por su cuenta.
+4. Los hallazgos de usabilidad se entregan al equipo, que decide los cambios. Nadie modifica el prototipo por su cuenta.
 
-## Convención de nombres y fechas (CLAUDE.md §8.3)
+## Convención de nombres y fechas (plan de pruebas y validación)
 
 Fecha en formato `AAAA-MM-DD`, código del participante de dos dígitos, tipo de documento:
 
@@ -67,7 +67,7 @@ Fecha en formato `AAAA-MM-DD`, código del participante de dos dígitos, tipo de
 
 El nombre del archivo nunca incluye el nombre del comercio ni de la persona. El ejemplo de fecha es solo de formato.
 
-## Quién hace qué (CLAUDE.md §2)
+## Quién hace qué (datos generales del proyecto)
 
 | Integrante | Participación sugerida |
 |---|---|
@@ -81,7 +81,7 @@ Cualquier integrante puede entrevistar. Se recomienda entrevistar en pareja (un 
 
 ## Reglas que se mantienen
 
-- No se afirman ahorros, estadísticas ni reducciones de consumo (CLAUDE.md §10).
+- No se afirman ahorros, estadísticas ni reducciones de consumo (reglas de redacción del proyecto).
 - No se afirma que sea la primera herramienta de su tipo. Las herramientas que mencionen los participantes se registran para la revisión de soluciones existentes.
 - No se piden facturas reales ni datos personales.
-- Si algo del instrumento no funciona en campo, se anota en `docs/pendientes.md` y se informa al orquestador antes de cambiar el guion a mitad de la consulta, para que todos los participantes respondan lo mismo.
+- Si algo del instrumento no funciona en campo, se anota en `docs/pendientes.md` y se informa al equipo antes de cambiar el guion a mitad de la consulta, para que todos los participantes respondan lo mismo.
